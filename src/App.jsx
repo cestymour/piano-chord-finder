@@ -1120,7 +1120,7 @@ const isStoredHue = (value) => typeof value === "string" && /^\d{1,3}$/.test(val
 
 // Couleur de la barre du navigateur (<meta name="theme-color">) pour chaque thème.
 // Foncé : celle du manifeste PWA ; clair : --bg-surface du thème clair.
-const META_THEME_COLORS = { dark: "#1a1a2e", light: "#f7f8fa" };
+const META_THEME_COLORS = { dark: "#1a1a2e", light: "#ffffff" };
 
 /** Lune : thème foncé. */
 function MoonIcon() {
@@ -1196,18 +1196,18 @@ const HUE_PAGE_STEP = 30; // Page précédente / suivante
 
 /**
  * Sélecteur de teinte en anneau (role="slider") : glisser le point, toucher
- * l'anneau, ou flèches du clavier. Les couleurs de l'anneau sont celles que
- * l'appli prendra dans le thème affiché (claires en foncé, foncées en clair).
+ * l'anneau, ou flèches du clavier. L'anneau montre la version vive de chaque
+ * teinte (--accent-bright), celle des surfaces dans les deux thèmes.
  */
-function HueRing({ hue, onChange, theme, label }) {
+function HueRing({ hue, onChange, label }) {
   const ringRef = useRef(null);
   const draggingRef = useRef(false);
 
   const gradient = useMemo(() => {
     const stops = [];
-    for (let h = 0; h <= 360; h += HUE_RING_STEP) stops.push(`${accentColor(h % 360, theme)} ${h}deg`);
+    for (let h = 0; h <= 360; h += HUE_RING_STEP) stops.push(`${accentColor(h % 360, "dark")} ${h}deg`);
     return `conic-gradient(${stops.join(", ")})`;
-  }, [theme]);
+  }, []);
 
   const hueAt = (event) => {
     const box = ringRef.current.getBoundingClientRect();
@@ -1457,7 +1457,7 @@ function starPoints(cx, cy, r, tx, ty) {
 
 function SettingsDialog({
   open, onClose, onLanguageChange, onAccidentalsChange, sound, onSoundChange, incomplete, onIncompleteChange,
-  theme, resolvedTheme, onThemeChange, accentHue, onAccentHueChange,
+  theme, onThemeChange, accentHue, onAccentHueChange,
 }) {
   const { t, language, accidentals } = useI18n();
   const dialogRef = useRef(null);
@@ -1610,13 +1610,13 @@ function SettingsDialog({
             >
               <span
                 className="settings__reset-swatch"
-                style={{ background: accentColor(DEFAULT_ACCENT_HUE, resolvedTheme) }}
+                style={{ background: accentColor(DEFAULT_ACCENT_HUE, "dark") }}
                 aria-hidden="true"
               />
               {t("settings.accentReset")}
             </button>
           </div>
-          <HueRing hue={accentHue} onChange={onAccentHueChange} theme={resolvedTheme} label={t("settings.accent")} />
+          <HueRing hue={accentHue} onChange={onAccentHueChange} label={t("settings.accent")} />
         </div>
 
         <footer className="settings__footer">
@@ -2245,7 +2245,6 @@ export default function ChordIdentifier() {
           incomplete={incomplete}
           onIncompleteChange={setIncomplete}
           theme={theme}
-          resolvedTheme={resolvedTheme}
           onThemeChange={setTheme}
           accentHue={accentHue}
           onAccentHueChange={setAccentHue}
