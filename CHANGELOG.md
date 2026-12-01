@@ -6,6 +6,8 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+## [1.2.0] — 2026-12-02
+
 ### Ajouté
 
 - **Thème clair** : nouveau réglage « Thème » dans les paramètres, avec trois choix : foncé (par défaut), clair, ou système (suit le réglage clair/foncé de l'appareil, même s'il change pendant l'utilisation). Le thème clair met les éléments choisis (onglet, fondamentale, boutons) en couleur pleine, avec un seul fond légèrement teinté de la couleur de l'application, sur lequel cartes, boutons et touches sont blancs ; les touches du clavier y sont bien blanches.
@@ -284,7 +286,8 @@ Première version numérotée. Elle regroupe tout ce qui a été développé dep
 - Application installable (PWA).
 - Déploiement automatique sur GitHub Pages à chaque mise à jour de la branche `main`.
 
-[Non publié]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.4...HEAD
+[Non publié]: https://github.com/cestymour/chord-finder-midi/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.4...v1.2.0
 [1.1.4]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.3...v1.1.4
 [1.1.3]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.1...v1.1.2
