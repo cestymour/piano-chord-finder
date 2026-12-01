@@ -13,7 +13,7 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ### Modifié
 
-- **Paramètres réorganisés** : d'abord la musique (son, altérations, accords incomplets), puis l'apparence (langue, thème, couleur). Le son se règle avec deux boutons dessinés : haut-parleur barré (coupé) ou haut-parleur qui sonne (activé).
+- **Paramètres réorganisés** : d'abord la langue, puis la musique (son, altérations, accords incomplets), puis l'apparence (thème, couleur). Le son se règle avec deux boutons dessinés : haut-parleur barré (coupé) ou haut-parleur qui sonne (activé).
 - **Onglets** : les icônes sont inversées, les touches allumées pour « Notes → Accord » et l'accord sur une portée pour « Accord → Notes ».
 
 ## [1.1.4] — 2026-11-28

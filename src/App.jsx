@@ -1492,6 +1492,25 @@ function SettingsDialog({
           <button className="settings__close" onClick={onClose} aria-label={t("settings.close")}>✕</button>
         </div>
 
+        <div className="settings__row">
+          <span className="settings__label" id="settings-language">{t("settings.language")}</span>
+          <div className="settings__choices settings__choices--flags" role="group" aria-labelledby="settings-language">
+            {LANGUAGES.map((lang) => (
+              <button
+                key={lang.code}
+                lang={lang.code}
+                className={`settings__choice${language === lang.code ? " settings__choice--active" : ""}`}
+                onClick={() => onLanguageChange(lang.code)}
+                aria-pressed={language === lang.code}
+                aria-label={lang.name}
+                title={lang.name}
+              >
+                <span className="settings__flag" aria-hidden="true">{FLAGS[lang.code]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <div className="settings__row settings__row--inline">
           <span className="settings__label-group">
             <span className="settings__label" id="settings-sound">{t("settings.sound")}</span>
@@ -1555,25 +1574,6 @@ function SettingsDialog({
               onChange={(on) => onIncompleteChange(on ? "on" : "off")}
               labelledBy="settings-incomplete"
             />
-          </div>
-        </div>
-
-        <div className="settings__row">
-          <span className="settings__label" id="settings-language">{t("settings.language")}</span>
-          <div className="settings__choices settings__choices--flags" role="group" aria-labelledby="settings-language">
-            {LANGUAGES.map((lang) => (
-              <button
-                key={lang.code}
-                lang={lang.code}
-                className={`settings__choice${language === lang.code ? " settings__choice--active" : ""}`}
-                onClick={() => onLanguageChange(lang.code)}
-                aria-pressed={language === lang.code}
-                aria-label={lang.name}
-                title={lang.name}
-              >
-                <span className="settings__flag" aria-hidden="true">{FLAGS[lang.code]}</span>
-              </button>
-            ))}
           </div>
         </div>
 
