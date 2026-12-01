@@ -1702,7 +1702,7 @@
   height: 20px;
 }
 
-/* Couleur : libellé et « Couleur d'origine » à gauche, anneau à droite */
+/* Couleur : libellé et « Par défaut » à gauche, anneau à droite */
 .settings__accent-side {
   display: flex;
   flex-direction: column;
