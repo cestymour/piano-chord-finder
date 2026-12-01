@@ -1597,10 +1597,7 @@ function SettingsDialog({
 
         <div className="settings__row settings__row--inline">
           <div className="settings__accent-side">
-            <span className="settings__label-group">
-              <span className="settings__label" id="settings-accent">{t("settings.accent")}</span>
-              <PopupInfoButton title={t("settings.accent")}>{t("settings.accentHint")}</PopupInfoButton>
-            </span>
+            <span className="settings__label" id="settings-accent">{t("settings.accent")}</span>
             {/* Retour au turquoise d'origine (couleur du logo) */}
             <button
               type="button"
