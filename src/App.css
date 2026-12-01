@@ -83,7 +83,12 @@
      --round-shadow:   none;
 
      /* Clavier virtuel : touches blanches et noires dans les deux thèmes */
-     /* Fond de la bande du clavier */
+     /* Voile en haut de la page */
+     --page-wash:        var(--accent-wash);
+     /* Fond des onglets et de la roue crantée non choisis */
+     --tab-bg:           transparent;
+     /* Fond des barres (onglets, ligne d'état) et de la bande du clavier */
+     --bar-bg:           var(--bg-surface);
      --vk-frame:         var(--bg-surface);
      --vk-white-top:     #d8dce4;
      --vk-white-bottom:  #f2f4f8;
@@ -179,16 +184,22 @@
      --backdrop:       #1b253a59;
      --flag-ring:      #00000026;
 
-     /* Touches vraiment blanches : plus claires que le cadre du clavier */
-     --vk-frame:         color-mix(in srgb, var(--accent-bright) 8%, #e4e8ee);
+     /* Touches vraiment blanches : sur le fond de la page */
+     /* Un seul fond pour toute la page : barres et bande du clavier transparentes
+        (séparées par leurs traits), seuls cartes, boutons et touches sont blancs */
+     --bar-bg:           transparent;
+     /* Fond uni (les en-têtes collants du dictionnaire ont le même), boutons blancs */
+     --page-wash:        transparent;
+     --tab-bg:           #ffffff;
+     --vk-frame:         transparent;
      --vk-white-top:     #fbfcfd;
      --vk-white-bottom:  #ffffff;
      --vk-white-border:  #8f98a6;
      --vk-black-border:  #0e1014;
      --vk-black-shadow:  0 3px 4px #00000055;
 
-     /* Touches blanches sur une bande plus foncée, comme le clavier virtuel */
-     --mini-frame:       var(--vk-frame);
+     /* Entre les touches blanches : le fond de la page */
+     --mini-frame:       var(--bg-deep);
      --mini-white:       #ffffff;
      --mini-white-hover: #ffffff;
      --mini-black:       #1d222a;
@@ -215,7 +226,7 @@
      font-family: var(--font-mono);
      /* Subtle noise texture overlay */
      background-image:
-       radial-gradient(ellipse 80% 50% at 50% -10%, var(--accent-wash) 0%, transparent 70%),
+       radial-gradient(ellipse 80% 50% at 50% -10%, var(--page-wash) 0%, transparent 70%),
        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
      -webkit-font-smoothing: antialiased;
    }
@@ -259,7 +270,7 @@
      min-height: 34px;
      padding: 6px 20px;
      border-bottom: 1px solid var(--border-subtle);
-     background: var(--bg-surface);
+     background: var(--bar-bg);
      flex-shrink: 0;
      position: relative;
      z-index: 5;
@@ -1235,7 +1246,7 @@
     padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
       6px max(12px, env(safe-area-inset-left));
     border-bottom: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
+    background: var(--bar-bg);
   }
 
   /* Ses éléments se placent directement dans la ligne de l'en-tête */
@@ -1307,7 +1318,7 @@
   padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
     8px max(12px, env(safe-area-inset-left));
   border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+  background: var(--bar-bg);
   flex-shrink: 0;
   position: relative;
   z-index: 5;
@@ -1339,7 +1350,7 @@
   font-weight: 600;
   letter-spacing: 0;
   color: var(--txt-secondary);
-  background: transparent;
+  background: var(--tab-bg);
   border: 1px solid var(--border-mid);
   border-radius: var(--radius-md);
   padding: 8px 6px;
@@ -1403,7 +1414,7 @@
   width: 48px;
   padding: 0;
   color: var(--txt-secondary);
-  background: transparent;
+  background: var(--tab-bg);
   border: 1px solid var(--border-mid);
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -1615,8 +1626,10 @@
 
 .settings__flag {
   display: block;
-  width: 36px;
-  height: 24px;
+  /* Un peu plus grands que leur place minimale : le bouton garde sa taille
+     (hauteur fixée par la ligne de 2rem), seule la marge intérieure diminue */
+  width: 40px;
+  height: calc(40px * 2 / 3);
   border-radius: 3px;
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--flag-ring);
