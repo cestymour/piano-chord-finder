@@ -89,6 +89,8 @@
      --vk-flash:         color-mix(in srgb, var(--accent-bright) 55%, white);
 
      /* Bouton « Piano virtuel » de l'accueil */
+     /* Fond visible entre les touches */
+     --mini-frame:       var(--bg-card);
      --mini-white:       #c9ced8;
      --mini-white-hover: #e8eaf0;
      --mini-black:       var(--bg-deep);
@@ -157,8 +159,10 @@
      --vk-black-border:  #0e1014;
      --vk-black-shadow:  0 3px 4px #00000055;
 
-     --mini-white:       #d6dbe3;
-     --mini-white-hover: #e6e9ee;
+     /* Touches blanches sur une bande plus foncée, comme le clavier virtuel */
+     --mini-frame:       var(--vk-frame);
+     --mini-white:       #ffffff;
+     --mini-white-hover: #ffffff;
      --mini-black:       #1d222a;
    }
 
@@ -1655,13 +1659,6 @@
   position: relative; /* bordure active au-dessus de la voisine */
 }
 
-/* Trait entre les réglages de la musique et ceux de l'apparence */
-.settings__separator {
-  border: none;
-  border-top: 1px solid var(--border-subtle);
-  margin: 0;
-}
-
 /* Son et thème : boutons accolés, une icône chacun */
 .settings__segmented--icons .settings__choice:not(:first-child) {
   margin-left: -1px;
@@ -2513,7 +2510,7 @@
   padding: 0;
   overflow: hidden;
   color: var(--txt-primary);
-  background: var(--bg-card);
+  background: var(--mini-frame);
   border: 2px solid var(--accent-line);
   border-radius: var(--radius-lg);
   cursor: pointer;

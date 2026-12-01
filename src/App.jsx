@@ -1558,9 +1558,6 @@ function SettingsDialog({
           </div>
         </div>
 
-        {/* Réglages de la musique au-dessus, de l'apparence en dessous */}
-        <hr className="settings__separator" />
-
         <div className="settings__row">
           <span className="settings__label" id="settings-language">{t("settings.language")}</span>
           <div className="settings__choices settings__choices--flags" role="group" aria-labelledby="settings-language">
