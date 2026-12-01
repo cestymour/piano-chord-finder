@@ -6,6 +6,10 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+### Ajouté
+
+- **Thème clair** : nouveau réglage « Thème » dans les paramètres, avec trois choix : foncé (par défaut), clair, ou système (suit le réglage clair/foncé de l'appareil, même s'il change pendant l'utilisation). Le clavier virtuel garde ses touches blanches et noires dans les deux thèmes.
+
 ### Modifié
 
 - **Onglets** : les icônes sont inversées, les touches allumées pour « Notes → Accord » et l'accord sur une portée pour « Accord → Notes ».

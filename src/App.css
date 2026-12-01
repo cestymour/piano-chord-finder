@@ -9,40 +9,88 @@
    /* ─────────────────────────────────────────────
       CSS VARIABLES
       ───────────────────────────────────────────── */
+   /* Thème foncé (par défaut). Le thème affiché est posé sur <html data-theme>
+      (script de index.html au chargement, puis App.jsx) ; le thème clair redéfinit
+      ces variables plus bas. */
    :root {
+     color-scheme: dark;
+
      /* Background layers */
      --bg-deep:        #080a0c;
      --bg-surface:     #0e1014;
      --bg-card:        #13161b;
      --bg-card-hover:  #181c22;
-   
+
      /* Borders */
      --border-subtle:  #1e2228;
      --border-mid:     #2a2f38;
      --border-accent:  #3a4150;
-   
+
      /* Text */
      --txt-primary:    #e8eaf0;
      --txt-secondary:  #9ca6b6;
      --txt-dim:        #77839a;
-   
-     /* Accent — turquoise, the logo color */
+
+     /* Accent : turquoise par défaut (couleur du logo). --accent et --accent-bright
+        sont recalculés et posés sur <html> par App.jsx (src/theme.js) selon la
+        teinte choisie dans les réglages ; les valeurs ici ne servent qu'avant. */
      --accent:         #3ef0e6;
-     --accent-dim:     #1fc8d633;
-     --accent-glow:    0 0 20px #3ef0e655, 0 0 60px #3ef0e618;
-     /* Contour turquoise atténué : bouton proposé, pas sélectionné (écran d'accueil) */
-     --accent-line:    #3ef0e652;
-   
+     /* Version vive, quel que soit le thème : touches enfoncées du clavier */
+     --accent-bright:  #3ef0e6;
+     --accent-dim:     color-mix(in srgb, var(--accent) 20%, transparent);
+     --accent-glow:    0 0 20px color-mix(in srgb, var(--accent) 33%, transparent),
+                       0 0 60px color-mix(in srgb, var(--accent) 9%, transparent);
+     /* Halo du nom de l'accord principal */
+     --root-glow:      var(--accent-glow);
+     /* Contour atténué : bouton proposé, pas sélectionné (écran d'accueil) */
+     --accent-line:    color-mix(in srgb, var(--accent) 32%, transparent);
+     /* Halo des petits éléments allumés (point « connecté », interrupteur) */
+     --accent-halo:    color-mix(in srgb, var(--accent) 40%, transparent);
+     /* Voile très léger (haut de l'écran et de la carte principale) */
+     --accent-wash:    color-mix(in srgb, var(--accent) 4%, transparent);
+
      /* Secondary accent — amber (warm note) */
      --amber:          #ffb930;
-     --amber-dim:      #ffb93022;
-   
+     --amber-dim:      color-mix(in srgb, var(--amber) 13%, transparent);
+     --amber-line:     color-mix(in srgb, var(--amber) 40%, transparent);
+     --amber-glow:     0 0 20px color-mix(in srgb, var(--amber) 33%, transparent);
+
      /* Status colors */
-     --ok:             #3ef0e6;
-     --warn:           #ffb930;
+     --ok:             var(--accent);
+     --warn:           var(--amber);
      --err:            #ff4d6a;
+     --err-dim:        color-mix(in srgb, var(--err) 13%, transparent);
      --pending:        #5a6478;
-   
+
+     /* Ombres et voiles */
+     --shadow-card:    inset 0 1px 0 #ffffff08, 0 0 0 1px color-mix(in srgb, var(--accent) 6%, transparent),
+                       0 8px 32px #00000040;
+     --shadow-card-pending: inset 0 1px 0 #ffffff06, 0 4px 24px #00000035;
+     --sheen:          #ffffff06;
+     --shadow-dialog:  0 16px 48px #000000aa;
+     --shadow-popup:   0 12px 32px #000000b0;
+     --backdrop:       #000000aa;
+     --flag-ring:      #ffffff22;
+
+     /* Clavier virtuel : touches blanches et noires dans les deux thèmes */
+     --vk-white-top:     #d8dce4;
+     --vk-white-bottom:  #f2f4f8;
+     --vk-white-border:  #0e1014;
+     --vk-black-top:     #1a1d22;
+     --vk-black-bottom:  #2c3038;
+     --vk-black-border:  #000;
+     --vk-black-shadow:  0 3px 4px #00000088;
+     --vk-label:         #4a5568;
+     /* Nom de la note sur une touche enfoncée (fond --accent-bright) */
+     --vk-label-down:    #080a0c;
+     /* Éclat d'une touche quand sa note sonne (lu par App.jsx) */
+     --vk-flash:         color-mix(in srgb, var(--accent-bright) 55%, white);
+
+     /* Bouton « Piano virtuel » de l'accueil */
+     --mini-white:       #c9ced8;
+     --mini-white-hover: #e8eaf0;
+     --mini-black:       var(--bg-deep);
+
      /* Typography */
      --font-display:   'Oswald', sans-serif;
      --font-mono:      'JetBrains Mono', monospace;
@@ -52,7 +100,62 @@
      --radius-md:      12px;
      --radius-lg:      20px;
    }
-   
+
+   /* Thème clair : fonds clairs, textes foncés. L'accent (posé par App.jsx) y est
+      une version foncée de la teinte, lisible sur le blanc ; ses nuances sont plus
+      marquées, et les lueurs (invisibles sur fond clair) deviennent des ombres douces. */
+   :root[data-theme="light"] {
+     color-scheme: light;
+
+     --bg-deep:        #eef1f5;
+     --bg-surface:     #f7f8fa;
+     --bg-card:        #ffffff;
+     --bg-card-hover:  #f3f5f8;
+
+     --border-subtle:  #e0e4ea;
+     --border-mid:     #c9d0da;
+     --border-accent:  #aeb7c4;
+
+     --txt-primary:    #161a21;
+     --txt-secondary:  #475162;
+     --txt-dim:        #667085;
+
+     --accent:         #00837d;
+     --accent-dim:     color-mix(in srgb, var(--accent) 12%, transparent);
+     --accent-glow:    0 2px 10px color-mix(in srgb, var(--accent) 22%, transparent),
+                       0 0 28px color-mix(in srgb, var(--accent) 10%, transparent);
+     --accent-line:    color-mix(in srgb, var(--accent) 45%, transparent);
+     /* Un halo autour d'un texte foncé le rend flou : pas de halo en clair */
+     --root-glow:      none;
+     --accent-halo:    color-mix(in srgb, var(--accent) 35%, transparent);
+     --accent-wash:    color-mix(in srgb, var(--accent) 5%, transparent);
+
+     --amber:          #a35f00;
+     --amber-dim:      color-mix(in srgb, var(--amber) 12%, transparent);
+     --amber-line:     color-mix(in srgb, var(--amber) 45%, transparent);
+     --amber-glow:     0 2px 12px color-mix(in srgb, var(--amber) 25%, transparent);
+
+     --err:            #c8253f;
+     --pending:        #8a93a3;
+
+     --shadow-card:    0 0 0 1px color-mix(in srgb, var(--accent) 8%, transparent),
+                       0 6px 24px #1b253a14;
+     --shadow-card-pending: 0 4px 18px #1b253a10;
+     --sheen:          #00000000;
+     --shadow-dialog:  0 16px 48px #1b253a40;
+     --shadow-popup:   0 10px 28px #1b253a30;
+     --backdrop:       #1b253a59;
+     --flag-ring:      #00000026;
+
+     --vk-white-border:  #9aa3b1;
+     --vk-black-border:  #0e1014;
+     --vk-black-shadow:  0 3px 4px #00000055;
+
+     --mini-white:       #d6dbe3;
+     --mini-white-hover: #e6e9ee;
+     --mini-black:       #1d222a;
+   }
+
    /* ─────────────────────────────────────────────
       RESET + BASE
       ───────────────────────────────────────────── */
@@ -74,7 +177,7 @@
      font-family: var(--font-mono);
      /* Subtle noise texture overlay */
      background-image:
-       radial-gradient(ellipse 80% 50% at 50% -10%, #3ef0e608 0%, transparent 70%),
+       radial-gradient(ellipse 80% 50% at 50% -10%, var(--accent-wash) 0%, transparent 70%),
        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
      -webkit-font-smoothing: antialiased;
    }
@@ -152,7 +255,7 @@
    
    .midi-status--connected .midi-dot {
      background: var(--ok);
-     box-shadow: 0 0 6px var(--ok), 0 0 12px #3ef0e666;
+     box-shadow: 0 0 6px var(--ok), 0 0 12px var(--accent-halo);
      animation: pulse-dot 2.5s ease-in-out infinite;
    }
    .midi-status--connected .midi-label { color: var(--ok); }
@@ -297,10 +400,7 @@
      background: var(--bg-card);
      flex-shrink: 0; /* ne rétrécit jamais, toujours affiché en entier */
      /* Subtle glow from top */
-     box-shadow:
-       inset 0 1px 0 #ffffff08,
-       0 0 0 1px #3ef0e610,
-       0 8px 32px #00000040;
+     box-shadow: var(--shadow-card);
    }
    
    .chord-card--primary::after {
@@ -310,16 +410,14 @@
      left: 0;
      right: 0;
      height: 40%;
-     background: radial-gradient(ellipse 60% 40% at 50% 0%, #3ef0e60a, transparent);
+     background: radial-gradient(ellipse 60% 40% at 50% 0%, var(--accent-wash), transparent);
      pointer-events: none;
    }
 
    /* Carte « en attente » : même mise en page, bordure grise (pas turquoise = trouvé) */
    .chord-card--primary.chord-card--pending {
      border-color: var(--border-mid);
-     box-shadow:
-       inset 0 1px 0 #ffffff06,
-       0 4px 24px #00000035;
+     box-shadow: var(--shadow-card-pending);
    }
 
    .chord-card--primary.chord-card--pending::before {
@@ -328,7 +426,7 @@
    }
 
    .chord-card--primary.chord-card--pending::after {
-     background: radial-gradient(ellipse 60% 40% at 50% 0%, #ffffff06, transparent);
+     background: radial-gradient(ellipse 60% 40% at 50% 0%, var(--sheen), transparent);
    }
 
    .chord-card--primary.chord-card--pending .chord-root {
@@ -443,7 +541,7 @@
      font-weight: 700;
      letter-spacing: -2px;
      color: var(--txt-primary);
-     text-shadow: var(--accent-glow);
+     text-shadow: var(--root-glow);
      line-height: 0.9;
    }
    
@@ -998,7 +1096,7 @@
 
 .info-tip--error .info-tip__label { color: var(--err); }
 .info-tip--warn .info-tip__label { color: var(--warn); }
-.info-tip--error .info-btn--open { color: var(--err); background: #ff4d6a22; }
+.info-tip--error .info-btn--open { color: var(--err); background: var(--err-dim); }
 .info-tip--warn .info-btn--open { color: var(--warn); background: var(--amber-dim); }
 
 /* ─────────────────────────────────────────────
@@ -1037,7 +1135,7 @@
 .switch--on .switch__thumb {
   transform: translateX(20px);
   background: var(--accent);
-  box-shadow: 0 0 8px #3ef0e666;
+  box-shadow: 0 0 8px var(--accent-halo);
 }
 
 .switch:focus-visible,
@@ -1392,11 +1490,11 @@
   background: var(--bg-card);
   border: 1px solid var(--border-accent);
   border-radius: var(--radius-lg);
-  box-shadow: 0 16px 48px #000000aa;
+  box-shadow: var(--shadow-dialog);
 }
 
 .settings::backdrop {
-  background: #000000aa;
+  background: var(--backdrop);
 }
 
 .settings[open] {
@@ -1482,7 +1580,7 @@
   height: 24px;
   border-radius: 3px;
   overflow: hidden;
-  box-shadow: 0 0 0 1px #ffffff22;
+  box-shadow: 0 0 0 1px var(--flag-ring);
 }
 
 .settings__flag svg {
@@ -1549,6 +1647,20 @@
 
 .settings__segmented .settings__choice--active {
   position: relative; /* bordure active au-dessus de la voisine */
+}
+
+/* Thème : trois boutons accolés (foncé, clair, système), une icône chacun */
+.settings__segmented--icons .settings__choice:not(:first-child) {
+  margin-left: -1px;
+}
+
+.settings__segmented--icons .settings__choice:not(:first-child):not(:last-child) {
+  border-radius: 0;
+}
+
+.settings__segmented--icons svg {
+  width: 20px;
+  height: 20px;
 }
 
 /* Pied : séparé par un trait, version puis auteur et licence */
@@ -2012,8 +2124,8 @@
 
 .vk-key--white {
   height: 100%;
-  background: linear-gradient(to bottom, #d8dce4, #f2f4f8);
-  border: 1px solid #0e1014;
+  background: linear-gradient(to bottom, var(--vk-white-top), var(--vk-white-bottom));
+  border: 1px solid var(--vk-white-border);
   border-radius: 0 0 5px 5px;
   display: flex;
   align-items: flex-end;
@@ -2022,8 +2134,8 @@
 }
 
 .vk-key--white.vk-key--down {
-  background: linear-gradient(to bottom, #0bb8d4, var(--accent));
-  box-shadow: inset 0 3px 6px #00000055, 0 0 14px #3ef0e655;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--accent-bright) 82%, black), var(--accent-bright));
+  box-shadow: inset 0 3px 6px #00000055, 0 0 14px color-mix(in srgb, var(--accent-bright) 33%, transparent);
 }
 
 .vk-key--black {
@@ -2031,15 +2143,15 @@
   top: 0;
   height: 60%;
   z-index: 2;
-  background: linear-gradient(to bottom, #1a1d22, #2c3038);
-  border: 1px solid #000;
+  background: linear-gradient(to bottom, var(--vk-black-top), var(--vk-black-bottom));
+  border: 1px solid var(--vk-black-border);
   border-radius: 0 0 4px 4px;
-  box-shadow: 0 3px 4px #00000088;
+  box-shadow: var(--vk-black-shadow);
 }
 
 .vk-key--black.vk-key--down {
-  background: linear-gradient(to bottom, #087a8c, #1fc8d6);
-  box-shadow: 0 0 12px #3ef0e688;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--accent-bright) 55%, black), color-mix(in oklab, var(--accent-bright) 85%, black));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent-bright) 53%, transparent);
 }
 
 /* Clavier en lecture seule (dictionnaire) */
@@ -2051,12 +2163,12 @@
   font-family: var(--font-mono);
   font-size: 0.52rem;
   font-weight: 600;
-  color: #4a5568;
+  color: var(--vk-label);
   pointer-events: none;
 }
 
 .vk-key--down .vk-key__label {
-  color: var(--bg-deep);
+  color: var(--vk-label-down);
 }
 
 @media (orientation: landscape) and (max-height: 560px) {
@@ -2142,11 +2254,11 @@
 /* Accès MIDI refusé ou non pris en charge */
 .usb-btn--warn {
   color: var(--warn);
-  border-color: #ffb93066;
+  border-color: var(--amber-line);
 }
 .usb-btn--warn .usb-btn__icon { color: var(--warn); }
 .usb-btn--warn.usb-btn--open { border-color: var(--warn); }
-.usb-btn--warn.usb-btn--open { box-shadow: 0 0 20px #ffb93055; }
+.usb-btn--warn.usb-btn--open { box-shadow: var(--amber-glow); }
 
 @media (hover: hover) {
   .usb-btn:hover {
@@ -2154,7 +2266,7 @@
     background: var(--bg-card-hover);
     box-shadow: var(--accent-glow);
   }
-  .usb-btn--warn:hover { border-color: var(--warn); box-shadow: 0 0 20px #ffb93055; }
+  .usb-btn--warn:hover { border-color: var(--warn); box-shadow: var(--amber-glow); }
 }
 
 .usb-btn:active:not(:disabled) { transform: scale(0.96); }
@@ -2304,12 +2416,12 @@
   height: calc(var(--connect-round) * 0.8);
 }
 
-.mini-keys__white { fill: #c9ced8; transition: fill 0.2s; }
-.mini-keys__black { fill: var(--bg-deep); }
+.mini-keys__white { fill: var(--mini-white); transition: fill 0.2s; }
+.mini-keys__black { fill: var(--mini-black); }
 
 @media (hover: hover) {
   .vpiano-btn:hover { color: var(--accent); border-color: var(--accent); box-shadow: var(--accent-glow); }
-  .vpiano-btn:hover .mini-keys__white { fill: #e8eaf0; }
+  .vpiano-btn:hover .mini-keys__white { fill: var(--mini-white-hover); }
 }
 .vpiano-btn:active { transform: scale(0.98); }
 .vpiano-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -2347,7 +2459,7 @@
   border: 1px solid var(--border-accent);
   border-top: 2px solid var(--accent);
   border-radius: var(--radius-md);
-  box-shadow: 0 12px 32px #000000b0;
+  box-shadow: var(--shadow-popup);
   animation: info-in 0.2s ease;
 }
 

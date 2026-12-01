@@ -37,6 +37,14 @@ import {
   createI18n,
   useI18n,
 } from "./i18n";
+import {
+  DEFAULT_ACCENT_HUE,
+  DEFAULT_THEME,
+  THEMES,
+  THEME_STORAGE_KEY,
+  applyAppearance,
+  resolveTheme,
+} from "./theme.js";
 
 // ─────────────────────────────────────────────
 // MIDI CONNECTION HOOK
@@ -861,7 +869,11 @@ function VirtualKeyboard({ activeNotes, onKeyClick, scrollToNotes, noteLabels, t
   useEffect(() => subscribePianoNotes((midi, delay) => {
     const key = scrollerRef.current?.querySelector(`[data-midi="${midi}"]`);
     key?.animate(
-      [{ filter: "brightness(1.7)", boxShadow: "0 0 22px #9ffaf3" }, {}],
+      // Couleur de l'éclat : dérivée de la couleur d'accent (variable CSS --vk-flash)
+      [{
+        filter: "brightness(1.7)",
+        boxShadow: `0 0 22px ${getComputedStyle(document.documentElement).getPropertyValue("--vk-flash").trim()}`,
+      }, {}],
       { duration: 450, delay: delay * 1000, easing: "ease-out" }
     );
   }), []);
@@ -1082,6 +1094,67 @@ const ACCIDENTAL_OPTIONS = [
   { value: "flat",  symbol: "♭", labelKey: "settings.flats" },
 ];
 
+/** Thème affiché (« dark » ou « light ») : les composants qui dessinent avec les
+ *  couleurs du thème (portée) se redessinent quand il change. */
+const ThemeContext = createContext("dark");
+
+/**
+ * Pose le thème affiché (<html data-theme>) et la couleur d'accent (variables CSS
+ * sur <html>), puis la couleur de la barre du navigateur. Rendu en premier dans
+ * l'arbre : les effets de mise en page s'exécutent dans l'ordre de l'arbre, donc
+ * le sien passe avant celui de ChordScore, qui lit ces couleurs.
+ */
+function Appearance({ theme, accentHue }) {
+  useLayoutEffect(() => {
+    applyAppearance(document.documentElement, theme, accentHue);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", META_THEME_COLORS[theme]);
+  }, [theme, accentHue]);
+  return null;
+}
+
+// Couleur de la barre du navigateur (<meta name="theme-color">) pour chaque thème.
+// Foncé : celle du manifeste PWA ; clair : --bg-surface du thème clair.
+const META_THEME_COLORS = { dark: "#1a1a2e", light: "#f7f8fa" };
+
+/** Lune : thème foncé. */
+function MoonIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z" />
+    </svg>
+  );
+}
+
+/** Soleil : thème clair. */
+function SunIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </svg>
+  );
+}
+
+/** Écran à moitié clair, à moitié foncé : thème du système. */
+function SystemThemeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M12 4h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7z" fill="currentColor" />
+      <path d="M8 20h8M12 16v4" />
+    </svg>
+  );
+}
+
+const THEME_OPTIONS = [
+  { value: "dark", icon: <MoonIcon />, labelKey: "settings.themeDark" },
+  { value: "light", icon: <SunIcon />, labelKey: "settings.themeLight" },
+  { value: "system", icon: <SystemThemeIcon />, labelKey: "settings.themeSystem" },
+];
+
 // Auteur et dépôt (licence MIT, voir le fichier LICENSE)
 const APP_AUTHOR = "cestymour";
 const APP_REPOSITORY = "https://github.com/cestymour/chord-finder-midi";
@@ -1114,12 +1187,14 @@ function useMediaQuery(query) {
   );
 }
 
-/** Réglage mémorisé dans le navigateur (valeur par défaut si absent ou invalide). */
+/** Réglage mémorisé dans le navigateur (valeur par défaut si absent ou invalide).
+ *  `allowedValues` : la liste des valeurs permises, ou une fonction qui valide. */
 function usePersistentSetting(storageKey, allowedValues, defaultValue) {
   const [value, setValue] = useState(() => {
     try {
       const stored = localStorage.getItem(storageKey);
-      return allowedValues.includes(stored) ? stored : defaultValue;
+      const allowed = typeof allowedValues === "function" ? allowedValues(stored) : allowedValues.includes(stored);
+      return allowed ? stored : defaultValue;
     } catch {
       return defaultValue;
     }
@@ -1268,6 +1343,7 @@ function starPoints(cx, cy, r, tx, ty) {
 
 function SettingsDialog({
   open, onClose, onLanguageChange, onAccidentalsChange, sound, onSoundChange, incomplete, onIncompleteChange,
+  theme, onThemeChange,
 }) {
   const { t, language, accidentals } = useI18n();
   const dialogRef = useRef(null);
@@ -1342,6 +1418,24 @@ function SettingsDialog({
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+
+        <div className="settings__row settings__row--inline">
+          <span className="settings__label" id="settings-theme">{t("settings.theme")}</span>
+          <div className="settings__segmented settings__segmented--icons" role="group" aria-labelledby="settings-theme">
+            {THEME_OPTIONS.map(({ value, icon, labelKey }) => (
+              <button
+                key={value}
+                className={`settings__choice${theme === value ? " settings__choice--active" : ""}`}
+                onClick={() => onThemeChange(value)}
+                aria-pressed={theme === value}
+                aria-label={t(labelKey)}
+                title={t(labelKey)}
+              >
+                {icon}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -1694,6 +1788,10 @@ export default function ChordIdentifier() {
   const [accidentals, setAccidentals] = usePersistentSetting(ACCIDENTALS_STORAGE_KEY, ACCIDENTALS, DEFAULT_ACCIDENTALS);
   const [sound, setSound] = usePersistentSetting(SOUND_STORAGE_KEY, ["on", "off"], "on");
   const [incomplete, setIncomplete] = usePersistentSetting(INCOMPLETE_STORAGE_KEY, ["on", "off"], "on");
+  const [theme, setTheme] = usePersistentSetting(THEME_STORAGE_KEY, THEMES, DEFAULT_THEME);
+  // Thème « système » : suit le réglage clair/foncé de l'appareil, même en cours de route
+  const systemPrefersLight = useMediaQuery("(prefers-color-scheme: light)");
+  const resolvedTheme = resolveTheme(theme, systemPrefersLight);
 
   // Pendant l'écoute du micro, l'appli se tait sur l'écran Piano : son propre son
   // serait capté et pris pour des notes jouées.
@@ -1833,6 +1931,9 @@ export default function ChordIdentifier() {
   // ── Render ────────────────────────────────
   return (
     <I18nContext.Provider value={i18n}>
+      <ThemeContext.Provider value={resolvedTheme}>
+      {/* En premier : son effet pose le thème avant ceux des composants qui le lisent */}
+      <Appearance theme={resolvedTheme} accentHue={DEFAULT_ACCENT_HUE} />
       <div className={`app${showKeyboard || exploreMode ? " app--keyboard" : ""}`}>
 
         {/* En-tête : onglets puis ligne d'état ; en paysage peu haut, sur une seule ligne */}
@@ -1992,9 +2093,12 @@ export default function ChordIdentifier() {
           onSoundChange={setSound}
           incomplete={incomplete}
           onIncompleteChange={setIncomplete}
+          theme={theme}
+          onThemeChange={setTheme}
         />
 
       </div>
+      </ThemeContext.Provider>
     </I18nContext.Provider>
   );
 }
@@ -2120,6 +2224,7 @@ function ChordCard({ chord, size, isPending = false, className = "", scoreNotes 
  */
 function ChordScore({ midiNotes, chord }) {
   const ref = useRef(null);
+  const theme = useContext(ThemeContext); // couleurs relues à chaque changement de thème
   const [vexFlow, setVexFlow] = useState(null);
   useEffect(() => {
     let alive = true;
@@ -2146,7 +2251,7 @@ function ChordScore({ midiNotes, chord }) {
     // Taille en interlignes : l'interligne reste le même d'un accord à l'autre
     element.style.setProperty("--score-w", size.width);
     element.style.setProperty("--score-h", size.height);
-  }, [vexFlow, staves]);
+  }, [vexFlow, staves, theme]);
 
   return <div className="chord-score" ref={ref} aria-hidden="true" />;
 }

@@ -9,6 +9,25 @@
     <meta name="description" content="InstantChordBT — find the chords you play on your MIDI keyboard (Bluetooth or cable)." />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>InstantChordBT</title>
+    <script>
+      // Thème affiché posé avant le premier affichage, sinon un écran sombre clignote
+      // en thème clair. Même logique que resolveTheme (src/theme.js), qui prend le
+      // relais ensuite ; la couleur d'accent est posée par App.jsx.
+      (function () {
+        var theme = "dark";
+        try { theme = localStorage.getItem("instantchordbt.theme") || "dark"; } catch (e) {}
+        if (theme === "system") {
+          theme = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        if (theme === "light") {
+          document.documentElement.dataset.theme = "light";
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.content = "#f7f8fa";
+        } else {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
