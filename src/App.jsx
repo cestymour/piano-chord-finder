@@ -1155,6 +1155,33 @@ function SystemThemeIcon() {
   );
 }
 
+/** Haut-parleur barré : son coupé. */
+function SpeakerOffIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H2v6h4l5 4z" />
+      <path d="m23 9-6 6M17 9l6 6" />
+    </svg>
+  );
+}
+
+/** Haut-parleur avec ondes : son activé. */
+function SpeakerOnIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+      strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H2v6h4l5 4z" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" />
+    </svg>
+  );
+}
+
+const SOUND_OPTIONS = [
+  { value: "off", icon: <SpeakerOffIcon />, labelKey: "settings.soundOff" },
+  { value: "on", icon: <SpeakerOnIcon />, labelKey: "settings.soundOn" },
+];
+
 const THEME_OPTIONS = [
   { value: "dark", icon: <MoonIcon />, labelKey: "settings.themeDark" },
   { value: "light", icon: <SunIcon />, labelKey: "settings.themeLight" },
@@ -1465,20 +1492,29 @@ function SettingsDialog({
           <button className="settings__close" onClick={onClose} aria-label={t("settings.close")}>✕</button>
         </div>
 
-        <div className="settings__row">
-          <span className="settings__label" id="settings-language">{t("settings.language")}</span>
-          <div className="settings__choices settings__choices--flags" role="group" aria-labelledby="settings-language">
-            {LANGUAGES.map((lang) => (
+        <div className="settings__row settings__row--inline">
+          <span className="settings__label-group">
+            <span className="settings__label" id="settings-sound">{t("settings.sound")}</span>
+            {/* Crédit des échantillons de piano (licence CC-BY) */}
+            <PopupInfoButton title={t("settings.sound")}>
+              {t("settings.soundHint")}{" "}
+              <a href={PIANO_SAMPLES_URL} target="_blank" rel="noopener noreferrer">
+                Salamander Grand Piano V3
+              </a>
+            </PopupInfoButton>
+          </span>
+          {/* Son coupé / activé : haut-parleur barré ou haut-parleur qui sonne */}
+          <div className="settings__segmented settings__segmented--icons" role="group" aria-labelledby="settings-sound">
+            {SOUND_OPTIONS.map(({ value, icon, labelKey }) => (
               <button
-                key={lang.code}
-                lang={lang.code}
-                className={`settings__choice${language === lang.code ? " settings__choice--active" : ""}`}
-                onClick={() => onLanguageChange(lang.code)}
-                aria-pressed={language === lang.code}
-                aria-label={lang.name}
-                title={lang.name}
+                key={value}
+                className={`settings__choice${sound === value ? " settings__choice--active" : ""}`}
+                onClick={() => onSoundChange(value)}
+                aria-pressed={sound === value}
+                aria-label={t(labelKey)}
+                title={t(labelKey)}
               >
-                <span className="settings__flag" aria-hidden="true">{FLAGS[lang.code]}</span>
+                {icon}
               </button>
             ))}
           </div>
@@ -1505,6 +1541,42 @@ function SettingsDialog({
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+
+        <div className="settings__row">
+          <div className="settings__row--inline">
+            <span className="settings__label-group">
+              <span className="settings__label" id="settings-incomplete">{t("settings.incomplete")}</span>
+              <PopupInfoButton title={t("settings.incomplete")}>{t("settings.incompleteHint")}</PopupInfoButton>
+            </span>
+            <Switch
+              checked={incomplete === "on"}
+              onChange={(on) => onIncompleteChange(on ? "on" : "off")}
+              labelledBy="settings-incomplete"
+            />
+          </div>
+        </div>
+
+        {/* Réglages de la musique au-dessus, de l'apparence en dessous */}
+        <hr className="settings__separator" />
+
+        <div className="settings__row">
+          <span className="settings__label" id="settings-language">{t("settings.language")}</span>
+          <div className="settings__choices settings__choices--flags" role="group" aria-labelledby="settings-language">
+            {LANGUAGES.map((lang) => (
+              <button
+                key={lang.code}
+                lang={lang.code}
+                className={`settings__choice${language === lang.code ? " settings__choice--active" : ""}`}
+                onClick={() => onLanguageChange(lang.code)}
+                aria-pressed={language === lang.code}
+                aria-label={lang.name}
+                title={lang.name}
+              >
+                <span className="settings__flag" aria-hidden="true">{FLAGS[lang.code]}</span>
+              </button>
+            ))}
           </div>
         </div>
 
@@ -1548,38 +1620,6 @@ function SettingsDialog({
             </button>
           </div>
           <HueRing hue={accentHue} onChange={onAccentHueChange} theme={resolvedTheme} label={t("settings.accent")} />
-        </div>
-
-        <div className="settings__row settings__row--inline">
-          <span className="settings__label-group">
-            <span className="settings__label" id="settings-sound">{t("settings.sound")}</span>
-            {/* Crédit des échantillons de piano (licence CC-BY) */}
-            <PopupInfoButton title={t("settings.sound")}>
-              {t("settings.soundHint")}{" "}
-              <a href={PIANO_SAMPLES_URL} target="_blank" rel="noopener noreferrer">
-                Salamander Grand Piano V3
-              </a>
-            </PopupInfoButton>
-          </span>
-          <Switch
-            checked={sound === "on"}
-            onChange={(on) => onSoundChange(on ? "on" : "off")}
-            labelledBy="settings-sound"
-          />
-        </div>
-
-        <div className="settings__row">
-          <div className="settings__row--inline">
-            <span className="settings__label-group">
-              <span className="settings__label" id="settings-incomplete">{t("settings.incomplete")}</span>
-              <PopupInfoButton title={t("settings.incomplete")}>{t("settings.incompleteHint")}</PopupInfoButton>
-            </span>
-            <Switch
-              checked={incomplete === "on"}
-              onChange={(on) => onIncompleteChange(on ? "on" : "off")}
-              labelledBy="settings-incomplete"
-            />
-          </div>
         </div>
 
         <footer className="settings__footer">

@@ -73,6 +73,8 @@
      --flag-ring:      #ffffff22;
 
      /* Clavier virtuel : touches blanches et noires dans les deux thèmes */
+     /* Fond de la bande du clavier */
+     --vk-frame:         var(--bg-surface);
      --vk-white-top:     #d8dce4;
      --vk-white-bottom:  #f2f4f8;
      --vk-white-border:  #0e1014;
@@ -147,7 +149,11 @@
      --backdrop:       #1b253a59;
      --flag-ring:      #00000026;
 
-     --vk-white-border:  #9aa3b1;
+     /* Touches vraiment blanches : plus claires que le cadre du clavier */
+     --vk-frame:         #e6eaf0;
+     --vk-white-top:     #fbfcfd;
+     --vk-white-bottom:  #ffffff;
+     --vk-white-border:  #b3bbc7;
      --vk-black-border:  #0e1014;
      --vk-black-shadow:  0 3px 4px #00000055;
 
@@ -1649,7 +1655,14 @@
   position: relative; /* bordure active au-dessus de la voisine */
 }
 
-/* Thème : trois boutons accolés (foncé, clair, système), une icône chacun */
+/* Trait entre les réglages de la musique et ceux de l'apparence */
+.settings__separator {
+  border: none;
+  border-top: 1px solid var(--border-subtle);
+  margin: 0;
+}
+
+/* Son et thème : boutons accolés, une icône chacun */
 .settings__segmented--icons .settings__choice:not(:first-child) {
   margin-left: -1px;
 }
@@ -2127,7 +2140,7 @@
   padding: 10px max(12px, env(safe-area-inset-right))
     max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   border-top: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
+  background: var(--vk-frame);
   animation: fade-in 0.3s ease;
 }
 
