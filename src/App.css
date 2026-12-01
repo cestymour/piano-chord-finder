@@ -1621,15 +1621,22 @@
 
 /* Langues : 8 drapeaux sur 2 lignes de 4 */
 .settings__choices--flags {
+  --flag-height: calc(40px * 2 / 3);
   grid-template-columns: repeat(4, 1fr);
+}
+
+/* Bouton drapeau : sa hauteur suit celle du drapeau ; la marge haute et basse
+   compense l'agrandissement du drapeau, pour garder la hauteur d'origine
+   (drapeau de 24 px + 2 × 10 px de marge = 44 px, plus la bordure) */
+.settings__choices--flags .settings__choice {
+  padding-block: calc((24px + 2 * 10px - var(--flag-height)) / 2);
 }
 
 .settings__flag {
   display: block;
-  /* Un peu plus grands que leur place minimale : le bouton garde sa taille
-     (hauteur fixée par la ligne de 2rem), seule la marge intérieure diminue */
+  /* Agrandi en réduisant la marge du bouton, qui garde sa taille (voir plus haut) */
   width: 40px;
-  height: calc(40px * 2 / 3);
+  height: var(--flag-height);
   border-radius: 3px;
   overflow: hidden;
   box-shadow: 0 0 0 1px var(--flag-ring);
