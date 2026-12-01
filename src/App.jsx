@@ -463,10 +463,12 @@ function MiniKeysIcon({ className }) {
   const w = 20;
   // Touches noires après Do, Ré, Fa, Sol, La
   const blacks = [0, 1, 3, 4, 5];
+  // Accord de Do allumé (Do, Mi, Sol), comme sur le logo
+  const lit = new Set([0, 2, 4]);
   return (
     <svg className={className} viewBox={`0 0 ${whites * w} 64`} preserveAspectRatio="none" aria-hidden="true">
       {Array.from({ length: whites }, (_, i) => (
-        <rect key={i} className="mini-keys__white" x={i * w + 0.75} y="0" width={w - 1.5} height="64" rx="2.5" />
+        <rect key={i} className={`mini-keys__white${lit.has(i) ? " mini-keys__white--lit" : ""}`} x={i * w + 0.75} y="0" width={w - 1.5} height="64" rx="2.5" />
       ))}
       {blacks.map((i) => (
         <rect key={`b${i}`} className="mini-keys__black" x={(i + 1) * w - 6.5} y="0" width="13" height="38" rx="2" />

@@ -2579,6 +2579,9 @@
 
 .mini-keys__white { fill: var(--mini-white); transition: fill 0.2s; }
 .mini-keys__black { fill: var(--mini-black); }
+/* Do, Mi, Sol allumés : même couleur que les touches enfoncées du clavier virtuel */
+.mini-keys__white--lit,
+.vpiano-btn:hover .mini-keys__white--lit { fill: var(--accent-bright); }
 
 @media (hover: hover) {
   .vpiano-btn:hover { color: var(--accent); border-color: var(--accent); box-shadow: var(--accent-glow); }

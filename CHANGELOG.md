@@ -13,6 +13,7 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ### Modifié
 
+- **Bouton « Piano virtuel »** de l'accueil : les touches Do, Mi et Sol sont allumées, dans la couleur de l'application, comme sur le logo.
 - **Paramètres réorganisés** : d'abord la langue, puis la musique (son, altérations, accords incomplets), puis l'apparence (thème, couleur). Le son se règle avec deux boutons dessinés : haut-parleur barré (coupé) ou haut-parleur qui sonne (activé).
 - **Onglets** : les icônes sont inversées, les touches allumées pour « Notes → Accord » et l'accord sur une portée pour « Accord → Notes ».
 
