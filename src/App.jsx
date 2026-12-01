@@ -38,11 +38,14 @@ import {
   useI18n,
 } from "./i18n";
 import {
+  ACCENT_STORAGE_KEY,
   DEFAULT_ACCENT_HUE,
   DEFAULT_THEME,
   THEMES,
   THEME_STORAGE_KEY,
+  accentColor,
   applyAppearance,
+  normalizeHue,
   resolveTheme,
 } from "./theme.js";
 
@@ -1112,6 +1115,9 @@ function Appearance({ theme, accentHue }) {
   return null;
 }
 
+/** Teinte mémorisée valide : un entier de 0 à 359, écrit tel quel. */
+const isStoredHue = (value) => typeof value === "string" && /^\d{1,3}$/.test(value) && Number(value) < 360;
+
 // Couleur de la barre du navigateur (<meta name="theme-color">) pour chaque thème.
 // Foncé : celle du manifeste PWA ; clair : --bg-surface du thème clair.
 const META_THEME_COLORS = { dark: "#1a1a2e", light: "#f7f8fa" };
@@ -1154,6 +1160,87 @@ const THEME_OPTIONS = [
   { value: "light", icon: <SunIcon />, labelKey: "settings.themeLight" },
   { value: "system", icon: <SystemThemeIcon />, labelKey: "settings.themeSystem" },
 ];
+
+// Anneau des couleurs : la teinte se lit comme un angle, 0° en haut, dans le sens
+// des aiguilles d'une montre (comme conic-gradient).
+const HUE_RING_STEP = 10; // une couleur calculée tous les 10° pour le dégradé
+const HUE_KEY_STEP = 5; // flèches du clavier
+const HUE_PAGE_STEP = 30; // Page précédente / suivante
+
+/**
+ * Sélecteur de teinte en anneau (role="slider") : glisser le point, toucher
+ * l'anneau, ou flèches du clavier. Les couleurs de l'anneau sont celles que
+ * l'appli prendra dans le thème affiché (claires en foncé, foncées en clair).
+ */
+function HueRing({ hue, onChange, theme, label }) {
+  const ringRef = useRef(null);
+  const draggingRef = useRef(false);
+
+  const gradient = useMemo(() => {
+    const stops = [];
+    for (let h = 0; h <= 360; h += HUE_RING_STEP) stops.push(`${accentColor(h % 360, theme)} ${h}deg`);
+    return `conic-gradient(${stops.join(", ")})`;
+  }, [theme]);
+
+  const hueAt = (event) => {
+    const box = ringRef.current.getBoundingClientRect();
+    const dx = event.clientX - (box.left + box.width / 2);
+    const dy = event.clientY - (box.top + box.height / 2);
+    return normalizeHue((Math.atan2(dx, -dy) * 180) / Math.PI);
+  };
+
+  const onPointerDown = (event) => {
+    if (event.button !== 0) return;
+    draggingRef.current = true;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.currentTarget.focus();
+    onChange(hueAt(event));
+  };
+  const onPointerMove = (event) => {
+    if (draggingRef.current) onChange(hueAt(event));
+  };
+  const endDrag = () => { draggingRef.current = false; };
+
+  const onKeyDown = (event) => {
+    const steps = {
+      ArrowRight: HUE_KEY_STEP, ArrowUp: HUE_KEY_STEP,
+      ArrowLeft: -HUE_KEY_STEP, ArrowDown: -HUE_KEY_STEP,
+      PageUp: HUE_PAGE_STEP, PageDown: -HUE_PAGE_STEP,
+    };
+    if (event.key in steps) onChange(normalizeHue(hue + steps[event.key]));
+    else if (event.key === "Home") onChange(0);
+    else if (event.key === "End") onChange(359);
+    else return;
+    event.preventDefault();
+  };
+
+  const angle = (hue * Math.PI) / 180;
+  return (
+    <div
+      ref={ringRef}
+      className="hue-ring"
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={359}
+      aria-valuenow={hue}
+      aria-valuetext={`${hue}°`}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onLostPointerCapture={endDrag}
+      onKeyDown={onKeyDown}
+      // Position du point : sur le milieu de l'anneau, à l'angle de la teinte
+      style={{ "--hue-x": Math.sin(angle).toFixed(4), "--hue-y": (-Math.cos(angle)).toFixed(4) }}
+    >
+      <span className="hue-ring__track" style={{ backgroundImage: gradient }} />
+      <span className="hue-ring__preview" />
+      <span className="hue-ring__thumb" />
+    </div>
+  );
+}
 
 // Auteur et dépôt (licence MIT, voir le fichier LICENSE)
 const APP_AUTHOR = "cestymour";
@@ -1343,7 +1430,7 @@ function starPoints(cx, cy, r, tx, ty) {
 
 function SettingsDialog({
   open, onClose, onLanguageChange, onAccidentalsChange, sound, onSoundChange, incomplete, onIncompleteChange,
-  theme, onThemeChange,
+  theme, resolvedTheme, onThemeChange, accentHue, onAccentHueChange,
 }) {
   const { t, language, accidentals } = useI18n();
   const dialogRef = useRef(null);
@@ -1437,6 +1524,30 @@ function SettingsDialog({
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="settings__row settings__row--inline">
+          <div className="settings__accent-side">
+            <span className="settings__label-group">
+              <span className="settings__label" id="settings-accent">{t("settings.accent")}</span>
+              <PopupInfoButton title={t("settings.accent")}>{t("settings.accentHint")}</PopupInfoButton>
+            </span>
+            {/* Retour au turquoise d'origine (couleur du logo) */}
+            <button
+              type="button"
+              className="settings__reset"
+              onClick={() => onAccentHueChange(DEFAULT_ACCENT_HUE)}
+              disabled={accentHue === DEFAULT_ACCENT_HUE}
+            >
+              <span
+                className="settings__reset-swatch"
+                style={{ background: accentColor(DEFAULT_ACCENT_HUE, resolvedTheme) }}
+                aria-hidden="true"
+              />
+              {t("settings.accentReset")}
+            </button>
+          </div>
+          <HueRing hue={accentHue} onChange={onAccentHueChange} theme={resolvedTheme} label={t("settings.accent")} />
         </div>
 
         <div className="settings__row settings__row--inline">
@@ -1789,6 +1900,9 @@ export default function ChordIdentifier() {
   const [sound, setSound] = usePersistentSetting(SOUND_STORAGE_KEY, ["on", "off"], "on");
   const [incomplete, setIncomplete] = usePersistentSetting(INCOMPLETE_STORAGE_KEY, ["on", "off"], "on");
   const [theme, setTheme] = usePersistentSetting(THEME_STORAGE_KEY, THEMES, DEFAULT_THEME);
+  const [storedHue, setStoredHue] = usePersistentSetting(ACCENT_STORAGE_KEY, isStoredHue, String(DEFAULT_ACCENT_HUE));
+  const accentHue = normalizeHue(storedHue);
+  const setAccentHue = useCallback((hue) => setStoredHue(String(normalizeHue(hue))), [setStoredHue]);
   // Thème « système » : suit le réglage clair/foncé de l'appareil, même en cours de route
   const systemPrefersLight = useMediaQuery("(prefers-color-scheme: light)");
   const resolvedTheme = resolveTheme(theme, systemPrefersLight);
@@ -1933,7 +2047,7 @@ export default function ChordIdentifier() {
     <I18nContext.Provider value={i18n}>
       <ThemeContext.Provider value={resolvedTheme}>
       {/* En premier : son effet pose le thème avant ceux des composants qui le lisent */}
-      <Appearance theme={resolvedTheme} accentHue={DEFAULT_ACCENT_HUE} />
+      <Appearance theme={resolvedTheme} accentHue={accentHue} />
       <div className={`app${showKeyboard || exploreMode ? " app--keyboard" : ""}`}>
 
         {/* En-tête : onglets puis ligne d'état ; en paysage peu haut, sur une seule ligne */}
@@ -2094,7 +2208,10 @@ export default function ChordIdentifier() {
           incomplete={incomplete}
           onIncompleteChange={setIncomplete}
           theme={theme}
+          resolvedTheme={resolvedTheme}
           onThemeChange={setTheme}
+          accentHue={accentHue}
+          onAccentHueChange={setAccentHue}
         />
 
       </div>

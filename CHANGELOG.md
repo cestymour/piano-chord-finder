@@ -9,6 +9,7 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 ### Ajouté
 
 - **Thème clair** : nouveau réglage « Thème » dans les paramètres, avec trois choix : foncé (par défaut), clair, ou système (suit le réglage clair/foncé de l'appareil, même s'il change pendant l'utilisation). Le clavier virtuel garde ses touches blanches et noires dans les deux thèmes.
+- **Couleur de l'application réglable** : un anneau de couleurs dans les paramètres change la couleur d'accent dans toute l'application (onglets, boutons, touches allumées, intervalles…). La luminosité est ajustée automatiquement pour rester lisible dans les deux thèmes, et un bouton « Couleur d'origine » revient au turquoise.
 
 ### Modifié
 
