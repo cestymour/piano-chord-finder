@@ -520,7 +520,8 @@ function MicButton({ mic, onStart }) {
         aria-label={starting ? undefined : `${label} : ${t("mic.aria")}`}
       >
         <MicIcon className="usb-btn__icon" />
-        <span className="usb-btn__label">{starting ? t("mic.starting") : label}</span>
+        {/* Pas de libellé : le titre de la section et l'icône suffisent ; seulement l'état */}
+        {starting && <span className="usb-btn__label">{t("mic.starting")}</span>}
       </button>
       <span className="bt-connect-hint">
         <PopupInfoButton title={label}>
@@ -569,7 +570,7 @@ function UsbButton({ midi, open, onToggle, detailsId, onUsePiano }) {
       <button type="button" className="usb-btn" onClick={onUsePiano}>
         <UsbIcon className="usb-btn__icon" />
         <span className="usb-btn__label">
-          {t("usb.title")}
+          {t("usb.label")}
           <span className="bt-connect-device">{midi.devices.join(", ")}</span>
         </span>
       </button>
@@ -581,17 +582,20 @@ function UsbButton({ midi, open, onToggle, detailsId, onUsePiano }) {
       className={`usb-btn${open ? " usb-btn--open" : ""}${warn ? " usb-btn--warn" : ""}`}
       aria-expanded={open}
       aria-controls={detailsId}
+      aria-label={t("usb.title")}
       onClick={onToggle}
     >
       <UsbIcon className="usb-btn__icon" />
-      <span className="usb-btn__label">{t("usb.title")}</span>
+      <span className="usb-btn__label">{t("usb.label")}</span>
     </button>
   );
 }
 
 /**
  * Écran d'accueil, en trois parties : « Connectez votre piano » (ronds Bluetooth et USB),
- * « Écoutez votre piano » (rond Micro) et « Piano virtuel ». Toutes les explications (ⓘ, USB) s'ouvrent dans
+ * « Écoutez votre piano » (rond Micro) et « Jouez sur l'écran » (piano virtuel).
+ * Un rond ne porte un libellé que si sa section propose plusieurs choix (Bluetooth, USB),
+ * ou pour afficher un état (recherche, démarrage, appareil connu). Toutes les explications (ⓘ, USB) s'ouvrent dans
  * une zone fixe en haut de l'écran, par-dessus, sans rien décaler ; une seule à la fois.
  */
 function ConnectScreen({ btProps, midi, mic, onUseKeyboard, onUsePiano }) {
@@ -647,7 +651,7 @@ function ConnectScreen({ btProps, midi, mic, onUseKeyboard, onUsePiano }) {
         </section>
 
         <section className="connect-section">
-          <h2 className="connect-screen__title">{t("fallback.keyboard")}</h2>
+          <h2 className="connect-screen__title">{t("connect.keyboard")}</h2>
           <VirtualPianoButton onClick={onUseKeyboard} />
         </section>
       </div>

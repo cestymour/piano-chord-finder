@@ -6,6 +6,10 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+### Modifié
+
+- **Écran d'accueil** : les trois titres sont des invitations à agir (« Connectez votre piano », « Écoutez votre piano », « Jouez sur l'écran », qui remplace « Piano virtuel »). Les ronds n'ont plus qu'un mot quand il faut choisir entre deux (« Bluetooth », « USB ») ; le rond du micro n'a plus de texte, sauf « Démarrage… » pendant le lancement.
+
 ## [1.2.0] — 2026-12-02
 
 ### Ajouté

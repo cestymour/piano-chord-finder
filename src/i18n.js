@@ -74,7 +74,7 @@ export const MESSAGES = {
     "connect.title": "Connectez votre piano",
     "connect.listen": "Écoutez votre piano",
 
-    "bt.connect": "Connexion Bluetooth MIDI",
+    "bt.connect": "Bluetooth",
     "bt.connectAria": "Connecter un instrument MIDI via Bluetooth",
     "bt.scanning": "Recherche…",
     "bt.connecting": "Connexion…",
@@ -97,6 +97,7 @@ export const MESSAGES = {
     "bt.unsupported.help": "Web Bluetooth n'est pas supporté par ce navigateur. Utilisez Chrome sur Android ou ordinateur.",
 
     "usb.title": "Câble USB",
+    "usb.label": "USB",
     "usb.hint": "Branchez le piano en USB : il est détecté tout seul. Sur un téléphone, il faut un adaptateur USB OTG.",
     "usb.denied": "L'accès aux appareils MIDI a été refusé. Pour utiliser un câble USB, autorisez-le dans les paramètres du site (icône à gauche de l'adresse).",
     "usb.unsupported": "Ce navigateur ne gère pas le MIDI par câble. Utilisez Chrome ou Edge (l'iPhone et l'iPad ne le permettent pas).",
@@ -123,6 +124,7 @@ export const MESSAGES = {
     "mic.error.model.help": "Le moteur B n'a pas pu se charger. La première fois, il faut une connexion internet pour le télécharger ; ensuite, il marche hors ligne. Réessayez, ou utilisez le moteur A.",
 
     "fallback.keyboard": "Piano virtuel",
+    "connect.keyboard": "Jouez sur l'écran",
 
     "idle.play": "Jouez un accord…",
     "idle.touch": "Jouez un accord au piano…",
@@ -184,7 +186,7 @@ export const MESSAGES = {
     "connect.title": "Connect your piano",
     "connect.listen": "Listen to your piano",
 
-    "bt.connect": "Connect Bluetooth MIDI",
+    "bt.connect": "Bluetooth",
     "bt.connectAria": "Connect a MIDI instrument over Bluetooth",
     "bt.scanning": "Searching…",
     "bt.connecting": "Connecting…",
@@ -207,6 +209,7 @@ export const MESSAGES = {
     "bt.unsupported.help": "This browser doesn't support Web Bluetooth. Use Chrome on Android or desktop.",
 
     "usb.title": "USB cable",
+    "usb.label": "USB",
     "usb.hint": "Plug the piano in over USB: it is detected automatically. On a phone, you need a USB OTG adapter.",
     "usb.denied": "Access to MIDI devices was denied. To use a USB cable, allow it in the site settings (icon left of the address).",
     "usb.unsupported": "This browser doesn't support wired MIDI. Use Chrome or Edge (iPhone and iPad don't allow it).",
@@ -233,6 +236,7 @@ export const MESSAGES = {
     "mic.error.model.help": "Engine B couldn't be loaded. The first time, it needs an internet connection to download; after that, it works offline. Try again, or use engine A.",
 
     "fallback.keyboard": "Virtual piano",
+    "connect.keyboard": "Play on screen",
 
     "idle.play": "Play a chord…",
     "idle.touch": "Play a chord on the piano…",
@@ -294,7 +298,7 @@ export const MESSAGES = {
     "connect.title": "Verbinde dein Klavier",
     "connect.listen": "Hör dein Klavier ab",
 
-    "bt.connect": "Bluetooth-MIDI verbinden",
+    "bt.connect": "Bluetooth",
     "bt.connectAria": "MIDI-Instrument über Bluetooth verbinden",
     "bt.scanning": "Suche…",
     "bt.connecting": "Verbinde…",
@@ -317,6 +321,7 @@ export const MESSAGES = {
     "bt.unsupported.help": "Dieser Browser unterstützt Web Bluetooth nicht. Verwende Chrome auf Android oder am Computer.",
 
     "usb.title": "USB-Kabel",
+    "usb.label": "USB",
     "usb.hint": "Schließe das Klavier per USB an: Es wird automatisch erkannt. Am Handy brauchst du einen USB-OTG-Adapter.",
     "usb.denied": "Der Zugriff auf MIDI-Geräte wurde verweigert. Um ein USB-Kabel zu nutzen, erlaube ihn in den Website-Einstellungen (Symbol links neben der Adresse).",
     "usb.unsupported": "Dieser Browser unterstützt kein MIDI per Kabel. Verwende Chrome oder Edge (auf iPhone und iPad nicht möglich).",
@@ -343,6 +348,7 @@ export const MESSAGES = {
     "mic.error.model.help": "Modus B konnte nicht geladen werden. Beim ersten Mal braucht er eine Internetverbindung zum Herunterladen, danach funktioniert er offline. Versuch es erneut oder nutze Modus A.",
 
     "fallback.keyboard": "Virtuelles Klavier",
+    "connect.keyboard": "Spiel auf dem Bildschirm",
 
     "idle.play": "Spiel einen Akkord…",
     "idle.touch": "Spiel einen Akkord auf dem Klavier…",
@@ -404,7 +410,7 @@ export const MESSAGES = {
     "connect.title": "Conecta tu piano",
     "connect.listen": "Escucha tu piano",
 
-    "bt.connect": "Conectar MIDI Bluetooth",
+    "bt.connect": "Bluetooth",
     "bt.connectAria": "Conectar un instrumento MIDI por Bluetooth",
     "bt.scanning": "Buscando…",
     "bt.connecting": "Conectando…",
@@ -427,6 +433,7 @@ export const MESSAGES = {
     "bt.unsupported.help": "Este navegador no es compatible con Web Bluetooth. Usa Chrome en Android o en el ordenador.",
 
     "usb.title": "Cable USB",
+    "usb.label": "USB",
     "usb.hint": "Conecta el piano por USB: se detecta automáticamente. En un teléfono necesitas un adaptador USB OTG.",
     "usb.denied": "Se denegó el acceso a los dispositivos MIDI. Para usar un cable USB, permítelo en la configuración del sitio (icono a la izquierda de la dirección).",
     "usb.unsupported": "Este navegador no admite MIDI por cable. Usa Chrome o Edge (el iPhone y el iPad no lo permiten).",
@@ -453,6 +460,7 @@ export const MESSAGES = {
     "mic.error.model.help": "No se pudo cargar el motor B. La primera vez necesita conexión a internet para descargarse; después funciona sin conexión. Vuelve a intentarlo o usa el motor A.",
 
     "fallback.keyboard": "Piano virtual",
+    "connect.keyboard": "Toca en la pantalla",
 
     "idle.play": "Toca un acorde…",
     "idle.touch": "Toca un acorde en el piano…",
@@ -514,7 +522,7 @@ export const MESSAGES = {
     "connect.title": "Conecte o seu piano",
     "connect.listen": "Ouça o seu piano",
 
-    "bt.connect": "Conectar MIDI Bluetooth",
+    "bt.connect": "Bluetooth",
     "bt.connectAria": "Conectar um instrumento MIDI por Bluetooth",
     "bt.scanning": "Procurando…",
     "bt.connecting": "Conectando…",
@@ -537,6 +545,7 @@ export const MESSAGES = {
     "bt.unsupported.help": "Este navegador não é compatível com Web Bluetooth. Use o Chrome no Android ou no computador.",
 
     "usb.title": "Cabo USB",
+    "usb.label": "USB",
     "usb.hint": "Conecte o piano por USB: ele é detectado automaticamente. No telefone, é preciso um adaptador USB OTG.",
     "usb.denied": "O acesso aos dispositivos MIDI foi negado. Para usar um cabo USB, permita-o nas configurações do site (ícone à esquerda do endereço).",
     "usb.unsupported": "Este navegador não suporta MIDI por cabo. Use o Chrome ou o Edge (o iPhone e o iPad não permitem).",
@@ -563,6 +572,7 @@ export const MESSAGES = {
     "mic.error.model.help": "Não foi possível carregar o motor B. Na primeira vez, ele precisa de conexão com a internet para ser baixado; depois funciona offline. Tente de novo ou use o motor A.",
 
     "fallback.keyboard": "Piano virtual",
+    "connect.keyboard": "Toque na tela",
 
     "idle.play": "Toque um acorde…",
     "idle.touch": "Toque um acorde no piano…",
@@ -624,7 +634,7 @@ export const MESSAGES = {
     "connect.title": "连接你的钢琴",
     "connect.listen": "聆听你的钢琴",
 
-    "bt.connect": "连接蓝牙 MIDI",
+    "bt.connect": "Bluetooth",
     "bt.connectAria": "通过蓝牙连接 MIDI 乐器",
     "bt.scanning": "正在搜索…",
     "bt.connecting": "正在连接…",
@@ -647,6 +657,7 @@ export const MESSAGES = {
     "bt.unsupported.help": "此浏览器不支持 Web Bluetooth。请在 Android 或电脑上使用 Chrome。",
 
     "usb.title": "USB 线",
+    "usb.label": "USB",
     "usb.hint": "用 USB 线连接钢琴，会自动识别。在手机上需要 USB OTG 转接头。",
     "usb.denied": "MIDI 设备访问被拒绝。如需使用 USB 线，请在网站设置（地址左侧的图标）中允许。",
     "usb.unsupported": "此浏览器不支持有线 MIDI。请使用 Chrome 或 Edge（iPhone 和 iPad 不支持）。",
@@ -673,6 +684,7 @@ export const MESSAGES = {
     "mic.error.model.help": "无法加载引擎 B。首次使用需要联网下载，之后可离线使用。请重试，或使用引擎 A。",
 
     "fallback.keyboard": "虚拟钢琴",
+    "connect.keyboard": "在屏幕上弹奏",
 
     "idle.play": "弹一个和弦…",
     "idle.touch": "在钢琴上弹一个和弦…",
@@ -734,7 +746,7 @@ export const MESSAGES = {
     "connect.title": "ピアノを接続しましょう",
     "connect.listen": "ピアノの音を聴きましょう",
 
-    "bt.connect": "Bluetooth MIDI で接続",
+    "bt.connect": "Bluetooth",
     "bt.connectAria": "Bluetooth で MIDI 楽器を接続",
     "bt.scanning": "検索中…",
     "bt.connecting": "接続中…",
@@ -757,6 +769,7 @@ export const MESSAGES = {
     "bt.unsupported.help": "このブラウザは Web Bluetooth に対応していません。Android またはパソコンの Chrome をお使いください。",
 
     "usb.title": "USB ケーブル",
+    "usb.label": "USB",
     "usb.hint": "ピアノを USB で接続すると、自動的に認識されます。スマートフォンでは USB OTG アダプターが必要です。",
     "usb.denied": "MIDI 機器へのアクセスが拒否されました。USB ケーブルを使うには、サイトの設定（アドレスの左のアイコン）で許可してください。",
     "usb.unsupported": "このブラウザはケーブル接続の MIDI に対応していません。Chrome または Edge をお使いください（iPhone と iPad は非対応です）。",
@@ -783,6 +796,7 @@ export const MESSAGES = {
     "mic.error.model.help": "エンジン B を読み込めませんでした。初回はダウンロードのためにインターネット接続が必要です。その後はオフラインで使えます。もう一度試すか、エンジン A を使ってください。",
 
     "fallback.keyboard": "バーチャルピアノ",
+    "connect.keyboard": "画面で弾きましょう",
 
     "idle.play": "コードを弾いてください…",
     "idle.touch": "ピアノでコードを弾いてください…",
@@ -844,7 +858,7 @@ export const MESSAGES = {
     "connect.title": "피아노를 연결하세요",
     "connect.listen": "피아노 소리를 들어 보세요",
 
-    "bt.connect": "블루투스 MIDI 연결",
+    "bt.connect": "Bluetooth",
     "bt.connectAria": "블루투스로 MIDI 악기 연결",
     "bt.scanning": "검색 중…",
     "bt.connecting": "연결 중…",
@@ -867,6 +881,7 @@ export const MESSAGES = {
     "bt.unsupported.help": "이 브라우저는 Web Bluetooth를 지원하지 않습니다. Android나 컴퓨터에서 Chrome을 사용하세요.",
 
     "usb.title": "USB 케이블",
+    "usb.label": "USB",
     "usb.hint": "피아노를 USB로 연결하면 자동으로 인식됩니다. 휴대폰에서는 USB OTG 어댑터가 필요합니다.",
     "usb.denied": "MIDI 기기 접근이 거부되었습니다. USB 케이블을 사용하려면 사이트 설정(주소 왼쪽 아이콘)에서 허용하세요.",
     "usb.unsupported": "이 브라우저는 케이블 MIDI를 지원하지 않습니다. Chrome이나 Edge를 사용하세요(iPhone과 iPad에서는 사용할 수 없습니다).",
@@ -893,6 +908,7 @@ export const MESSAGES = {
     "mic.error.model.help": "엔진 B를 불러올 수 없습니다. 처음에는 내려받기 위해 인터넷 연결이 필요하며, 그 후에는 오프라인으로 작동합니다. 다시 시도하거나 엔진 A를 사용하세요.",
 
     "fallback.keyboard": "가상 피아노",
+    "connect.keyboard": "화면에서 연주하세요",
 
     "idle.play": "코드를 연주하세요…",
     "idle.touch": "피아노로 코드를 연주하세요…",
