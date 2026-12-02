@@ -8,7 +8,7 @@ const MIDI_CHARACTERISTIC_UUID = "7772e5db-3868-4112-a1a9-f2669d106bf3";
 
 // Identifiant du dernier piano connecté, pour le proposer à la réouverture
 // (quand le navigateur sait retrouver les appareils déjà autorisés).
-const LAST_DEVICE_STORAGE_KEY = "instantchordbt.bluetoothDevice";
+const LAST_DEVICE_STORAGE_KEY = "pianochordfinder.bluetoothDevice";
 
 // Essais d'ouverture du lien GATT ("GATT Server is disconnected" arrive parfois juste après connect).
 const OPEN_RETRIES = 3;

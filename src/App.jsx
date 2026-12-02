@@ -1208,10 +1208,10 @@ function TopBar({ mode, onModeChange, onOpenSettings, settingsOpen }) {
 // ─────────────────────────────────────────────
 
 const APP_VERSION = import.meta.env.VITE_APP_VERSION;
-const ACCIDENTALS_STORAGE_KEY = "instantchordbt.accidentals";
-const LANGUAGE_STORAGE_KEY = "instantchordbt.language";
-const SOUND_STORAGE_KEY = "instantchordbt.sound";
-const INCOMPLETE_STORAGE_KEY = "instantchordbt.incomplete";
+const ACCIDENTALS_STORAGE_KEY = "pianochordfinder.accidentals";
+const LANGUAGE_STORAGE_KEY = "pianochordfinder.language";
+const SOUND_STORAGE_KEY = "pianochordfinder.sound";
+const INCOMPLETE_STORAGE_KEY = "pianochordfinder.incomplete";
 
 const ACCIDENTAL_OPTIONS = [
   { value: "sharp", symbol: "♯", labelKey: "settings.sharps" },
@@ -1392,7 +1392,7 @@ function HueRing({ hue, onChange, label }) {
 
 // Auteur et dépôt (licence MIT, voir le fichier LICENSE)
 const APP_AUTHOR = "cestymour";
-const APP_REPOSITORY = "https://github.com/cestymour/chord-finder-midi";
+const APP_REPOSITORY = "https://github.com/cestymour/piano-chord-finder";
 // Échantillons du son de piano (public/piano/), cités dans l'ⓘ du réglage « Son »
 const PIANO_SAMPLES_URL = "https://archive.org/details/SalamanderGrandPianoV3";
 
@@ -1739,7 +1739,7 @@ function SettingsDialog({
 
         <footer className="settings__footer">
           <div className="settings__app">
-            InstantChordBT <span className="settings__version">{t("settings.version")} {APP_VERSION}</span>
+            Piano Chord Finder <span className="settings__version">{t("settings.version")} {APP_VERSION}</span>
           </div>
           <div className="settings__credits">
             <a

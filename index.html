@@ -6,16 +6,17 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#1a1a2e" />
-    <meta name="description" content="InstantChordBT — find the chords you play on your MIDI keyboard (Bluetooth or cable)." />
+    <meta name="description" content="Piano Chord Finder — find the chords you play on your piano (MIDI, Bluetooth or microphone)." />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>InstantChordBT</title>
+    <title>Piano Chord Finder</title>
     <script>
       // Thème affiché posé avant le premier affichage, sinon un écran sombre clignote
       // en thème clair. Même logique que resolveTheme (src/theme.js), qui prend le
       // relais ensuite ; la couleur d'accent est posée par App.jsx.
       (function () {
         var theme = "dark";
-        try { theme = localStorage.getItem("instantchordbt.theme") || "dark"; } catch (e) {}
+        // Ancienne clé `instantchordbt.theme` lue aussi : la migration (src/main.jsx) n'a pas encore tourné.
+        try { theme = localStorage.getItem("pianochordfinder.theme") || localStorage.getItem("instantchordbt.theme") || "dark"; } catch (e) {}
         if (theme === "system") {
           theme = window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
         }
