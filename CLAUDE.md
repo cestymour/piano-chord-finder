@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Piano Chord Finder: a React 19 + Vite PWA that identifies the chord being played on a piano, connected either by cable/OS-level MIDI (Web MIDI API) or directly over Bluetooth LE (Web Bluetooth API), or heard through the microphone (acoustic piano). The app was named InstantChordBT before; `src/storageMigration.js` moves the old `pianochordfinder.*` localStorage keys to `pianochordfinder.*` at launch. Plain JavaScript (no TypeScript), Vitest unit tests, no router, no state library. The UI is available in English (default), French, German, Spanish, Portuguese, Chinese (simplified), Japanese and Korean; most code comments are in French.
+Piano Chord Finder: a React 19 + Vite PWA that identifies the chord being played on a piano, connected either by cable/OS-level MIDI (Web MIDI API) or directly over Bluetooth LE (Web Bluetooth API), or heard through the microphone (acoustic piano). The app was named InstantChordBT before; `src/storageMigration.js` moves the old `instantchordbt.*` localStorage keys to `pianochordfinder.*` at launch. Plain JavaScript (no TypeScript), Vitest unit tests, no router, no state library. The UI is available in English (default), French, German, Spanish, Portuguese, Chinese (simplified), Japanese and Korean; most code comments are in French.
 
 ## Commands
 

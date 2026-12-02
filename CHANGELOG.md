@@ -8,7 +8,7 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ### Modifié
 
-- **Nouveau nom : Piano Chord Finder** (anciennement InstantChordBT), puisque l’appli ne se limite plus au Bluetooth ni au MIDI. Le nom change dans l’onglet du navigateur, le manifest de la PWA (nom court « Chord Finder » sous l’icône) et les réglages. Les réglages déjà enregistrés (langue, thème, son, dernier piano Bluetooth…) sont conservés : ils sont recopiés au lancement vers les nouvelles clés `pianochordfinder.*`. L’adresse de l’application devient `…/piano-chord-finder/` avec le renommage du dépôt.
+- **Nouveau nom : Piano Chord Finder** (anciennement InstantChordBT), puisque l’appli ne se limite plus au Bluetooth ni au MIDI. Le nom change dans l’onglet du navigateur, le manifest de la PWA (nom court « Piano Chord » sous l’icône) et les réglages. Les réglages déjà enregistrés (langue, thème, son, dernier piano Bluetooth…) sont conservés : ils sont recopiés au lancement vers les nouvelles clés `pianochordfinder.*`. L’adresse de l’application devient `…/piano-chord-finder/` avec le renommage du dépôt.
 
 ## [1.3.0] — 2026-12-02
 

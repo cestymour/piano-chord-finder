@@ -93,7 +93,7 @@ export default defineConfig({
       },
       manifest: {
         name: 'Piano Chord Finder',
-        short_name: 'Chord Finder',
+        short_name: 'Piano Chord',
         description: 'Find the chords you play on your piano (MIDI, Bluetooth or microphone).',
         theme_color: '#1a1a2e',
         background_color: '#1a1a2e',
