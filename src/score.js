@@ -36,26 +36,18 @@ export function vexKey(note, midi) {
  * - Toutes les touches jouées (même note à plusieurs octaves comprise), écrites
  *   comme dans le tableau de la carte (`noteIntervalPairs`).
  * - Les notes facultatives non jouées (`missing`) sont ajoutées, entre
- *   parenthèses sur la portée : juste au-dessus de la fondamentale la plus
- *   grave, une octave plus haut pour les extensions (9, 11, 13).
- *
- * `rootPc` : fondamentale de l'accord (absente pour des notes non reconnues).
+ *   parenthèses sur la portée, à la touche que `identifyChords` leur donne
+ *   (`midi` : juste au-dessus de la fondamentale la plus grave, une octave plus
+ *   haut pour les extensions 9, 11, 13), la même place que dans le tableau.
  */
-export function buildScoreNotes(midiNotes, noteIntervalPairs, rootPc = null) {
+export function buildScoreNotes(midiNotes, noteIntervalPairs) {
   const spelled = new Map(noteIntervalPairs.filter((p) => !p.missing).map((p) => [p.pc, p.note]));
   const sorted = [...new Set(midiNotes)].sort((a, b) => a - b);
   const notes = sorted
     .filter((midi) => spelled.has(midi % 12))
     .map((midi) => ({ midi, note: spelled.get(midi % 12), missing: false }));
-
-  const rootMidi = rootPc === null ? undefined : sorted.find((midi) => midi % 12 === rootPc);
-  if (rootMidi !== undefined) {
-    for (const pair of noteIntervalPairs) {
-      if (!pair.missing) continue;
-      const degree = parseInt(pair.interval.match(/\d+/)?.[0] ?? "0", 10);
-      const midi = rootMidi + ((pair.pc - rootPc + 12) % 12) + (degree >= 9 ? 12 : 0);
-      notes.push({ midi, note: pair.note, missing: true });
-    }
+  for (const pair of noteIntervalPairs) {
+    if (pair.missing) notes.push({ midi: pair.midi, note: pair.note, missing: true });
   }
   return notes.sort((a, b) => a.midi - b.midi);
 }

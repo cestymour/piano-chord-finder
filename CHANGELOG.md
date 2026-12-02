@@ -10,6 +10,10 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 - **Écran d'accueil** : les trois titres sont des invitations à agir (« Connectez votre piano », « Écoutez votre piano », « Jouez sur l'écran », qui remplace « Piano virtuel »). Les ronds n'ont plus qu'un mot quand il faut choisir entre deux (« Bluetooth », « USB ») ; le rond du micro n'a plus de texte, sauf « Démarrage… » pendant le lancement.
 
+### Corrigé
+
+- **Note manquante dans le tableau** : la note facultative non jouée, entre parenthèses, est placée dans la liste des notes à la même hauteur que sur la portée (juste au-dessus de la fondamentale). Avec un accord renversé, elle pouvait apparaître juste après la basse, comme s'il fallait la jouer une octave plus bas : Dm6/9/F sans La affiche maintenant Fa Ré (La) Si Mi, et non plus Fa (La) Ré Si Mi.
+
 ## [1.2.0] — 2026-12-02
 
 ### Ajouté

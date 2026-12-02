@@ -4,7 +4,7 @@ import { buildScoreNotes, chooseStaves, vexKey, writtenOctave } from "./score.js
 
 const scoreOf = (midiNotes) => {
   const chord = identifyChords(midiNotes)[0];
-  return buildScoreNotes(midiNotes, chord.noteIntervalPairs, chord.rootPc);
+  return buildScoreNotes(midiNotes, chord.noteIntervalPairs);
 };
 const keys = (notes) => notes.map((n) => vexKey(n.note, n.midi));
 
@@ -37,7 +37,7 @@ describe("buildScoreNotes", () => {
   it("met une extension non jouée une octave plus haut", () => {
     // C13 sans 9 ni 11 : la 9 manquante au-dessus de l'octave
     const chord = identifyChords([48, 52, 55, 58, 69]).find((c) => c.suffix === "13");
-    const notes = buildScoreNotes([48, 52, 55, 58, 69], chord.noteIntervalPairs, chord.rootPc);
+    const notes = buildScoreNotes([48, 52, 55, 58, 69], chord.noteIntervalPairs);
     const ninth = notes.find((n) => n.missing && n.note.letter === 1);
     expect(ninth.midi).toBe(62);
   });

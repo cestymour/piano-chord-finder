@@ -202,6 +202,13 @@ describe("identifyChords", () => {
     expect(missing).toMatchObject({ pc: 2, interval: "5", missing: true });
   });
 
+  test("renversement : la note absente est placée à la hauteur où la portée l'écrit", () => {
+    // F D B E : Dm6/9 sans La, La au-dessus du Ré (comme sur la portée), pas après le Fa
+    const chord = identifyChords([53, 62, 71, 76]).find((r) => r.chordName === "Dm6/9/F");
+    expect(chord).toBeDefined();
+    expect(table(chord)).toEqual(["F", "D", "(A)", "B", "E"]);
+  });
+
   test("13 sans quinte ni 9e : les deux absentes à leur place", () => {
     const [first] = identifyChords([48, 52, 58, 69]); // C E B♭ A
     expect(first.chordName).toBe("C13");
@@ -267,12 +274,25 @@ describe("identifyChords", () => {
     expect(results.length).toBeGreaterThan(1);
   });
 
-  test("le résultat ne garde que { pc, note, interval } dans le tableau", () => {
+  test("le résultat ne garde que { pc, note, interval } dans le tableau (+ missing, midi si absente)", () => {
     for (const pair of identifyChords([55, 59, 65])[0].noteIntervalPairs) {
       expect(Object.keys(pair).sort()).toEqual(
-        pair.missing ? ["interval", "missing", "note", "pc"] : ["interval", "note", "pc"],
+        pair.missing ? ["interval", "midi", "missing", "note", "pc"] : ["interval", "note", "pc"],
       );
     }
+  });
+
+  test("note absente : sa touche est au-dessus de la fondamentale la plus grave (octave en plus pour 9, 11, 13)", () => {
+    const g7 = identifyChords([55, 59, 65])[0]; // G B F → D4
+    expect(g7.noteIntervalPairs.find((p) => p.missing).midi).toBe(62);
+    const c13 = identifyChords([48, 52, 58, 69]).find((r) => r.chordName === "C13"); // G3 et D4
+    expect(c13.noteIntervalPairs.filter((p) => p.missing).map((p) => p.midi)).toEqual([55, 62]);
+  });
+
+  test("renversement, fondamentale en haut : la note absente va au-dessus d'elle, en fin de tableau", () => {
+    // F B D E (Ré au-dessus du Si) : le La attendu est au-dessus du Ré, après le Mi
+    const chord = identifyChords([65, 71, 74, 76]).find((r) => r.chordName === "Dm6/9/F");
+    expect(table(chord)).toEqual(["F", "B", "D", "E", "(A)"]);
   });
 });
 

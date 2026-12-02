@@ -274,7 +274,8 @@ const MISSING_NOTE_PENALTY = 1;
  * Chaque résultat : { rootPc, root, bassPc, bass, suffix, chordName, isInversion,
  * noteIntervalPairs: [{ pc, note, interval, missing? }] } où `root`, `bass` et
  * `note` sont des notes orthographiées ({ letter, alter }). Les notes facultatives
- * non jouées figurent dans noteIntervalPairs avec `missing: true`.
+ * non jouées figurent dans noteIntervalPairs avec `missing: true` et la touche
+ * où on les attendrait (`midi`), à leur place du grave à l'aigu.
  */
 export function identifyChords(
   midiNotes,
@@ -308,7 +309,7 @@ export function identifyChords(
         return { pc, note: spellDegree(root, degree), interval: degree.label, degree };
       });
       const bass = isInversion ? spellPc(bassPc, accidentals) : null;
-      const noteIntervalPairs = insertMissingDegrees(playedPairs, template, rootPc, root);
+      const noteIntervalPairs = insertMissingDegrees(playedPairs, template, rootPc, root, sorted);
 
       results.push({
         rootPc,
@@ -339,25 +340,40 @@ export function identifyChords(
 
 /**
  * Ajoute les notes facultatives non jouées au tableau (`missing: true`).
- * Chacune se place juste après le degré qui la précède dans l'accord
- * (la quinte après la tierce, la 9e après la 7e…), là où on l'attendrait.
+ * Chacune reçoit la touche où on l'attendrait (`midi`) : son degré au-dessus de
+ * la fondamentale jouée la plus grave, donc une octave plus haut pour les
+ * extensions (9, 11, 13). La portée l'écrit à cette hauteur (`buildScoreNotes`
+ * dans score.js), et le tableau, rangé du grave à l'aigu (première apparition
+ * de chaque note jouée), la place au même endroit : Dm6/9/F joué Fa Ré Si Mi
+ * sans La donne Fa Ré (La) Si Mi.
+ *
+ * `sorted` : notes MIDI jouées, du grave à l'aigu.
  */
-function insertMissingDegrees(playedPairs, template, rootPc, root) {
-  const pairs = [...playedPairs];
-  template.degrees.forEach((degree, index) => {
-    if (pairs.some((p) => p.degree === degree)) return;
-    const previous = template.degrees[index - 1]; // la fondamentale est toujours jouée
-    const at = pairs.findIndex((p) => p.degree === previous) + 1;
-    pairs.splice(at, 0, {
+function insertMissingDegrees(playedPairs, template, rootPc, root, sorted) {
+  const firstMidi = (pc) => sorted.find((n) => n % 12 === pc);
+  const rootMidi = firstMidi(rootPc); // la fondamentale n'est jamais facultative
+  const pairs = playedPairs.map((p) => ({ ...p, at: firstMidi(p.pc) }));
+  for (const degree of template.degrees) {
+    if (pairs.some((p) => p.degree === degree)) continue;
+    const midi = rootMidi + degree.semitones;
+    pairs.push({
       pc: (rootPc + degree.semitones) % 12,
       note: spellDegree(root, degree),
       interval: degree.label,
-      degree,
       missing: true,
+      midi,
+      degree,
+      at: midi,
     });
-  });
-  // `degree` ne sert qu'au placement : les résultats gardent la forme { pc, note, interval }
-  for (const pair of pairs) delete pair.degree;
+  }
+  // Tri stable : les notes jouées gardent leur ordre, déjà du grave à l'aigu
+  pairs.sort((a, b) => a.at - b.at);
+  // `degree` et `at` ne servent qu'au placement : les notes jouées gardent la
+  // forme { pc, note, interval }, les absentes { pc, note, interval, missing, midi }
+  for (const pair of pairs) {
+    delete pair.degree;
+    delete pair.at;
+  }
   return pairs;
 }
 

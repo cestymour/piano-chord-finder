@@ -2389,7 +2389,7 @@ function ChordScore({ midiNotes, chord }) {
   }, []);
 
   const staves = useMemo(
-    () => chooseStaves(buildScoreNotes(midiNotes, chord.noteIntervalPairs, chord.rootPc ?? null)),
+    () => chooseStaves(buildScoreNotes(midiNotes, chord.noteIntervalPairs)),
     [midiNotes, chord]
   );
 
