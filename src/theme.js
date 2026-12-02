@@ -10,8 +10,8 @@
 
 export const THEMES = ["dark", "light", "system"];
 export const DEFAULT_THEME = "dark";
-export const THEME_STORAGE_KEY = "instantchordbt.theme";
-export const ACCENT_STORAGE_KEY = "instantchordbt.accentHue";
+export const THEME_STORAGE_KEY = "pianochordfinder.theme";
+export const ACCENT_STORAGE_KEY = "pianochordfinder.accentHue";
 
 /** Teinte OKLCH du turquoise d'origine (#3ef0e6, couleur du logo). */
 export const DEFAULT_ACCENT_HUE = 189;

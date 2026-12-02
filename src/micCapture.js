@@ -35,7 +35,7 @@ export function createRingBuffer(capacity) {
 const BLOCK = 1024;
 
 const WORKLET_SOURCE = `
-class InstantChordCapture extends AudioWorkletProcessor {
+class ChordCapture extends AudioWorkletProcessor {
   constructor() {
     super();
     this.block = new Float32Array(${BLOCK});
@@ -56,7 +56,7 @@ class InstantChordCapture extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor("instantchord-capture", InstantChordCapture);
+registerProcessor("chord-capture", ChordCapture);
 `;
 
 /**
@@ -93,7 +93,7 @@ export async function startCapture(context, source, seconds) {
     const url = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: "application/javascript" }));
     try {
       await context.audioWorklet.addModule(url);
-      const node = new AudioWorkletNode(context, "instantchord-capture", {
+      const node = new AudioWorkletNode(context, "chord-capture", {
         numberOfInputs: 1,
         numberOfOutputs: 1,
         channelCount: 1,

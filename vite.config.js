@@ -35,7 +35,7 @@ function simulationLogs() {
 // Version affichée dans les paramètres de l'appli (champ "version" de package.json)
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8'))
 
-const base = process.env.NODE_ENV === 'production' ? '/chord-finder-midi/' : '/'
+const base = process.env.NODE_ENV === 'production' ? '/piano-chord-finder/' : '/'
 
 export default defineConfig({
   base,
@@ -92,9 +92,9 @@ export default defineConfig({
         ],
       },
       manifest: {
-        name: 'InstantChordBT',
-        short_name: 'InstantChordBT',
-        description: 'Find the chords you play on your MIDI keyboard (Bluetooth or cable).',
+        name: 'Piano Chord Finder',
+        short_name: 'Chord Finder',
+        description: 'Find the chords you play on your piano (MIDI, Bluetooth or microphone).',
         theme_color: '#1a1a2e',
         background_color: '#1a1a2e',
         display: 'standalone',

@@ -1,7 +1,7 @@
-# InstantChordBT — Détecteur d’accords MIDI
+# Piano Chord Finder — Détecteur d’accords pour piano
 
 > ## 🚀 Essayez-la en ligne ! · Try it live!
-> ### 👉 [Ouvrir l’application — cliquez ici ! · Open the app — click here!](https://cestymour.github.io/chord-finder-midi/)
+> ### 👉 [Ouvrir l’application — cliquez ici ! · Open the app — click here!](https://cestymour.github.io/piano-chord-finder/)
 
 🇫🇷 Jouez un accord sur votre clavier MIDI et son nom s’affiche instantanément. Ça fonctionne par câble ou en Bluetooth, directement dans le navigateur, sans rien installer. Pas de piano sous la main ? Composez l’accord sur le clavier virtuel de 88 touches, ou cherchez un accord dans le dictionnaire pour voir quelles touches jouer.
 
@@ -56,7 +56,7 @@ La version affichée dans les paramètres est celle du champ `version` de `packa
 
 Chaque push sur `main` déclenche le workflow `.github/workflows/deploy.yml`, qui compile l’application et la publie sur GitHub Pages.
 
-En production, `vite.config.js` fixe `base` à `/chord-finder-midi/`. Pour héberger ailleurs, adaptez cette valeur à votre URL.
+En production, `vite.config.js` fixe `base` à `/piano-chord-finder/`. Pour héberger ailleurs, adaptez cette valeur à votre URL.
 
 ## Technologies
 
@@ -67,7 +67,7 @@ En production, `vite.config.js` fixe `base` à `/chord-finder-midi/`. Pour hébe
 
 ## 🇬🇧 English
 
-**InstantChordBT** shows, in real time, the chord matching the notes you hold on a MIDI keyboard: triads, power chords, sus, 6th, 7th, 9th, 11th and 13th chords, and inversions as slash chords (e.g. `C/E`). When several chords fit, the most likely one is shown first, with up to three alternatives.
+**Piano Chord Finder** shows, in real time, the chord matching the notes you play on a piano (MIDI keyboard, or acoustic piano through the microphone): triads, power chords, sus, 6th, 7th, 9th, 11th and 13th chords, and inversions as slash chords (e.g. `C/E`). When several chords fit, the most likely one is shown first, with up to three alternatives.
 
 The app has two screens, picked from the tabs at the top: **Notes → Accord** (Piano) and **Accord → Notes** (dictionary). It always opens on Piano. The chord card also writes the notes on a staff.
 

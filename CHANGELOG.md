@@ -1,10 +1,14 @@
 # Historique des versions
 
-Toutes les évolutions notables d’InstantChordBT sont listées ici, de la plus récente à la plus ancienne.
+Toutes les évolutions notables de Piano Chord Finder sont listées ici, de la plus récente à la plus ancienne.
 
 Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les numéros suivent le [versionnage sémantique](https://semver.org/lang/fr/) : `MAJEUR.MINEUR.CORRECTIF`. Le numéro affiché dans les paramètres de l’application est celui du champ `version` de `package.json`, et chaque version publiée porte un tag git `vX.Y.Z`.
 
 ## [Non publié]
+
+### Modifié
+
+- **Nouveau nom : Piano Chord Finder** (anciennement InstantChordBT), puisque l’appli ne se limite plus au Bluetooth ni au MIDI. Le nom change dans l’onglet du navigateur, le manifest de la PWA (nom court « Chord Finder » sous l’icône) et les réglages. Les réglages déjà enregistrés (langue, thème, son, dernier piano Bluetooth…) sont conservés : ils sont recopiés au lancement vers les nouvelles clés `pianochordfinder.*`. L’adresse de l’application devient `…/piano-chord-finder/` avec le renommage du dépôt.
 
 ## [1.3.0] — 2026-12-02
 
@@ -301,26 +305,26 @@ Première version numérotée. Elle regroupe tout ce qui a été développé dep
 - Application installable (PWA).
 - Déploiement automatique sur GitHub Pages à chaque mise à jour de la branche `main`.
 
-[Non publié]: https://github.com/cestymour/chord-finder-midi/compare/v1.3.0...HEAD
-[1.3.0]: https://github.com/cestymour/chord-finder-midi/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.4...v1.2.0
-[1.1.4]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.3...v1.1.4
-[1.1.3]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.2...v1.1.3
-[1.1.2]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.1...v1.1.2
-[1.1.1]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.0...v1.1.1
-[1.1.0]: https://github.com/cestymour/chord-finder-midi/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/cestymour/chord-finder-midi/compare/v0.11.1...v1.0.0
-[0.11.1]: https://github.com/cestymour/chord-finder-midi/compare/v0.11.0...v0.11.1
-[0.11.0]: https://github.com/cestymour/chord-finder-midi/compare/v0.10.0...v0.11.0
-[0.10.0]: https://github.com/cestymour/chord-finder-midi/compare/v0.9.0...v0.10.0
-[0.9.0]: https://github.com/cestymour/chord-finder-midi/compare/v0.8.0...v0.9.0
-[0.8.0]: https://github.com/cestymour/chord-finder-midi/compare/v0.7.1...v0.8.0
-[0.7.1]: https://github.com/cestymour/chord-finder-midi/compare/v0.7.0...v0.7.1
-[0.7.0]: https://github.com/cestymour/chord-finder-midi/compare/v0.6.1...v0.7.0
-[0.6.1]: https://github.com/cestymour/chord-finder-midi/compare/v0.6.0...v0.6.1
-[0.6.0]: https://github.com/cestymour/chord-finder-midi/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/cestymour/chord-finder-midi/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/cestymour/chord-finder-midi/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/cestymour/chord-finder-midi/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/cestymour/chord-finder-midi/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/cestymour/chord-finder-midi/releases/tag/v0.1.0
+[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.2.0...v1.3.0
+[1.2.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.1.4...v1.2.0
+[1.1.4]: https://github.com/cestymour/piano-chord-finder/compare/v1.1.3...v1.1.4
+[1.1.3]: https://github.com/cestymour/piano-chord-finder/compare/v1.1.2...v1.1.3
+[1.1.2]: https://github.com/cestymour/piano-chord-finder/compare/v1.1.1...v1.1.2
+[1.1.1]: https://github.com/cestymour/piano-chord-finder/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/cestymour/piano-chord-finder/compare/v0.11.1...v1.0.0
+[0.11.1]: https://github.com/cestymour/piano-chord-finder/compare/v0.11.0...v0.11.1
+[0.11.0]: https://github.com/cestymour/piano-chord-finder/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/cestymour/piano-chord-finder/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/cestymour/piano-chord-finder/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/cestymour/piano-chord-finder/compare/v0.7.1...v0.8.0
+[0.7.1]: https://github.com/cestymour/piano-chord-finder/compare/v0.7.0...v0.7.1
+[0.7.0]: https://github.com/cestymour/piano-chord-finder/compare/v0.6.1...v0.7.0
+[0.6.1]: https://github.com/cestymour/piano-chord-finder/compare/v0.6.0...v0.6.1
+[0.6.0]: https://github.com/cestymour/piano-chord-finder/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/cestymour/piano-chord-finder/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/cestymour/piano-chord-finder/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/cestymour/piano-chord-finder/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/cestymour/piano-chord-finder/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/cestymour/piano-chord-finder/releases/tag/v0.1.0
