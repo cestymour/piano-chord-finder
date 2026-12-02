@@ -2203,7 +2203,7 @@ export default function ChordIdentifier() {
       <div className={`app${showKeyboard || exploreMode ? " app--keyboard" : ""}`}>
 
         {/* En-tête : onglets puis ligne d'état ; en paysage peu haut, sur une seule ligne */}
-        <div className={`app-header${exploreMode ? " app-header--explore" : ""}`}>
+        <div className="app-header">
           <TopBar
             mode={mode}
             onModeChange={changeMode}

@@ -1305,15 +1305,18 @@
     background: var(--bar-bg);
   }
 
-  /* Ses éléments se placent directement dans la ligne de l'en-tête */
+  /* Onglets et roue crantée gardent leur rangée, comme en portrait, à la largeur de leur
+     contenu ; le cadre et le fond sont ceux de l'en-tête */
   .app-header .top-bar {
-    display: contents;
+    flex: 0 0 auto;
+    padding: 0;
+    border-bottom: none;
+    background: none;
   }
 
-  /* Les onglets gardent la largeur de leur texte, jamais tronqué : la pastille d'état
+  /* Les onglets gardent la largeur de leur texte, jamais tronqué : la ligne d'état
      prend le reste (c'est le nom du piano qui se tronque) */
   .app-header .mode-tabs {
-    order: 1;
     flex: 0 0 auto;
   }
 
@@ -1334,29 +1337,27 @@
     }
   }
 
-  /* Ligne d'état : une pastille arrondie, plus claire et moins haute que les onglets
-     (bloc sombre et creusé), séparée d'eux par un trait vertical : on distingue
-     bien la navigation de l'état du piano. */
+  /* Ligne d'état : sans cadre ni fond, séparée de la roue crantée par un trait vertical :
+     on distingue bien la navigation (onglets, paramètres) de l'état du piano, et les
+     ronds des sources prennent toute la hauteur de la ligne. */
   .app-header .midi-status {
-    order: 2;
     flex: 1 1 0;
     min-width: 0;
     min-height: 0;
-    height: 36px;
-    margin-left: 13px; /* place du trait, au milieu de l'écart avec les onglets */
-    padding: 0 3px 0 14px;
-    border: 1px solid var(--border-mid);
-    border-radius: 999px;
-    background: var(--bg-card-hover);
+    height: 38px;
+    margin-left: 16px; /* place du trait : 14 px de chaque côté */
+    padding: 0;
+    border: none;
+    background: transparent;
     overflow: visible;
   }
 
   .app-header .midi-status::before {
     content: "";
     position: absolute;
-    left: -19px;
-    top: -4px;
-    bottom: -4px;
+    left: -14px;
+    top: 0;
+    bottom: 0;
     width: 1px;
     background: var(--border-mid);
   }
@@ -1367,26 +1368,16 @@
   }
 
   .app-header .source-btn {
-    width: 28px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
   }
 
   .app-header .source-btn svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  /* « Accord → Notes » n'a pas de ligne d'état : place vide à sa place,
-     pour que les onglets gardent la même largeur que sur l'écran Piano */
-  .app-header--explore::after {
-    content: "";
-    order: 2;
-    flex: 1 1 0;
-    margin-left: 13px; /* même marge que la pastille d'état */
+    width: 18px;
+    height: 18px;
   }
 
   .app-header .settings-btn {
-    order: 3;
     width: 40px;
   }
 }
