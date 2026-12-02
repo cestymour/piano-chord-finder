@@ -6,6 +6,8 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+## [1.3.0] — 2026-12-02
+
 ### Modifié
 
 - **Développement** : `npm run dev` montre l'appli telle qu'en production ; les outils de mise au point (moteurs micro en essai, durée d'analyse, mode simulation) passent sous `npm run debug`. Les boutons de choix du moteur micro sur l'écran Piano sont retirés.
@@ -299,7 +301,8 @@ Première version numérotée. Elle regroupe tout ce qui a été développé dep
 - Application installable (PWA).
 - Déploiement automatique sur GitHub Pages à chaque mise à jour de la branche `main`.
 
-[Non publié]: https://github.com/cestymour/chord-finder-midi/compare/v1.2.0...HEAD
+[Non publié]: https://github.com/cestymour/chord-finder-midi/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/cestymour/chord-finder-midi/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.4...v1.2.0
 [1.1.4]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.3...v1.1.4
 [1.1.3]: https://github.com/cestymour/chord-finder-midi/compare/v1.1.2...v1.1.3
