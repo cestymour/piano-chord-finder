@@ -268,7 +268,7 @@
      gap: 8px;
      /* Même hauteur avec ou sans bouton (« Connecter un piano », « Déconnecter ») */
      min-height: 34px;
-     padding: 6px 20px;
+     padding: 4px 12px 4px 20px;
      border-bottom: 1px solid var(--border-subtle);
      background: var(--bar-bg);
      flex-shrink: 0;
@@ -346,17 +346,73 @@
      -webkit-tap-highlight-color: transparent;
    }
 
-   /* « Retour » : flèche et libellé */
-   .midi-status__action--back {
-     display: inline-flex;
-     align-items: center;
-     gap: 5px;
+   /* Ronds des sources (Bluetooth, USB, Micro), à droite de la ligne : éteints, discrets ;
+      la source active prend le style « sélectionné » */
+   .source-btns {
+     margin-left: auto;
+     display: flex;
+     gap: 6px;
+     flex-shrink: 0;
    }
 
-   .midi-status__back-icon {
-     width: 12px;
-     height: 12px;
-     flex-shrink: 0;
+   .source-btn {
+     width: 32px;
+     height: 32px;
+     padding: 0;
+     display: grid;
+     place-items: center;
+     color: var(--txt-secondary);
+     background: transparent;
+     border: 1px solid var(--border-mid);
+     border-radius: 50%;
+     cursor: pointer;
+     transition: color 0.2s, border-color 0.2s, background 0.2s;
+     -webkit-tap-highlight-color: transparent;
+   }
+
+   .source-btn svg {
+     width: 17px;
+     height: 17px;
+   }
+
+   .source-btn--active {
+     color: var(--sel-fg);
+     background: var(--sel-bg);
+     border-color: var(--sel-border);
+   }
+
+   /* Recherche, connexion, démarrage du micro */
+   .source-btn--pending {
+     color: var(--pending);
+     border-color: var(--pending);
+     animation: source-pulse 1.2s ease-in-out infinite;
+   }
+
+   .source-btn--warn {
+     color: var(--warn);
+     border-color: var(--warn);
+   }
+
+   /* Indisponible pour l'instant (micro avec un câble USB branché) : grisé, mais un
+      toucher explique pourquoi */
+   .source-btn--blocked {
+     opacity: 0.4;
+   }
+
+   @keyframes source-pulse {
+     0%, 100% { opacity: 1; }
+     50%      { opacity: 0.45; }
+   }
+
+   @media (hover: hover) {
+     .source-btn:not(.source-btn--active):not(.source-btn--blocked):hover {
+       color: var(--accent);
+       border-color: var(--accent-line);
+     }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+     .source-btn--pending { animation: none; }
    }
 
    @media (hover: hover) {
@@ -1254,14 +1310,28 @@
     display: contents;
   }
 
+  /* Les onglets gardent la largeur de leur texte, jamais tronqué : la pastille d'état
+     prend le reste (c'est le nom du piano qui se tronque) */
   .app-header .mode-tabs {
     order: 1;
-    flex: 1 1 0;
+    flex: 0 0 auto;
   }
 
   .app-header .mode-tab {
+    flex: 0 0 auto;
     min-height: 38px;
-    padding: 5px 4px;
+    padding: 5px 14px;
+  }
+
+  /* Téléphone étroit couché : sans icône, il reste de la place pour le nom du piano */
+  @media (max-width: 639px) {
+    .app-header .mode-tab {
+      padding-inline: 10px;
+    }
+
+    .app-header .mode-tab__icon {
+      display: none;
+    }
   }
 
   /* Ligne d'état : une pastille arrondie, plus claire et moins haute que les onglets
@@ -1272,9 +1342,9 @@
     flex: 1 1 0;
     min-width: 0;
     min-height: 0;
-    height: 30px;
+    height: 36px;
     margin-left: 13px; /* place du trait, au milieu de l'écart avec les onglets */
-    padding: 0 4px 0 14px;
+    padding: 0 3px 0 14px;
     border: 1px solid var(--border-mid);
     border-radius: 999px;
     background: var(--bg-card-hover);
@@ -1294,6 +1364,16 @@
   .app-header .midi-status__action {
     border-radius: 999px;
     padding: 3px 10px;
+  }
+
+  .app-header .source-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .app-header .source-btn svg {
+    width: 15px;
+    height: 15px;
   }
 
   /* « Accord → Notes » n'a pas de ligne d'état : place vide à sa place,
@@ -2417,6 +2497,16 @@
   border-color: var(--amber-line);
 }
 .usb-btn--warn .usb-btn__icon { color: var(--warn); }
+
+/* Câble détecté : style « sélectionné », comme l'onglet actif et le rond d'une source
+   active sur l'écran Piano (survol compris) */
+.usb-btn--ready,
+.usb-btn--ready:hover {
+  color: var(--sel-fg);
+  background: var(--sel-bg);
+  border-color: var(--sel-border);
+}
+.usb-btn--ready .usb-btn__icon { color: inherit; }
 .usb-btn--warn.usb-btn--open { border-color: var(--warn); }
 .usb-btn--warn.usb-btn--open { box-shadow: var(--amber-glow); }
 
@@ -2479,20 +2569,6 @@
 }
 
 /* Essais : changement de moteur micro depuis la ligne d'état de l'écran Piano */
-.mic-switch {
-  display: inline-flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-.mic-switch .midi-status__action {
-  margin-left: 0;
-  padding: 3px 7px;
-}
-.mic-switch .midi-status__action[aria-pressed="true"] {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-
 /* Durée de la dernière analyse (phase d'essai des moteurs A et B) */
 .mic-time {
   flex-shrink: 0;
@@ -2611,6 +2687,11 @@
   pointer-events: none;
 }
 
+/* Fenêtres ouvertes depuis la ligne d'état : juste sous elle */
+.popup-zone--status {
+  top: calc(100% + 8px);
+}
+
 .popup {
   pointer-events: auto;
   width: min(100%, 340px);
@@ -2650,6 +2731,11 @@
   line-height: 1.5;
   color: var(--txt-secondary);
   text-align: left;
+}
+
+.popup__text--strong {
+  color: var(--txt-primary);
+  font-weight: 600;
 }
 
 .popup__text a {

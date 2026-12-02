@@ -42,7 +42,8 @@ Node.js 20.19+ requis par Vite (le fichier `.nvmrc` indique Node 24 : `nvm use`)
 
 ```bash
 npm install
-npm run dev      # serveur de développement (http://localhost:5173)
+npm run dev      # serveur de développement (http://localhost:5173), l'appli comme en production
+npm run debug    # idem, avec les outils de mise au point (moteurs micro en essai, simulation)
 npm run build    # build de production dans dist/
 npm run preview  # prévisualisation du build
 npm run lint     # ESLint
@@ -61,7 +62,7 @@ En production, `vite.config.js` fixe `base` à `/chord-finder-midi/`. Pour hébe
 
 - [React 19](https://react.dev), [Vite 8](https://vitejs.dev), [vite-plugin-pwa](https://vite-pwa-org.netlify.app/)
 - [ble-midi-parser](https://www.npmjs.com/package/ble-midi-parser) pour décoder les paquets MIDI over BLE
-- [TensorFlow.js](https://www.tensorflow.org/js) et le modèle [Basic Pitch](https://github.com/spotify/basic-pitch) pour le moteur B du mode micro (en essai, accessible seulement en développement avec `npm run dev`)
+- [TensorFlow.js](https://www.tensorflow.org/js) et le modèle [Basic Pitch](https://github.com/spotify/basic-pitch) pour le moteur B du mode micro (en essai, accessible seulement avec `npm run debug`)
 - Web MIDI API, Web Bluetooth API, Web Audio API
 
 ## 🇬🇧 English

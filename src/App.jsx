@@ -2,7 +2,8 @@ import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, use
 import { createPortal } from "react-dom";
 import './App.css';
 import useBluetoothMIDI from "./useBluetoothMIDI";
-import useMicrophone, { MIC_DEFAULT_ENGINE, MIC_ENGINES } from "./useMicrophone";
+import useMicrophone, { MIC_DEFAULT_ENGINE } from "./useMicrophone";
+import { DEV_TOOLS } from "./devTools.js";
 import { createSimRecording, saveSimFile, simFileBase } from "./simRecorder";
 import { dispatchMidiMessage } from "./midiMessages";
 import {
@@ -262,16 +263,19 @@ function BluetoothMIDIButton({ btStatus, btError, knownDevice, onConnect, onReco
         className={`bt-connect-btn ${isLoading ? "bt-connect-btn--loading" : ""}`}
         onClick={offerReconnect ? onReconnect : onConnect}
         disabled={isLoading}
-        aria-label={offerReconnect ? undefined : t("bt.connectAria")}
+        aria-label={isLoading ? undefined : offerReconnect
+          ? [t("bt.reconnect"), knownDevice.name].filter(Boolean).join(" ")
+          : t("bt.connectAria")}
       >
         <BluetoothIcon className="bt-connect-icon" />
 
+        {/* Même libellé court que les autres ronds ; un piano connu ajoute son nom dessous */}
         <span className="bt-connect-label">
           {isLoading ? (
             t(loadingLabel)
           ) : offerReconnect ? (
             <>
-              {t("bt.reconnect")}
+              {t("bt.connect")}
               {knownDevice.name && <span className="bt-connect-device">{knownDevice.name}</span>}
             </>
           ) : (
@@ -359,6 +363,7 @@ function usePopupZone() {
   const popup = useMemo(() => ({
     openId,
     toggle: (id) => setOpenId((o) => (o === id ? null : id)),
+    open: setOpenId,
     close,
     render: (node) => slot && createPortal(node, slot),
   }), [openId, slot, close]);
@@ -520,8 +525,7 @@ function MicButton({ mic, onStart }) {
         aria-label={starting ? undefined : `${label} : ${t("mic.aria")}`}
       >
         <MicIcon className="usb-btn__icon" />
-        {/* Pas de libellé : le titre de la section et l'icône suffisent ; seulement l'état */}
-        {starting && <span className="usb-btn__label">{t("mic.starting")}</span>}
+        <span className="usb-btn__label">{starting ? t("mic.starting") : label}</span>
       </button>
       <span className="bt-connect-hint">
         <PopupInfoButton title={label}>
@@ -551,7 +555,7 @@ function MicLevel({ subscribe }) {
       <span className="mic-level" role="img" aria-label={t("mic.level")}>
         <span className="mic-level__bar" ref={barRef} />
       </span>
-      {import.meta.env.DEV && <span className="mic-time" ref={timeRef} title={t("mic.computeTime")} />}
+      {DEV_TOOLS && <span className="mic-time" ref={timeRef} title={t("mic.computeTime")} />}
     </>
   );
 }
@@ -564,15 +568,14 @@ function MicLevel({ subscribe }) {
 function UsbButton({ midi, open, onToggle, detailsId, onUsePiano }) {
   const { t } = useI18n();
   const warn = midi.status === "denied" || midi.status === "unsupported";
-  // Piano déjà branché (retour à l'accueil) : le rond ramène directement à l'écran Piano
+  // Câble déjà détecté (au lancement) : rond allumé (son nom est déjà dans la ligne
+  // d'état), qui mène à l'écran Piano
   if (midi.status === "connected") {
     return (
-      <button type="button" className="usb-btn" onClick={onUsePiano}>
+      <button type="button" className="usb-btn usb-btn--ready" onClick={onUsePiano}
+        aria-label={`${t("usb.title")} : ${midi.devices.join(", ")}`}>
         <UsbIcon className="usb-btn__icon" />
-        <span className="usb-btn__label">
-          {t("usb.label")}
-          <span className="bt-connect-device">{midi.devices.join(", ")}</span>
-        </span>
+        <span className="usb-btn__label">{t("usb.label")}</span>
       </button>
     );
   }
@@ -592,18 +595,43 @@ function UsbButton({ midi, open, onToggle, detailsId, onUsePiano }) {
 }
 
 /**
+ * Explication du câble USB (accueil et ligne d'état) : selon l'accès Web MIDI, avec
+ * « Autoriser le câble USB » tant qu'il n'est pas demandé ; piano branché : son nom,
+ * et comment l'arrêter (débrancher le câble, l'appli ne peut pas le déconnecter).
+ */
+function UsbPopup({ id, midi }) {
+  const { t } = useI18n();
+  const warn = midi.status === "denied" || midi.status === "unsupported";
+  if (midi.status === "connected") {
+    return (
+      <Popup id={id} title={t("usb.title")}>
+        <p className="popup__text popup__text--strong">{midi.devices.join(", ")}</p>
+        <p className="popup__text">{t("usb.unplug")}</p>
+      </Popup>
+    );
+  }
+  return (
+    <Popup id={id} tone={warn ? "warn" : undefined} title={t("usb.title")}>
+      <p className="popup__text">{t(USB_TEXT_KEYS[midi.status] ?? "usb.hint")}</p>
+      {midi.status === "prompt" && (
+        <button className="usb-allow" onClick={midi.requestAccess}>{t("usb.allow")}</button>
+      )}
+    </Popup>
+  );
+}
+
+/**
  * Écran d'accueil, en trois parties : « Connectez votre piano » (ronds Bluetooth et USB),
  * « Écoutez votre piano » (rond Micro) et « Jouez sur l'écran » (piano virtuel).
- * Un rond ne porte un libellé que si sa section propose plusieurs choix (Bluetooth, USB),
- * ou pour afficher un état (recherche, démarrage, appareil connu). Toutes les explications (ⓘ, USB) s'ouvrent dans
+ * Chaque rond porte un seul mot (Bluetooth, USB, Micro), remplacé par l'état pendant une
+ * action (recherche, démarrage) ; un appareil connu ajoute son nom dessous. Toutes les explications (ⓘ, USB) s'ouvrent dans
  * une zone fixe en haut de l'écran, par-dessus, sans rien décaler ; une seule à la fois.
  */
-function ConnectScreen({ btProps, midi, mic, onUseKeyboard, onUsePiano }) {
+function ConnectScreen({ btProps, midi, mic, onUseKeyboard }) {
   const { t } = useI18n();
   const { popup, slotRef } = usePopupZone();
   const usbId = useId();
 
-  const usbWarn = midi.status === "denied" || midi.status === "unsupported";
   const usbOpen = popup.openId === usbId;
 
   // Micro refusé, absent ou indisponible : message court, détail derrière ⓘ
@@ -626,18 +654,11 @@ function ConnectScreen({ btProps, midi, mic, onUseKeyboard, onUsePiano }) {
                 open={usbOpen}
                 onToggle={() => popup.toggle(usbId)}
                 detailsId={usbId}
-                onUsePiano={onUsePiano}
+                onUsePiano={onUseKeyboard}
               />
             }
           />
-          {usbOpen && popup.render(
-            <Popup id={usbId} tone={usbWarn ? "warn" : undefined} title={t("usb.title")}>
-              <p className="popup__text">{t(USB_TEXT_KEYS[midi.status] ?? "usb.hint")}</p>
-              {midi.status === "prompt" && (
-                <button className="usb-allow" onClick={midi.requestAccess}>{t("usb.allow")}</button>
-              )}
-            </Popup>
-          )}
+          {usbOpen && popup.render(<UsbPopup id={usbId} midi={midi} />)}
         </section>
 
         <section className="connect-section">
@@ -656,17 +677,6 @@ function ConnectScreen({ btProps, midi, mic, onUseKeyboard, onUsePiano }) {
         </section>
       </div>
     </PopupContext.Provider>
-  );
-}
-
-/** Flèche de retour (bouton « Retour » de la ligne d'état). */
-function BackIcon({ className }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 5 4 10l5 5" />
-      <path d="M4 10h10.5a5.5 5.5 0 0 1 0 11H11" />
-    </svg>
   );
 }
 
@@ -698,13 +708,139 @@ function KeysTabIcon({ className }) {
   );
 }
 
+/** Rond d'une source dans la ligne d'état : allumé quand elle est active. */
+function SourceButton({ icon, label, active, pending, warn, blocked, onClick, popupId }) {
+  return (
+    <button
+      type="button"
+      className={`source-btn${active ? " source-btn--active" : ""}${pending ? " source-btn--pending" : ""}${warn ? " source-btn--warn" : ""}${blocked ? " source-btn--blocked" : ""}`}
+      aria-pressed={active}
+      aria-disabled={blocked || undefined}
+      aria-label={label}
+      aria-controls={popupId}
+      title={label}
+      onClick={onClick}
+    >
+      {icon}
+    </button>
+  );
+}
+
+const BT_BUSY = ["connected", "reconnecting", "connecting", "scanning"];
+
+// Micro et piano MIDI s'excluent (le micro entendrait le piano et fausserait l'accord) :
+// allumer le micro coupe le Bluetooth, un piano connecté coupe le micro, et un câble USB
+// branché bloque le micro. Sauf avec npm run debug, où la simulation a besoin des deux.
+const MIC_EXCLUSIVE = !DEV_TOOLS;
+
 /**
- * Ligne d'état sous les onglets (écran Piano) : la source choisie (piano Bluetooth ou
- * USB, micro, piano virtuel). onHome, dès qu'une source est choisie : bouton « Accueil »,
- * le même partout, qui la quitte (déconnexion Bluetooth, arrêt du micro) et ramène à
- * l'écran d'accueil.
+ * Trois ronds Bluetooth, USB et Micro, à droite de la ligne d'état : chacun allume ou
+ * éteint sa source, sans repasser par l'accueil (les sources sont indépendantes).
+ * USB n'a rien à lancer (le câble est détecté tout seul, et on ne peut pas le
+ * déconnecter) : son rond ouvre l'explication. Une erreur Bluetooth ou micro s'ouvre
+ * d'elle-même en fenêtre, sous la ligne.
  */
-function ConnectionStatus({ btStatus, btKnownDevice, midi, mic, onHome, onSwitchMic, sim }) {
+function SourceButtons({ btStatus, btError, btKnownDevice, midi, mic, onConnect, onReconnect, onDisconnect }) {
+  const { t } = useI18n();
+  const { popup, slotRef } = usePopupZone();
+  const usbId = useId();
+  const noticeId = useId();
+  const [notice, setNotice] = useState(null);
+
+  // Message : affiché une fois, à son apparition. Sélecteur Bluetooth fermé sans choix :
+  // pas une erreur, mais le conseil « Votre piano n'apparaît pas ? », en fenêtre neutre.
+  const btNotice = btStatus === "lost" ? "bt.lost"
+    : btStatus === "error" && btError ? `bt.error.${btError}` : null;
+  const btHint = btStatus === "error" && btError === "cancelled";
+  const micNotice = mic.micStatus === "error" && mic.micError ? `mic.error.${mic.micError}` : null;
+  // (ajusté pendant le rendu, à chaque nouveau message, plutôt que dans un effet)
+  const [seen, setSeen] = useState({ bt: btNotice, mic: micNotice });
+  if (seen.bt !== btNotice || seen.mic !== micNotice) {
+    const fresh = btNotice && btNotice !== seen.bt ? { key: btNotice, tone: btHint ? undefined : "error" }
+      : micNotice && micNotice !== seen.mic ? { key: micNotice, tone: "warn" } : null;
+    setSeen({ bt: btNotice, mic: micNotice });
+    if (fresh) {
+      setNotice(fresh);
+      popup.open(noticeId);
+    }
+  }
+
+  const btActive = btStatus === "connected";
+  // Indisponible (sans Web Bluetooth, ou micro pas géré) : le rond reste, en orange,
+  // et explique pourquoi, comme celui de l'USB
+  const explain = (key) => {
+    setNotice({ key, tone: "warn" });
+    popup.toggle(noticeId);
+  };
+  const onBluetooth = () => {
+    if (btStatus === "unsupported") explain("bt.unsupported");
+    else if (BT_BUSY.includes(btStatus)) onDisconnect();
+    // Liaison perdue : on retente le même piano, sans sélecteur
+    else if (btStatus === "lost" && btKnownDevice) onReconnect();
+    else onConnect();
+  };
+
+  const micOn = mic.micStatus === "listening" || mic.micStatus === "starting";
+  // Câble USB branché : rond grisé, mais un toucher explique qu'il faut le débrancher
+  const micBlocked = MIC_EXCLUSIVE && midi.status === "connected" && !micOn;
+  const onMic = () => {
+    if (mic.micStatus === "unsupported") explain("mic.unsupported");
+    else if (micBlocked) explain("mic.usbBlocked");
+    else if (micOn) mic.stopMic();
+    else {
+      if (MIC_EXCLUSIVE && BT_BUSY.includes(btStatus)) onDisconnect();
+      mic.startMic(MIC_DEFAULT_ENGINE);
+    }
+  };
+
+  return (
+    <PopupContext.Provider value={popup}>
+      <span className="source-btns">
+        <SourceButton
+          icon={<BluetoothIcon />}
+          label={t("bt.connect")}
+          active={btActive}
+          pending={BT_BUSY.includes(btStatus) && !btActive}
+          warn={(Boolean(btNotice) && !btHint) || btStatus === "unsupported"}
+          onClick={onBluetooth}
+          popupId={noticeId}
+        />
+        <SourceButton
+          icon={<UsbIcon />}
+          label={t("usb.title")}
+          active={midi.status === "connected"}
+          warn={midi.status === "denied" || midi.status === "unsupported"}
+          onClick={() => popup.toggle(usbId)}
+          popupId={usbId}
+        />
+        <SourceButton
+          icon={<MicIcon />}
+          label={t("mic.title")}
+          active={mic.micStatus === "listening"}
+          pending={mic.micStatus === "starting"}
+          warn={Boolean(micNotice) || mic.micStatus === "unsupported"}
+          blocked={micBlocked}
+          onClick={onMic}
+          popupId={noticeId}
+        />
+      </span>
+      <div className="popup-zone popup-zone--status" ref={slotRef} />
+      {popup.openId === usbId && popup.render(<UsbPopup id={usbId} midi={midi} />)}
+      {popup.openId === noticeId && notice && popup.render(
+        <Popup id={noticeId} tone={notice.tone} title={t(notice.key)}>
+          <p className="popup__text">{t(`${notice.key}.help`)}</p>
+        </Popup>
+      )}
+    </PopupContext.Provider>
+  );
+}
+
+/**
+ * Ligne d'état sous les onglets (écran Piano) : la source active (piano Bluetooth ou
+ * USB, micro, piano virtuel), puis, dès que le clavier est affiché (sources), les ronds
+ * qui allument ou éteignent chaque source.
+ */
+function ConnectionStatus({ btStatus, btKnownDevice, midi, mic, sources, sim }) {
   const { t } = useI18n();
   let status;
   let label;
@@ -730,8 +866,8 @@ function ConnectionStatus({ btStatus, btKnownDevice, midi, mic, onHome, onSwitch
     // Web MIDI ne dit pas si l'instrument est en USB ou jumelé en Bluetooth : icône neutre
     status = "connected";
     label = `🎹 ${midi.devices.join(", ")}`;
-  } else if (onHome) {
-    // Clavier virtuel choisi sans piano : état neutre (l'absence de MIDI n'est pas une erreur ici)
+  } else if (sources) {
+    // Clavier virtuel sans piano : état neutre (l'absence de MIDI n'est pas une erreur ici)
     status = "virtual";
     label = t("status.virtual");
   } else if (midi.status === "prompt") {
@@ -761,29 +897,8 @@ function ConnectionStatus({ btStatus, btKnownDevice, midi, mic, onHome, onSwitch
           {sim.message && <span className="sim-message" title={sim.message}>{sim.message}</span>}
         </span>
       )}
-      {/* Essais (npm run dev) : passer d'un moteur micro à l'autre en un clic */}
-      {onSwitchMic && MIC_ENGINES.length > 1 && mic.micStatus !== "unsupported" && (
-        <span className="mic-switch">
-          {MIC_ENGINES.map((engine) => (
-            <button
-              key={engine}
-              type="button"
-              className="midi-status__action"
-              aria-pressed={mic.micEngine === engine}
-              title={t(`mic.engine${engine[0]}`)}
-              disabled={mic.micStatus === "starting"}
-              onClick={() => onSwitchMic(engine)}
-            >
-              {mic.micStatus === "starting" && mic.micEngine === engine ? "…" : engine}
-            </button>
-          ))}
-        </span>
-      )}
-      {onHome && (
-        <button className="midi-status__action midi-status__action--back" onClick={onHome}>
-          <BackIcon className="midi-status__back-icon" />
-          {t("status.back")}
-        </button>
+      {sources && (
+        <SourceButtons btStatus={btStatus} btKnownDevice={btKnownDevice} midi={midi} mic={mic} {...sources} />
       )}
     </div>
   );
@@ -1698,12 +1813,12 @@ export default function ChordIdentifier() {
     setVirtualNotes(virtualNotesRef.current);
   }, []);
 
-  // Retour à l'accueil demandé alors qu'un piano USB reste branché (on ne peut pas le
-  // déconnecter) : l'accueil reste affiché jusqu'à ce qu'on rejoue sur ce piano.
-  const [homeRequested, setHomeRequested] = useState(false);
+  // Accueil quitté (voir showKeyboard plus bas)
+  const [keyboardChosen, setKeyboardChosen] = useState(false);
 
   const handleNoteOn = useCallback((source, note) => {
-    if (source.startsWith("midi:")) setHomeRequested(false);
+    // Jouer sur le piano USB depuis l'accueil y mène directement
+    if (source.startsWith("midi:")) setKeyboardChosen(true);
     // Jouer sur le vrai piano efface les touches cliquées : pas de mélange des deux sources.
     if (virtualNotesRef.current.size > 0) clearVirtualNotes();
     updateSource(source, prev => {
@@ -1804,30 +1919,31 @@ export default function ChordIdentifier() {
   const pianoConnected = btStatus === "connected" || midi.status === "connected";
   // Coupure Bluetooth en cours de reconnexion automatique : l'écran Piano reste affiché
   // (seule la ligne d'état change), au lieu de basculer sur l'écran de connexion.
-  // Essais : changement de moteur micro depuis l'écran Piano. Pendant le démarrage
-  // du nouveau moteur, l'écran Piano reste affiché (sans retour à l'accueil).
-  const [micSwitching, setMicSwitching] = useState(false);
-  const switchMic = (engine) => {
-    setMicSwitching(true);
-    mic.startMic(engine);
-  };
-  const pianoLinked = pianoConnected || btStatus === "reconnecting" || micListening
-    || (micSwitching && mic.micStatus === "starting");
+  const pianoLinked = pianoConnected || btStatus === "reconnecting" || micListening;
 
   // Essais, serveur de développement seulement : simulation = micro à l'écoute et
   // piano MIDI branché. Seules les notes du micro s'affichent ; celles du piano
   // servent de référence dans les enregistrements.
-  const simActive = import.meta.env.DEV && micListening && pianoConnected;
+  const simActive = DEV_TOOLS && micListening && pianoConnected;
 
+  // Micro à l'écoute : seules ses notes comptent (en simulation, celles du piano
+  // servent de référence ; ailleurs, micro et piano ne sont jamais actifs ensemble)
   const pressedNotes = useMemo(() => {
     const notes = new Set();
     pianoSources.forEach(({ held, sustained }, source) => {
-      if (simActive && source !== MIC_SOURCE) return;
+      if (micListening && source !== MIC_SOURCE) return;
       held.forEach(n => notes.add(n));
       sustained.forEach(n => notes.add(n));
     });
     return notes;
-  }, [pianoSources, simActive]);
+  }, [pianoSources, micListening]);
+
+  // Hors simulation, un piano qui se connecte (Bluetooth, câble USB) coupe le micro
+  const stopMic = mic.stopMic;
+  const micActive = micListening || mic.micStatus === "starting";
+  useEffect(() => {
+    if (MIC_EXCLUSIVE && pianoConnected && micActive) stopMic();
+  }, [pianoConnected, micActive, stopMic]);
 
   // Enregistrement de simulation : { recording, message } pour la ligne d'état
   const [simState, setSimState] = useState({ recording: false, message: "" });
@@ -1880,10 +1996,15 @@ export default function ChordIdentifier() {
   // place) ; la carte du dictionnaire, plus petite, l'affiche toujours
   const scoreHidden = useMediaQuery(SHORT_LANDSCAPE_QUERY);
 
-  // Sans piano, le clavier virtuel n'apparaît que si l'utilisateur le demande
-  // (la connexion du piano reste la proposition principale).
-  const [keyboardChosen, setKeyboardChosen] = useState(false);
-  const showKeyboard = mode === "midi" && ((pianoLinked && !homeRequested) || keyboardChosen);
+  // L'accueil s'affiche toujours au lancement, même avec un câble USB déjà branché
+  // (son rond s'allume, et le toucher mène à l'écran Piano). On le quitte par un choix :
+  // « Jouez sur l'écran », le rond USB d'un câble détecté, ou une connexion Bluetooth ou
+  // un micro qui aboutit. L'écran Piano reste ensuite, quoi qu'il arrive aux sources
+  // (une coupure Bluetooth ne ramène pas à l'accueil).
+  // (ajusté pendant le rendu plutôt que dans un effet)
+  const sourceChosen = btStatus === "connected" || btStatus === "reconnecting" || micListening;
+  if (sourceChosen && !keyboardChosen) setKeyboardChosen(true);
+  const showKeyboard = mode === "midi" && keyboardChosen;
 
   // Clavier masqué (piano déconnecté sans clavier choisi) : ses touches cliquées
   // ne doivent ni rester sonores ni compter pour l'accord.
@@ -1916,21 +2037,12 @@ export default function ChordIdentifier() {
     clearVirtualNotes();
   };
 
-  // Bouton « Accueil » : quitte la source choisie et revient à l'écran d'accueil
-  const goHome = () => {
-    if (mic.micStatus === "listening" || mic.micStatus === "starting") mic.stopMic();
-    if (["connected", "reconnecting", "connecting", "scanning"].includes(btStatus)) disconnectBluetooth();
-    setKeyboardChosen(false);
-    setMicSwitching(false);
-    setHomeRequested(true);
-    clearVirtualNotes();
-  };
-
-  // Choisir une source à l'accueil annule le retour à l'accueil
-  const choose = (action) => (...args) => {
-    setHomeRequested(false);
-    setMicSwitching(false);
-    return action(...args);
+  // Ronds de la ligne d'état (chacun allume ou éteint sa source)
+  const sourceActions = {
+    btError,
+    onConnect: requestBluetoothMIDI,
+    onReconnect: reconnectBluetooth,
+    onDisconnect: disconnectBluetooth,
   };
 
   // Paramètres (mémorisés pour les ouvertures suivantes)
@@ -2106,8 +2218,7 @@ export default function ChordIdentifier() {
               btKnownDevice={btKnownDevice}
               midi={midi}
               mic={mic}
-              onHome={showKeyboard ? goHome : undefined}
-              onSwitchMic={showKeyboard ? switchMic : undefined}
+              sources={showKeyboard ? sourceActions : undefined}
               sim={simActive || simState.recording || simState.message ? {
                 active: simActive,
                 ...simState,
@@ -2133,13 +2244,12 @@ export default function ChordIdentifier() {
                 btStatus,
                 btError,
                 knownDevice: btKnownDevice,
-                onConnect: choose(requestBluetoothMIDI),
-                onReconnect: choose(reconnectBluetooth),
+                onConnect: requestBluetoothMIDI,
+                onReconnect: reconnectBluetooth,
               }}
               midi={midi}
-              mic={{ ...mic, startMic: choose(mic.startMic) }}
-              onUseKeyboard={choose(() => setKeyboardChosen(true))}
-              onUsePiano={() => setHomeRequested(false)}
+              mic={mic}
+              onUseKeyboard={() => setKeyboardChosen(true)}
             />
           )}
 

@@ -11,6 +11,7 @@ import { createChromaEngine, levelDb } from "./micChroma.js";
 import { createBasicPitchEngine } from "./micBasicPitch.js";
 import { createNoteTracker } from "./micTracker.js";
 import { startCapture } from "./micCapture.js";
+import { DEV_TOOLS } from "./devTools.js";
 
 // Le suivi tourne toutes les 50 ms environ (le moteur B, plus lent, saute des tours)
 const HOP_MS = 50;
@@ -24,7 +25,7 @@ const METER_SAMPLES = 2048;
 // avec npm run dev, la ligne d'état permet de passer à toutes les versions, pour les
 // comparer (mode simulation).
 export const MIC_DEFAULT_ENGINE = "A5";
-export const MIC_ENGINES = import.meta.env.DEV ? ["A1", "A2", "A3", "A4", "A5", "B1"] : [MIC_DEFAULT_ENGINE];
+export const MIC_ENGINES = DEV_TOOLS ? ["A1", "A2", "A3", "A4", "A5", "B1"] : [MIC_DEFAULT_ENGINE];
 
 /** Prépare le moteur demandé (le B charge TensorFlow.js et son modèle à la demande). */
 async function createEngine(id, sampleRate) {

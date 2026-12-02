@@ -8,7 +8,12 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ### Modifié
 
-- **Écran d'accueil** : les trois titres sont des invitations à agir (« Connectez votre piano », « Écoutez votre piano », « Jouez sur l'écran », qui remplace « Piano virtuel »). Les ronds n'ont plus qu'un mot quand il faut choisir entre deux (« Bluetooth », « USB ») ; le rond du micro n'a plus de texte, sauf « Démarrage… » pendant le lancement.
+- **Développement** : `npm run dev` montre l'appli telle qu'en production ; les outils de mise au point (moteurs micro en essai, durée d'analyse, mode simulation) passent sous `npm run debug`. Les boutons de choix du moteur micro sur l'écran Piano sont retirés.
+
+- **Écran d'accueil** : les trois titres sont des invitations à agir (« Connectez votre piano », « Écoutez votre piano », « Jouez sur l'écran », qui remplace « Piano virtuel »). Chaque rond n'a plus qu'un mot (« Bluetooth », « USB », « Micro ») ; un piano Bluetooth déjà connu affiche « Bluetooth » et son nom (au lieu de « Reconnecter »), et le lien en dessous devient « Autre piano ». L'explication du micro (ⓘ) perd sa première phrase, inutile.
+- **Écran Piano** : le bouton « Retour » laisse la place à trois ronds Bluetooth, USB et Micro, à droite de la ligne d'état. Chacun allume ou éteint sa source sans repasser par l'accueil ; la source active est en couleur. Le rond USB explique le branchement (ou, câble branché, nomme le piano). Une erreur Bluetooth ou micro s'affiche juste en dessous, et fermer le sélecteur Bluetooth sans choisir propose l'aide « Votre piano n'apparaît pas ? ». L'écran d'accueil s'affiche toujours au lancement, même avec un piano USB déjà branché (son rond se colore, comme l'onglet actif ; le toucher, ou jouer une note, mène à l'écran Piano), et plus jamais ensuite.
+- **Micro et piano ne se mélangent plus** : allumer le micro coupe le piano Bluetooth, et un piano qui se connecte coupe le micro (qui l'entendrait et fausserait l'accord). Avec un câble USB branché, le rond Micro est grisé, et le toucher explique qu'il faut d'abord débrancher le câble.
+- **Téléphone couché** : les onglets « Notes → Accord » et « Accord → Notes » ne sont plus tronqués ; ils gardent la largeur de leur texte et c'est le nom du piano, dans la pastille d'état, qui se raccourcit si besoin. Sur les écrans les plus étroits, les onglets perdent leur icône.
 
 ### Corrigé
 
