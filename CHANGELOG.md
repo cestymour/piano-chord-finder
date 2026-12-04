@@ -6,6 +6,8 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+## [1.4.0] — 2026-12-04
+
 ### Ajouté
 
 - **Altérations « ♭/♯ »**, le nouveau réglage par défaut (à côté de ♯ et ♭) : l’appli choisit l’écriture la plus naturelle. Chaque touche noire garde un nom fixe, le plus courant au piano (D♭, E♭, F♯, A♭, B♭), quel que soit le type d’accord : passer de majeur à mineur ne change plus la lettre. Les notes de l’accord s’écrivent simplement, sans double dièse ni double bémol, ni Mi♯, Si♯, Fa♭, Do♭ : Fdim7 se lit F A♭ B D, D♭m se lit D♭ E A♭. Les réglages ♯ et ♭ gardent l’orthographe théorique stricte.
@@ -311,7 +313,8 @@ Première version numérotée. Elle regroupe tout ce qui a été développé dep
 - Application installable (PWA).
 - Déploiement automatique sur GitHub Pages à chaque mise à jour de la branche `main`.
 
-[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.3.0...HEAD
+[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.1.4...v1.2.0
 [1.1.4]: https://github.com/cestymour/piano-chord-finder/compare/v1.1.3...v1.1.4
