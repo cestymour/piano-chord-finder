@@ -45,7 +45,7 @@ describe("createI18n", () => {
   test("langue et altérations inconnues : valeurs par défaut", () => {
     const i18n = createI18n("xx", "bizarre");
     expect(i18n.language).toBe("en");
-    expect(i18n.accidentals).toBe("sharp");
+    expect(i18n.accidentals).toBe("auto");
   });
 
   test("noms de notes selon la langue", () => {

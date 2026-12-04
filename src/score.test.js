@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { identifyChords, buildPendingNotePairs } from "./chords.js";
 import { buildScoreNotes, chooseStaves, vexKey, writtenOctave } from "./score.js";
 
-const scoreOf = (midiNotes) => {
-  const chord = identifyChords(midiNotes)[0];
+const scoreOf = (midiNotes, accidentals) => {
+  const chord = identifyChords(midiNotes, accidentals)[0];
   return buildScoreNotes(midiNotes, chord.noteIntervalPairs);
 };
 const keys = (notes) => notes.map((n) => vexKey(n.note, n.midi));
@@ -25,7 +25,9 @@ describe("buildScoreNotes", () => {
 
   it("suit l'orthographe de l'accord", () => {
     expect(keys(scoreOf([53, 56, 60]))).toEqual(["f/3", "ab/3", "c/4"]); // Fm
-    expect(keys(scoreOf([64, 68, 72]))).toEqual(["e/4", "g#/4", "b#/4"]); // Eaug
+    expect(keys(scoreOf([64, 68, 72], "sharp"))).toEqual(["e/4", "g#/4", "b#/4"]); // Eaug
+    // ♭/♯ : B♯ s'écrit C, à l'octave de la touche
+    expect(keys(scoreOf([64, 68, 72], "auto"))).toEqual(["e/4", "g#/4", "c/5"]);
   });
 
   it("place une note facultative non jouée au-dessus de la fondamentale la plus grave", () => {

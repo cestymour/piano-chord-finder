@@ -1,7 +1,7 @@
 // Moteur d'accords (fonctions pures, sans React) :
 // - détection : notes MIDI → accords (identifyChords)
 // - sens inverse : accord → touches à jouer (buildChordVoicing, describeVoicing)
-// - orthographe : nom de l'accord (spellPc) et nom exact de chacune de ses notes (spellDegree)
+// - orthographe : nom de l'accord (spellPc) et nom de chacune de ses notes (spellChordTone)
 //
 // Une note orthographiée est un objet { letter, alter } :
 //   letter : 0–6 pour C D E F G A B (Do Ré Mi Fa Sol La Si)
@@ -12,12 +12,19 @@
 // ALTÉRATIONS ET ORTHOGRAPHE
 // ─────────────────────────────────────────────
 
-// Réglage dièses/bémols. Il décide du nom des touches noires hors accord
-// (clavier, accord non reconnu) et du nom des accords (fondamentale et basse).
-// Les notes d'un accord s'écrivent selon sa fondamentale.
-export const ACCIDENTALS = ["sharp", "flat"];
+// Réglage des altérations. Il décide du nom des touches noires hors accord
+// (clavier, accord non reconnu) et de la fondamentale des accords. Les autres
+// notes d'un accord (basse d'un renversement comprise) s'écrivent à partir de
+// sa fondamentale.
+// - "auto" (♭/♯) : chaque touche noire a un nom fixe, le plus courant au piano
+//   (AUTO_BLACK_KEYS : D♭ E♭ F♯ A♭ B♭), quel que soit le type d'accord ; les
+//   notes qui tomberaient sur 𝄪, 𝄫, E♯, B♯, F♭ ou C♭ prennent le nom de leur
+//   touche (simplifyNote) : Fdim7 = F A♭ B D.
+// - "sharp" / "flat" : fondamentale toujours en dièses / en bémols, notes en
+//   orthographe théorique stricte (Fdim7 = F A♭ C♭ E𝄫).
+export const ACCIDENTALS = ["auto", "sharp", "flat"];
 // Valeur par défaut (avant tout choix de l'utilisateur dans les paramètres)
-export const DEFAULT_ACCIDENTALS = "sharp";
+export const DEFAULT_ACCIDENTALS = "auto";
 
 /** Symboles des altérations, indexés par `alter` + 2 (vrais symboles, jamais "#" ni "b"). */
 export const ACCIDENTAL_SYMBOLS = ["𝄫", "♭", "", "♯", "𝄪"];
@@ -29,21 +36,44 @@ const ENGLISH_LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
 // Black-key pitch classes: C♯/D♭, D♯/E♭, F♯/G♭, G♯/A♭, A♯/B♭ (virtual keyboard layout).
 export const BLACK_KEY_PCS = new Set([1, 3, 6, 8, 10]);
 
-/** Nom d'une classe de hauteur hors accord : dièse ou bémol selon le réglage. */
+// Mode ♭/♯ : nom fixe de chaque touche noire (les tonalités les plus courantes
+// au piano). Avec ces noms, peu d'accords ont une note bizarre, et changer le
+// type d'accord ne change jamais le nom de sa fondamentale.
+const AUTO_BLACK_KEYS = { 1: "flat", 3: "flat", 6: "sharp", 8: "flat", 10: "flat" };
+
+/** Nom d'une touche noire en dièse (C♯) ou en bémol (D♭). */
+const blackKey = (p, dir) =>
+  dir === "flat" ? { letter: LETTER_PCS.indexOf(p + 1), alter: -1 } : { letter: LETTER_PCS.indexOf(p - 1), alter: 1 };
+
+/** Nom d'une classe de hauteur hors accord (ou fondamentale) selon le réglage. */
 export function spellPc(pc, accidentals = DEFAULT_ACCIDENTALS) {
   const p = ((pc % 12) + 12) % 12;
   if (!BLACK_KEY_PCS.has(p)) return { letter: LETTER_PCS.indexOf(p), alter: 0 };
-  return accidentals === "flat"
-    ? { letter: LETTER_PCS.indexOf(p + 1), alter: -1 }
-    : { letter: LETTER_PCS.indexOf(p - 1), alter: 1 };
+  return blackKey(p, accidentals === "auto" ? AUTO_BLACK_KEYS[p] : accidentals);
 }
 
-// Nom d'un accord (fondamentale et basse d'un renversement) : il suit toujours
-// le réglage, comme une touche seule (spellPc). Un symbole n'a donc que des
-// dièses ou que des bémols (C♯, D♯, F♯, G♯, A♯ ou D♭, E♭, G♭, A♭, B♭), et la
-// basse se lit comme la touche jouée (E/A♭ en bémols, D♯/G en dièses).
-// Les notes du tableau, elles, s'écrivent exactement à partir de la fondamentale
-// (spellDegree) : la tierce de D♯ est F𝄪, la basse de E/A♭ y reste G♯.
+// Nom d'un accord : la fondamentale suit le réglage (spellPc). Les autres notes,
+// basse d'un renversement comprise, s'écrivent à partir d'elle (spellChordTone) :
+// la basse se lit comme dans le tableau des notes (Cm/E♭, E/G♯).
+
+/**
+ * Mode ♭/♯ : une note qui tomberait sur 𝄪, 𝄫, E♯, B♯, F♭ ou C♭ prend le nom de
+ * sa touche. Une touche blanche s'écrit sans altération (E♯ → F, C♭ → B,
+ * B𝄫 → A) ; une touche noire garde le sens de l'altération d'origine
+ * (E𝄪 → F♯, C𝄫 → B♭), si bien que le mode ♭/♯ n'écrit jamais un dièse là où le
+ * mode ♯ écrit un bémol, ni l'inverse.
+ */
+export function simplifyNote(note) {
+  const { letter, alter } = note;
+  const awkward =
+    Math.abs(alter) === 2 ||
+    (alter === 1 && (letter === 2 || letter === 6)) || // E♯, B♯
+    (alter === -1 && (letter === 0 || letter === 3)); // C♭, F♭
+  if (!awkward) return note;
+  const p = (((LETTER_PCS[letter] + alter) % 12) + 12) % 12;
+  if (!BLACK_KEY_PCS.has(p)) return { letter: LETTER_PCS.indexOf(p), alter: 0 };
+  return blackKey(p, alter > 0 ? "sharp" : "flat");
+}
 
 /** Note située à un degré donné au-dessus d'une fondamentale orthographiée. */
 export function spellDegree(root, degree) {
@@ -55,6 +85,12 @@ export function spellDegree(root, degree) {
 }
 
 /** Nom anglais d'une note orthographiée (clé de dédoublonnage, vérifications). */
+/** Note d'un accord : son degré au-dessus de la fondamentale, simplifiée en mode ♭/♯. */
+export function spellChordTone(root, degree, accidentals = DEFAULT_ACCIDENTALS) {
+  const note = spellDegree(root, degree);
+  return accidentals === "auto" ? simplifyNote(note) : note;
+}
+
 export const englishNoteName = (note) =>
   ENGLISH_LETTERS[note.letter] + ACCIDENTAL_SYMBOLS[note.alter + 2];
 
@@ -267,7 +303,7 @@ const MISSING_NOTE_PENALTY = 1;
 
 /**
  * Notes MIDI jouées → accords possibles, du plus probable au moins probable (4 au plus).
- * `accidentals` : "sharp" | "flat", pour le nom de l'accord (fondamentale, basse).
+ * `accidentals` : "auto" | "sharp" | "flat" (voir ACCIDENTALS).
  * `allowIncomplete` : accepter un accord dont des notes facultatives ne sont pas
  *   jouées (sinon, toutes les notes du template sont obligatoires).
  *
@@ -306,10 +342,11 @@ export function identifyChords(
 
       const playedPairs = pitchClasses.map((pc) => {
         const degree = template.degreeByInterval.get((pc - rootPc + 12) % 12);
-        return { pc, note: spellDegree(root, degree), interval: degree.label, degree };
+        return { pc, note: spellChordTone(root, degree, accidentals), interval: degree.label, degree };
       });
-      const bass = isInversion ? spellPc(bassPc, accidentals) : null;
-      const noteIntervalPairs = insertMissingDegrees(playedPairs, template, rootPc, root, sorted);
+      // La basse s'écrit comme dans le tableau (première note jouée)
+      const bass = isInversion ? playedPairs[0].note : null;
+      const noteIntervalPairs = insertMissingDegrees(playedPairs, template, rootPc, root, sorted, accidentals);
 
       results.push({
         rootPc,
@@ -349,7 +386,7 @@ export function identifyChords(
  *
  * `sorted` : notes MIDI jouées, du grave à l'aigu.
  */
-function insertMissingDegrees(playedPairs, template, rootPc, root, sorted) {
+function insertMissingDegrees(playedPairs, template, rootPc, root, sorted, accidentals) {
   const firstMidi = (pc) => sorted.find((n) => n % 12 === pc);
   const rootMidi = firstMidi(rootPc); // la fondamentale n'est jamais facultative
   const pairs = playedPairs.map((p) => ({ ...p, at: firstMidi(p.pc) }));
@@ -358,7 +395,7 @@ function insertMissingDegrees(playedPairs, template, rootPc, root, sorted) {
     const midi = rootMidi + degree.semitones;
     pairs.push({
       pc: (rootPc + degree.semitones) % 12,
-      note: spellDegree(root, degree),
+      note: spellChordTone(root, degree, accidentals),
       interval: degree.label,
       missing: true,
       midi,
@@ -433,12 +470,13 @@ export function describeVoicing(rootPc, template, voicing, accidentals = DEFAULT
   const root = spellPc(rootPc, accidentals);
   const noteIntervalPairs = voicing.map((n) => ({
     pc: n.midi % 12,
-    note: spellDegree(root, n.degree),
+    note: spellChordTone(root, n.degree, accidentals),
     interval: n.degree.label,
   }));
   const bassPc = voicing[0].midi % 12;
   const isInversion = bassPc !== rootPc;
-  const bass = isInversion ? spellPc(bassPc, accidentals) : null;
+  // La basse s'écrit comme dans le tableau des notes
+  const bass = isInversion ? noteIntervalPairs[0].note : null;
 
   return {
     rootPc,

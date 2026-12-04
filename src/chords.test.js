@@ -10,6 +10,8 @@ import {
   englishNoteName,
   identifyChords,
   inversionCount,
+  simplifyNote,
+  spellChordTone,
   spellDegree,
   spellPc,
 } from "./chords.js";
@@ -34,7 +36,7 @@ const note = (letter, alter = 0) => ({ letter, alter });
 
 describe("spellPc (touche hors accord)", () => {
   test("touches blanches : sans altération, quel que soit le réglage", () => {
-    for (const acc of ["sharp", "flat"]) {
+    for (const acc of ["auto", "sharp", "flat"]) {
       expect(names([0, 2, 4, 5, 7, 9, 11].map((pc) => spellPc(pc, acc)))).toEqual(["C", "D", "E", "F", "G", "A", "B"]);
     }
   });
@@ -42,10 +44,12 @@ describe("spellPc (touche hors accord)", () => {
   test("touches noires en dièses ou en bémols selon le réglage", () => {
     expect(names([1, 3, 6, 8, 10].map((pc) => spellPc(pc, "sharp")))).toEqual(["C♯", "D♯", "F♯", "G♯", "A♯"]);
     expect(names([1, 3, 6, 8, 10].map((pc) => spellPc(pc, "flat")))).toEqual(["D♭", "E♭", "G♭", "A♭", "B♭"]);
+    expect(names([1, 3, 6, 8, 10].map((pc) => spellPc(pc, "auto")))).toEqual(["D♭", "E♭", "F♯", "A♭", "B♭"]);
   });
 
-  test("dièses par défaut, et classes de hauteur hors de 0–11 ramenées dans l'octave", () => {
-    expect(englishNoteName(spellPc(1))).toBe("C♯");
+  test("♭/♯ par défaut, et classes de hauteur hors de 0–11 ramenées dans l'octave", () => {
+    expect(englishNoteName(spellPc(1))).toBe("D♭");
+    expect(englishNoteName(spellPc(6))).toBe("F♯");
     expect(englishNoteName(spellPc(13, "flat"))).toBe("D♭");
     expect(englishNoteName(spellPc(-1))).toBe("B");
   });
@@ -170,11 +174,14 @@ describe("identifyChords", () => {
     expect(table(first)).toEqual(["C", "E♭", "A♭"]);
   });
 
-  test("la basse se lit comme la touche jouée, le tableau garde l'orthographe exacte", () => {
-    const [flat] = identifyChords([56, 64, 71], "flat"); // G♯ E B : E/G♯
-    expect(flat.chordName).toBe("E/A♭");
-    expect(table(flat)).toEqual(["G♯", "E", "B"]);
-    expect(identifyChords([56, 64, 71], "sharp")[0].chordName).toBe("E/G♯");
+  test("la basse s'écrit comme dans le tableau, quel que soit le réglage", () => {
+    for (const acc of ["auto", "sharp", "flat"]) {
+      const [first] = identifyChords([56, 64, 71], acc); // G♯ E B
+      expect(first.chordName).toBe("E/G♯");
+      expect(table(first)).toEqual(["G♯", "E", "B"]);
+      // Do mineur, Mi♭ à la basse : Cm/E♭, même en dièses
+      expect(identifyChords([63, 67, 72], acc)[0].chordName).toBe("Cm/E♭");
+    }
   });
 
   test("dièses : symbole tout en dièses, notes épelées depuis la fondamentale", () => {
@@ -349,7 +356,7 @@ describe("buildChordVoicing", () => {
     expect(buildChordVoicing(rootPc, tpl, inversion + inversionCount(tpl))).toEqual(voicing);
 
     // Aller-retour : la détection retrouve l'accord choisi (avec ou sans accords incomplets)
-    for (const accidentals of ["sharp", "flat"]) {
+    for (const accidentals of ["auto", "sharp", "flat"]) {
       const expected = describeVoicing(rootPc, tpl, voicing, accidentals).chordName;
       for (const allowIncomplete of [true, false]) {
         const results = identifyChords(midis, accidentals, { allowIncomplete });
@@ -376,5 +383,68 @@ describe("describeVoicing", () => {
     expect(flat.noteIntervalPairs.map((p) => englishNoteName(p.note))).toEqual(["G♭", "B𝄫", "D♭"]);
     const sharp = describeVoicing(6, tpl, buildChordVoicing(6, tpl, 0), "sharp");
     expect(sharp.noteIntervalPairs.map((p) => englishNoteName(p.note))).toEqual(["F♯", "A", "C♯"]);
+  });
+});
+
+// ── Mode ♭/♯ ───────────────────────────────────────────────────────────
+
+describe("mode ♭/♯ (auto)", () => {
+  test.each([
+    [note(L_E, 1), "F"], [note(L_B, 1), "C"], [note(L_F, -1), "E"], [note(L_C, -1), "B"],
+    [note(L_C, 2), "D"], [note(L_B, -2), "A"], [note(L_E, 2), "F♯"], [note(L_B, 2), "C♯"],
+    [note(L_C, -2), "B♭"], [note(L_F, -2), "E♭"],
+    [note(L_F, 1), "F♯"], [note(L_A, -1), "A♭"], [note(L_D), "D"],
+  ])("simplifyNote %j → %s", (input, expected) => {
+    expect(englishNoteName(simplifyNote(input))).toBe(expected);
+  });
+
+  const voiced = (pc, suffix, acc) => {
+    const tpl = template(suffix);
+    return describeVoicing(pc, tpl, buildChordVoicing(pc, tpl, 0), acc);
+  };
+
+  test.each([
+    [5, "dim7", "Fdim7", ["F", "A♭", "B", "D"]],
+    [1, "m", "D♭m", ["D♭", "E", "A♭"]],
+    [1, "", "D♭", ["D♭", "F", "A♭"]],
+    [3, "", "E♭", ["E♭", "G", "B♭"]],
+    [6, "maj7", "F♯maj7", ["F♯", "A♯", "C♯", "F"]],
+    [6, "aug", "F♯aug", ["F♯", "A♯", "D"]],
+    [8, "m", "A♭m", ["A♭", "B", "E♭"]],
+  ])("pc %i %s → %s", (pc, suffix, name, notes) => {
+    const chord = voiced(pc, suffix, "auto");
+    expect(chord.chordName).toBe(name);
+    expect(table(chord)).toEqual(notes);
+  });
+
+  test("♯ et ♭ gardent l'orthographe théorique : Fdim7 = F A♭ C♭ E𝄫", () => {
+    for (const acc of ["sharp", "flat"]) expect(table(voiced(5, "dim7", acc))).toEqual(["F", "A♭", "C♭", "E𝄫"]);
+  });
+
+  test("tous les accords : nom de fondamentale fixe, notes simples, jamais d'altération à contresens", () => {
+    const pcOf = (n) => ([0, 2, 4, 5, 7, 9, 11][n.letter] + n.alter + 12) % 12;
+    const rare = (n) =>
+      Math.abs(n.alter) === 2 || (n.alter === 1 && [L_E, L_B].includes(n.letter)) || (n.alter === -1 && [L_C, L_F].includes(n.letter));
+    for (let pc = 0; pc < 12; pc++) {
+      const root = spellPc(pc, "auto");
+      for (const tpl of CHORD_TEMPLATES) {
+        expect(voiced(pc, tpl.suffix, "auto").root).toEqual(root);
+        for (const degree of tpl.degrees) {
+          const auto = spellChordTone(root, degree, "auto");
+          const sharp = spellDegree(spellPc(pc, "sharp"), degree);
+          const flat = spellDegree(spellPc(pc, "flat"), degree);
+          expect(pcOf(auto)).toBe((pc + degree.semitones) % 12);
+          expect(rare(auto)).toBe(false);
+          // Pas de dièse là où le mode ♯ écrit un bémol, ni de bémol là où le mode ♭ écrit un dièse
+          expect(auto.alter > 0 && sharp.alter < 0).toBe(false);
+          expect(auto.alter < 0 && flat.alter > 0).toBe(false);
+        }
+      }
+    }
+  });
+
+  test("détection : même orthographe que le dictionnaire", () => {
+    const fdim7 = identifyChords([65, 68, 71, 74], "auto").find((c) => c.chordName === "Fdim7"); // F A♭ B D
+    expect(table(fdim7)).toEqual(["F", "A♭", "B", "D"]);
   });
 });

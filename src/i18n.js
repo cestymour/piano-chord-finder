@@ -5,7 +5,7 @@
 // allemand où la fondamentale et la basse suivent la convention H / B (voir rootName).
 
 import { createContext, useContext } from "react";
-import { ACCIDENTAL_SYMBOLS, DEFAULT_ACCIDENTALS, spellPc } from "./chords.js"; // extension explicite : module importable tel quel depuis Node
+import { ACCIDENTAL_SYMBOLS, ACCIDENTALS, DEFAULT_ACCIDENTALS, spellPc } from "./chords.js"; // extension explicite : module importable tel quel depuis Node
 
 /** Langues proposées, chacune nommée dans sa propre langue. */
 export const LANGUAGES = [
@@ -151,7 +151,8 @@ export const MESSAGES = {
     "settings.close": "Fermer",
     "settings.language": "Langue",
     "settings.accidentals": "Affichage des altérations",
-    "settings.accidentalsHint": "Ce choix donne le nom des accords : avec les dièses, toujours C♯ D♯ F♯ G♯ A♯ ; avec les bémols, toujours D♭ E♭ G♭ A♭ B♭ (basse comprise : E/A♭, D♯/G). Il sert aussi pour les touches hors accord. Dans le tableau, chaque note garde son nom exact à partir de la fondamentale : la tierce de D♯ est Fa𝄪, celle de G♭m est Si𝄫.",
+    "settings.accidentalsHint": "Nom des accords et des touches noires. ♭/♯ : chaque touche noire garde un nom fixe, le plus courant (D♭ E♭ F♯ A♭ B♭), et les notes s'écrivent simplement, sans double altération ni Mi♯, Si♯, Fa♭, Do♭ (Fdim7 : Fa La♭ Si Ré). ♯ ou ♭ : fondamentale toujours en dièses ou en bémols, et chaque note garde son nom théorique exact à partir de la fondamentale (la tierce de D♯ est Fa𝄪, Fdim7 : Fa La♭ Do♭ Mi𝄫). Dans tous les cas, la basse d'un renversement s'écrit comme dans le tableau.",
+    "settings.accidentalsAuto": "Automatique",
     "settings.sharps": "Dièses",
     "settings.flats": "Bémols",
     "settings.sound": "Son",
@@ -265,7 +266,8 @@ export const MESSAGES = {
     "settings.close": "Close",
     "settings.language": "Language",
     "settings.accidentals": "Accidentals display",
-    "settings.accidentalsHint": "This choice sets chord names: with sharps, always C♯ D♯ F♯ G♯ A♯; with flats, always D♭ E♭ G♭ A♭ B♭ (bass included: E/A♭, D♯/G). It also applies to keys outside a chord. In the table, each note keeps its exact name from the root: the third of D♯ is F𝄪, the third of G♭m is B𝄫.",
+    "settings.accidentalsHint": "Names of chords and black keys. ♭/♯: each black key keeps one fixed name, the most common one (D♭ E♭ F♯ A♭ B♭), and notes are written simply, with no double accidentals and no E♯, B♯, F♭, C♭ (Fdim7: F A♭ B D). ♯ or ♭: the root is always in sharps or in flats, and each note keeps its exact theoretical name from the root (the third of D♯ is F𝄪, Fdim7: F A♭ C♭ E𝄫). In every case, the bass of an inversion is written as in the table.",
+    "settings.accidentalsAuto": "Automatic",
     "settings.sharps": "Sharps",
     "settings.flats": "Flats",
     "settings.sound": "Sound",
@@ -379,7 +381,8 @@ export const MESSAGES = {
     "settings.close": "Schließen",
     "settings.language": "Sprache",
     "settings.accidentals": "Anzeige der Vorzeichen",
-    "settings.accidentalsHint": "Diese Wahl bestimmt die Akkordnamen: mit Kreuzen immer C♯ D♯ F♯ G♯ A♯, mit Bes immer D♭ E♭ G♭ A♭ B (Bass inbegriffen: E/A♭, D♯/G). Sie gilt auch für Tasten außerhalb eines Akkords. In der Tabelle behält jeder Ton seinen genauen Namen ab dem Grundton: Die Terz von D♯ ist F𝄪, die von G♭m ist H𝄫.",
+    "settings.accidentalsHint": "Namen der Akkorde und der schwarzen Tasten. ♭/♯: Jede schwarze Taste behält einen festen, den gebräuchlichsten Namen (D♭ E♭ F♯ A♭ B), und die Töne werden einfach geschrieben, ohne Doppelvorzeichen und ohne E♯, H♯, F♭, C♭ (Fdim7: F A♭ H D). ♯ oder ♭: Grundton immer mit Kreuzen oder mit Bes, und jeder Ton behält seinen genauen theoretischen Namen ab dem Grundton (die Terz von D♯ ist F𝄪, Fdim7: F A♭ C♭ E𝄫). In jedem Fall wird der Bass einer Umkehrung wie in der Tabelle geschrieben.",
+    "settings.accidentalsAuto": "Automatisch",
     "settings.sharps": "Kreuze",
     "settings.flats": "Bes",
     "settings.sound": "Ton",
@@ -493,7 +496,8 @@ export const MESSAGES = {
     "settings.close": "Cerrar",
     "settings.language": "Idioma",
     "settings.accidentals": "Visualización de alteraciones",
-    "settings.accidentalsHint": "Esta opción da el nombre de los acordes: con sostenidos, siempre C♯ D♯ F♯ G♯ A♯; con bemoles, siempre D♭ E♭ G♭ A♭ B♭ (bajo incluido: E/A♭, D♯/G). También sirve para las teclas fuera de un acorde. En la tabla, cada nota conserva su nombre exacto a partir de la fundamental: la tercera de D♯ es Fa𝄪, la de G♭m es Si𝄫.",
+    "settings.accidentalsHint": "Nombre de los acordes y de las teclas negras. ♭/♯: cada tecla negra conserva un nombre fijo, el más habitual (D♭ E♭ F♯ A♭ B♭), y las notas se escriben de forma sencilla, sin dobles alteraciones ni Mi♯, Si♯, Fa♭, Do♭ (Fdim7: Fa La♭ Si Re). ♯ o ♭: fundamental siempre con sostenidos o con bemoles, y cada nota conserva su nombre teórico exacto a partir de la fundamental (la tercera de D♯ es Fa𝄪, Fdim7: Fa La♭ Do♭ Mi𝄫). En todos los casos, el bajo de una inversión se escribe como en la tabla.",
+    "settings.accidentalsAuto": "Automático",
     "settings.sharps": "Sostenidos",
     "settings.flats": "Bemoles",
     "settings.sound": "Sonido",
@@ -607,7 +611,8 @@ export const MESSAGES = {
     "settings.close": "Fechar",
     "settings.language": "Idioma",
     "settings.accidentals": "Exibição das alterações",
-    "settings.accidentalsHint": "Esta opção define o nome dos acordes: com sustenidos, sempre C♯ D♯ F♯ G♯ A♯; com bemóis, sempre D♭ E♭ G♭ A♭ B♭ (baixo incluído: E/A♭, D♯/G). Também vale para as teclas fora de um acorde. Na tabela, cada nota mantém o seu nome exato a partir da fundamental: a terça de D♯ é Fá𝄪, a de G♭m é Si𝄫.",
+    "settings.accidentalsHint": "Nome dos acordes e das teclas pretas. ♭/♯: cada tecla preta mantém um nome fixo, o mais comum (D♭ E♭ F♯ A♭ B♭), e as notas escrevem-se de forma simples, sem dobradas alterações nem Mi♯, Si♯, Fá♭, Dó♭ (Fdim7: Fá Lá♭ Si Ré). ♯ ou ♭: fundamental sempre com sustenidos ou com bemóis, e cada nota mantém o seu nome teórico exato a partir da fundamental (a terça de D♯ é Fá𝄪, Fdim7: Fá Lá♭ Dó♭ Mi𝄫). Em todos os casos, o baixo de uma inversão escreve-se como na tabela.",
+    "settings.accidentalsAuto": "Automático",
     "settings.sharps": "Sustenidos",
     "settings.flats": "Bemóis",
     "settings.sound": "Som",
@@ -721,7 +726,8 @@ export const MESSAGES = {
     "settings.close": "关闭",
     "settings.language": "语言",
     "settings.accidentals": "升降号显示",
-    "settings.accidentalsHint": "此选项决定和弦名称：选择升号时始终为 C♯ D♯ F♯ G♯ A♯，选择降号时始终为 D♭ E♭ G♭ A♭ B♭（包括低音：E/A♭、D♯/G）。和弦以外的琴键也按此命名。在表格中，每个音都按根音保持准确的名称：D♯ 的三音是 F𝄪，G♭m 的三音是 B𝄫。",
+    "settings.accidentalsHint": "和弦与黑键的名称。♭/♯：每个黑键使用固定的、最常见的名称（D♭ E♭ F♯ A♭ B♭），和弦音以简单方式书写，不使用重升降号，也不使用 E♯、B♯、F♭、C♭（Fdim7：F A♭ B D）。♯ 或 ♭：根音始终用升号或降号，每个音按根音保持准确的理论名称（D♯ 的三音是 F𝄪，Fdim7：F A♭ C♭ E𝄫）。无论哪种设置，转位的低音都与表格中的写法一致。",
+    "settings.accidentalsAuto": "自动",
     "settings.sharps": "升号",
     "settings.flats": "降号",
     "settings.sound": "声音",
@@ -835,7 +841,8 @@ export const MESSAGES = {
     "settings.close": "閉じる",
     "settings.language": "言語",
     "settings.accidentals": "臨時記号の表示",
-    "settings.accidentalsHint": "この設定でコード名が決まります。シャープなら常に C♯ D♯ F♯ G♯ A♯、フラットなら常に D♭ E♭ G♭ A♭ B♭ です（ベースも含む：E/A♭、D♯/G）。コード外の鍵盤にも使われます。表では、各音はルートから見た正確な名前のままです：D♯ の3度は F𝄪、G♭m の3度は B𝄫 です。",
+    "settings.accidentalsHint": "コード名と黒鍵の名前です。♭/♯：各黒鍵は最も一般的な固定の名前（D♭ E♭ F♯ A♭ B♭）を使い、音はダブルシャープ・ダブルフラットや E♯、B♯、F♭、C♭ を使わずにシンプルに書きます（Fdim7：F A♭ B D）。♯ または ♭：ルートは常にシャープまたはフラットで、各音はルートから見た正確な理論上の名前になります（D♯ の3度は F𝄪、Fdim7：F A♭ C♭ E𝄫）。どの設定でも、転回形のベースは表と同じ書き方です。",
+    "settings.accidentalsAuto": "自動",
     "settings.sharps": "シャープ",
     "settings.flats": "フラット",
     "settings.sound": "サウンド",
@@ -949,7 +956,8 @@ export const MESSAGES = {
     "settings.close": "닫기",
     "settings.language": "언어",
     "settings.accidentals": "임시표 표시",
-    "settings.accidentalsHint": "이 설정으로 코드 이름이 정해집니다. 샵을 고르면 항상 C♯ D♯ F♯ G♯ A♯, 플랫을 고르면 항상 D♭ E♭ G♭ A♭ B♭입니다(베이스 포함: E/A♭, D♯/G). 코드 밖의 건반에도 적용됩니다. 표에서는 각 음이 근음에서 본 정확한 이름을 유지합니다: D♯의 3음은 F𝄪, G♭m의 3음은 B𝄫입니다.",
+    "settings.accidentalsHint": "코드와 검은 건반의 이름입니다. ♭/♯: 각 검은 건반은 가장 흔한 고정된 이름(D♭ E♭ F♯ A♭ B♭)을 쓰고, 음은 겹올림표·겹내림표나 E♯, B♯, F♭, C♭ 없이 간단하게 씁니다(Fdim7: F A♭ B D). ♯ 또는 ♭: 근음은 항상 샵 또는 플랫으로 쓰고, 각 음은 근음에서 본 정확한 이론상 이름을 유지합니다(D♯의 3음은 F𝄪, Fdim7: F A♭ C♭ E𝄫). 어느 설정에서든 전위 화음의 베이스는 표와 같게 씁니다.",
+    "settings.accidentalsAuto": "자동",
     "settings.sharps": "샵",
     "settings.flats": "플랫",
     "settings.sound": "소리",
@@ -1162,10 +1170,10 @@ const INVERSION_LABELS = {
  */
 export function createI18n(language, accidentals) {
   const lang = MESSAGES[language] ? language : DEFAULT_LANGUAGE;
-  const acc = accidentals === "flat" || accidentals === "sharp" ? accidentals : DEFAULT_ACCIDENTALS;
+  const acc = ACCIDENTALS.includes(accidentals) ? accidentals : DEFAULT_ACCIDENTALS;
   /** Nom d'une note orthographiée ({ letter, alter }) dans la langue choisie. */
   const noteName = (note) => formatNote(note, LETTER_NAMES[lang]);
-  /** Nom d'une touche hors accord : dièse ou bémol selon le réglage. */
+  /** Nom d'une touche hors accord selon le réglage (♭/♯ : D♭ E♭ F♯ A♭ B♭). */
   const pcName = (pc) => noteName(spellPc(pc, acc));
 
   return {

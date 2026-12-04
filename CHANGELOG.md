@@ -6,7 +6,13 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+### Ajouté
+
+- **Altérations « ♭/♯ »**, le nouveau réglage par défaut (à côté de ♯ et ♭) : l’appli choisit l’écriture la plus naturelle. Chaque touche noire garde un nom fixe, le plus courant au piano (D♭, E♭, F♯, A♭, B♭), quel que soit le type d’accord : passer de majeur à mineur ne change plus la lettre. Les notes de l’accord s’écrivent simplement, sans double dièse ni double bémol, ni Mi♯, Si♯, Fa♭, Do♭ : Fdim7 se lit F A♭ B D, D♭m se lit D♭ E A♭. Les réglages ♯ et ♭ gardent l’orthographe théorique stricte.
+
 ### Modifié
+
+- **Basse des renversements** : elle s’écrit comme dans le tableau des notes et sur la portée, quel que soit le réglage des altérations (Cm/E♭ et non plus Cm/D♯ en dièses, E/G♯ et non plus E/A♭ en bémols).
 
 - **Nouveau nom : Piano Chord Finder** (anciennement InstantChordBT), puisque l’appli ne se limite plus au Bluetooth ni au MIDI. Le nom change dans l’onglet du navigateur, le manifest de la PWA (nom court « Piano Chord » sous l’icône) et les réglages. Les réglages déjà enregistrés (langue, thème, son, dernier piano Bluetooth…) sont conservés : ils sont recopiés au lancement vers les nouvelles clés `pianochordfinder.*`. L’adresse de l’application devient `…/piano-chord-finder/` avec le renommage du dépôt.
 

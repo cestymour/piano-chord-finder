@@ -1214,6 +1214,7 @@ const SOUND_STORAGE_KEY = "pianochordfinder.sound";
 const INCOMPLETE_STORAGE_KEY = "pianochordfinder.incomplete";
 
 const ACCIDENTAL_OPTIONS = [
+  { value: "auto",  symbol: "♭/♯", labelKey: "settings.accidentalsAuto", wide: true },
   { value: "sharp", symbol: "♯", labelKey: "settings.sharps" },
   { value: "flat",  symbol: "♭", labelKey: "settings.flats" },
 ];
@@ -1664,14 +1665,14 @@ function SettingsDialog({
           <div className="settings__row--inline">
             <span className="settings__label-group">
               <span className="settings__label" id="settings-accidentals">{t("settings.accidentals")}</span>
-              {/* Nom des accords selon le réglage, notes du tableau toujours exactes */}
+              {/* ♭/♯ : noms fixes et notes simplifiées ; ♯ / ♭ : orthographe théorique */}
               <PopupInfoButton title={t("settings.accidentals")}>{t("settings.accidentalsHint")}</PopupInfoButton>
             </span>
             <div className="settings__segmented" role="group" aria-labelledby="settings-accidentals">
               {ACCIDENTAL_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
-                  className={`settings__choice${accidentals === opt.value ? " settings__choice--active" : ""}`}
+                  className={`settings__choice${opt.wide ? " settings__choice--wide" : ""}${accidentals === opt.value ? " settings__choice--active" : ""}`}
                   onClick={() => onAccidentalsChange(opt.value)}
                   aria-pressed={accidentals === opt.value}
                   aria-label={t(opt.labelKey)}

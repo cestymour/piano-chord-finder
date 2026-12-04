@@ -1779,14 +1779,22 @@
   position: relative; /* bordure active au-dessus de la voisine */
 }
 
-/* Son et thème : boutons accolés, une icône chacun */
-.settings__segmented--icons .settings__choice:not(:first-child) {
+/* Boutons accolés (altérations, son, thème) */
+.settings__segmented .settings__choice:not(:first-child) {
   margin-left: -1px;
 }
 
-.settings__segmented--icons .settings__choice:not(:first-child):not(:last-child) {
+.settings__segmented .settings__choice:not(:first-child):not(:last-child) {
   border-radius: 0;
 }
+
+/* « ♭/♯ » : deux symboles, bouton plus large et police plus petite */
+.settings__segmented .settings__choice--wide {
+  width: 58px;
+  font-size: 1.15rem;
+}
+
+/* Son et thème : une icône par bouton */
 
 .settings__segmented--icons svg {
   width: 20px;
