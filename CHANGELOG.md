@@ -6,6 +6,8 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+## [1.5.0] — 2026-12-05
+
 ### Ajouté
 
 - **Tonalité et degrés en chiffres romains**, pour improviser en pensant « I – vi – IV – V » plutôt qu’en noms d’accords. Un bouton « Tonalité », dans la barre au-dessus du clavier (écran Piano), ouvre une fenêtre de choix : 12 toniques, majeur ou mineur (un interrupteur dont la pilule glisse sur le mot choisi), armure de 7♭ à 7♯ dessinée sur une portée (« 0♯/♭ » sans altération), ou simplement jouer la tonique (une note ; une note et sa tierce, ou un accord, qui donnent aussi le mode : Do-Mi pour Do majeur, Do-Mi♭ pour Do mineur) au piano, au clavier à l’écran ou au micro. Pendant ce choix, les cartes d’accord sont masquées, et l’accord joué pour choisir n’entre pas dans l’historique (les touches du clavier à l’écran se relèvent à l’ouverture et à la fermeture de la fenêtre). Une fois la tonalité choisie, chaque carte d’accord de l’écran Piano affiche son degré (« V7 », « ii7 », « viiø7 », « ♭VII ») à droite de la ligne du type d’accord, loin du nom (« F VI » se lisait « F6 ») : encadré sur la carte de l’accord joué, en petit sur les autres possibilités, en ambre s’il a des notes hors de la gamme. Le dictionnaire, où l’on ne choisit pas de tonalité, n’en tient pas compte. Les lectures de la gamme passent en premier parmi les possibilités, et en mode ♭/♯ les notes s’écrivent selon l’armure (G♯m en Mi majeur, et non A♭m ; C♭ en Do♭ majeur, comme l’armure). Un accord diminué hors de la gamme s’écrit comme la sensible du degré du dessus : C♯°7 en Do (♯i°7), et non D♭°7. En bas de la fenêtre, « Annuler » à gauche ferme sans tonalité ; une fois une tonique choisie, « ✓ Fa♯ majeur » à droite, qui prend toute la largeur restante et attire l’œil (petit rebond à chaque tonalité choisie, puis une onde lumineuse régulière, pour ne pas oublier que la fenêtre est ouverte), valide le choix, comme le bouton Tonalité. Toucher de nouveau la tonique choisie la désélectionne. Échap ou un toucher à côté ferment la fenêtre en gardant le choix. Fenêtre fermée, un toucher sur le bouton désactive la fonction ; la tonalité n’est jamais gardée en mémoire.
@@ -335,7 +337,8 @@ Première version numérotée. Elle regroupe tout ce qui a été développé dep
 - Application installable (PWA).
 - Déploiement automatique sur GitHub Pages à chaque mise à jour de la branche `main`.
 
-[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.4.0...HEAD
+[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.1.4...v1.2.0
