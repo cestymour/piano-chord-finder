@@ -37,12 +37,12 @@ import {
   EMPTY_KEY_PICKER,
   EMPTY_PROGRESSION,
   addToProgression,
-  chooseTonic,
   defaultSignature,
   pickerKey,
   restProgression,
   setKeyMode,
   stepSignature,
+  tapTonic,
   tonicFromPlayed,
 } from "./tonality.js";
 import { buildScoreNotes, chooseStaves } from "./score.js";
@@ -1285,16 +1285,21 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
 
       <p className="key-picker__play">{t("key.play")}</p>
 
-      {/* Valider : grisé tant qu'aucune tonique n'est choisie, puis nomme la tonalité */}
-      <button
-        type="button"
-        className="key-picker__validate"
-        disabled={!tonality}
-        onClick={onValidate}
-        aria-label={tonality ? `${t("key.validate")} : ${keyName(tonality)}` : t("key.validate")}
-      >
-        {tonality ? <>✓ {withAccidentals(keyName(tonality))}</> : t("key.validate")}
-      </button>
+      {/* Sans tonique : « Annuler » (ferme) ; avec une tonique : « ✓ Fa♯ majeur » (valide) */}
+      {tonality ? (
+        <button
+          type="button"
+          className="key-picker__validate"
+          onClick={onValidate}
+          aria-label={`${t("key.validate")} : ${keyName(tonality)}`}
+        >
+          ✓ {withAccidentals(keyName(tonality))}
+        </button>
+      ) : (
+        <button type="button" className="key-picker__validate key-picker__validate--cancel" onClick={onCancel}>
+          {t("key.cancel")}
+        </button>
+      )}
     </div>
   );
 }
@@ -2670,7 +2675,7 @@ export default function ChordIdentifier() {
         {showKeyboard && keyPickerOpen && keyPopup.render(
           <KeyPicker
             picker={keyPicker}
-            onTonic={(pc) => setKeyPicker((p) => chooseTonic(p, pc))}
+            onTonic={(pc) => setKeyPicker((p) => tapTonic(p, pc))}
             onMode={(m) => setKeyPicker((p) => setKeyMode(p, m))}
             onSignature={(delta) => setKeyPicker((p) => stepSignature(p, delta))}
             onValidate={closeKeyPicker}

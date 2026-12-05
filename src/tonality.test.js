@@ -13,6 +13,7 @@ import {
   restProgression,
   setKeyMode,
   stepSignature,
+  tapTonic,
   tonicFromPlayed,
 } from "./tonality.js";
 
@@ -32,6 +33,16 @@ describe("fenêtre de choix de la tonalité", () => {
   test("armure par défaut de chaque tonique", () => {
     expect(Array.from({ length: 12 }, (_, pc) => defaultSignature(pc, "major"))).toEqual([0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5]);
     expect(Array.from({ length: 12 }, (_, pc) => defaultSignature(pc, "minor"))).toEqual([-3, 4, -1, -6, 1, -4, 3, -2, 5, 0, -5, 2]);
+  });
+
+  test("toucher la tonique choisie la désélectionne (le mode reste)", () => {
+    const fSharp = tapTonic(EMPTY_KEY_PICKER, 6);
+    expect(keyName(fSharp)).toBe("F♯ major");
+    expect(tapTonic(fSharp, 6)).toEqual(EMPTY_KEY_PICKER);
+    expect(keyName(tapTonic(fSharp, 2))).toBe("D major");
+    const bMinor = tapTonic(setKeyMode(EMPTY_KEY_PICKER, "minor"), 11);
+    expect(keyName(bMinor)).toBe("B minor");
+    expect(tapTonic(bMinor, 11)).toEqual({ ...EMPTY_KEY_PICKER, mode: "minor" });
   });
 
   test("toucher une tonique : la tonalité et son armure", () => {

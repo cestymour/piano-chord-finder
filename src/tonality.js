@@ -38,6 +38,15 @@ export function chooseTonic(picker, tonicPc, mode = picker.mode) {
 }
 
 /**
+ * Tonique touchée dans la fenêtre : la tonique déjà choisie se désélectionne
+ * (plus de tonalité, armure remise à 0, le mode reste) ; une autre est choisie.
+ */
+export function tapTonic(picker, tonicPc) {
+  if (pickerKey(picker)?.tonicPc === tonicPc) return { ...EMPTY_KEY_PICKER, mode: picker.mode };
+  return chooseTonic(picker, tonicPc);
+}
+
+/**
  * Changement de mode. La dernière commande l'emporte : une tonique choisie
  * reste et l'armure change (Ré majeur 2♯ → Ré mineur 1♭) ; une armure choisie
  * reste et la tonique glisse vers la relative (Sol majeur → Mi mineur, 1♯).

@@ -2576,7 +2576,7 @@
   right: 12px;
 }
 
-/* Valider : style « sélectionné » ; grisé sans tonique */
+/* Valider : style « sélectionné » */
 .key-picker__validate {
   min-height: 40px;
   min-width: 160px;
@@ -2592,11 +2592,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.key-picker__validate:disabled {
-  color: var(--txt-dim);
+/* Annuler (aucune tonique choisie) : bouton neutre */
+.key-picker__validate--cancel {
+  color: var(--txt-secondary);
   background: transparent;
-  border-color: var(--border-subtle);
-  cursor: default;
+  border-color: var(--border-mid);
 }
 
 .key-picker__body,
