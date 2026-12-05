@@ -1963,6 +1963,39 @@
   transition: opacity 0.22s;
 }
 
+/* Les 12 notes (Tonalité, dictionnaire) : 2 lignes de 6 dans un rectangle
+   arrondi (comme les drapeaux), contour accent atténué comme les types
+   d'accords du dictionnaire. Pas de note choisie (Tonalité à l'ouverture) :
+   la sélection s'efface sur place. */
+.pill-switch--notes {
+  --pill-gap: 3px;
+  --pill-radius: var(--radius-sm);
+  grid-template-columns: repeat(var(--pill-cols), minmax(0, 1fr));
+  border-color: var(--accent-line);
+}
+
+.pill-switch--notes .pill-switch__option {
+  min-height: 34px;
+  min-width: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .pill-switch--notes .pill-switch__option:not(.pill-switch__option--active):hover {
+    color: var(--txt-primary);
+  }
+}
+
+.pill-switch--notes .pill-switch__thumb {
+  transition: transform 0.22s ease, opacity 0.18s;
+}
+
+.pill-switch--empty .pill-switch__thumb {
+  opacity: 0;
+}
+
 /* « ♭/♯ » : deux symboles dans la même largeur, police plus petite */
 .settings__symbol--small {
   font-size: 0.8em;
@@ -1971,7 +2004,8 @@
 @media (prefers-reduced-motion: reduce) {
   .pill-switch__thumb,
   .pill-switch__option,
-  .pill-switch--flags .settings__flag {
+  .pill-switch--flags .settings__flag,
+  .pill-switch--notes .pill-switch__thumb {
     transition: none;
   }
 }
@@ -2234,14 +2268,8 @@
   gap: 10px;
 }
 
-.explorer__roots {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 5px;
-}
-
 /* Fondamentales en grand ; les types d'accords restent en 0.7rem */
-.explorer__roots .explorer-chip {
+.explorer__roots .pill-switch__option {
   font-size: 1.2rem;
 }
 
@@ -2412,11 +2440,6 @@
   .explorer__roots {
     grid-column: 1;
     grid-row: 2;
-    gap: 4px;
-  }
-
-  .explorer__roots .explorer-chip {
-    padding: 0;
   }
 
   .explorer__scroll {
@@ -2792,15 +2815,11 @@
 }
 
 .key-picker__tonics {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 4px;
   width: 100%;
 }
 
-.key-picker__tonics .explorer-chip {
+.key-picker__tonics .pill-switch__option {
   font-size: 0.85rem;
-  padding: 0;
 }
 
 .key-picker__signature {
@@ -2897,7 +2916,7 @@
     gap: 6px;
   }
 
-  .key-picker__tonics .explorer-chip {
+  .key-picker__tonics .pill-switch__option {
     min-height: 30px;
   }
 }

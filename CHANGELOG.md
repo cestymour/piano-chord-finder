@@ -14,7 +14,7 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ### Modifié
 
-- **Paramètres** : les choix Son, Altérations, Notation des degrés et Thème deviennent des interrupteurs en pilule, comme Majeur / Mineur dans la fenêtre Tonalité : l’option choisie est entourée d’une pilule qui glisse jusqu’à l’autre option quand on la touche. Les drapeaux des langues suivent le même principe, avec un rectangle arrondi qui glisse d’un drapeau à l’autre, d’une ligne à l’autre aussi, et une grille un peu plus compacte.
+- **Paramètres** : les choix Son, Altérations, Notation des degrés et Thème deviennent des interrupteurs en pilule, comme Majeur / Mineur dans la fenêtre Tonalité : l’option choisie est entourée d’une pilule qui glisse jusqu’à l’autre option quand on la touche. Les drapeaux des langues suivent le même principe, avec un rectangle arrondi qui glisse d’un drapeau à l’autre, d’une ligne à l’autre aussi, et une grille un peu plus compacte. Les 12 notes de la fenêtre Tonalité et du dictionnaire aussi : la note choisie est entourée d’un rectangle arrondi qui glisse jusqu’à la note touchée.
 - La phrase d’aide « Touchez les notes de l’accord » au-dessus du clavier laisse la place au bouton Tonalité et à l’historique.
 - **Paramètres** : le ♭ des boutons d’altérations est un peu agrandi, pour paraître de la même taille que le ♯.
 - **Autres possibilités** : le suffixe des accords et le liseré gauche des cartes passent de l’ambre à la couleur d’accent, et la basse d’un renversement (« /E ») prend le même gris que la lettre de l’accord. L’ambre reste réservé aux avertissements (degré hors de la gamme).

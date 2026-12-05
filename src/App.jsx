@@ -521,20 +521,29 @@ function Switch({ checked, onChange, labelledBy }) {
  * title quand content n'est pas du texte (icône, symbole, drapeau).
  * columns : options par ligne (toutes sur une ligne par défaut) ; sur plusieurs
  * lignes, la pilule se déplace aussi d'une ligne à l'autre.
+ * Sans option choisie (value absente des options), la pilule s'efface sur place,
+ * et repart de là quand une option est choisie.
  */
-function PillSwitch({ options, value, onChange, labelledBy, variant = "text", className = "", columns = options.length }) {
-  const index = Math.max(0, options.findIndex((opt) => opt.value === value));
+function PillSwitch({
+  options, value, onChange, labelledBy, label, variant = "text", className = "", columns = options.length,
+}) {
+  const index = options.findIndex((opt) => opt.value === value);
+  // Dernière position choisie, gardée pendant qu'il n'y a pas de choix
+  const [shownIndex, setShownIndex] = useState(Math.max(0, index));
+  if (index >= 0 && index !== shownIndex) setShownIndex(index);
+  const empty = index < 0;
   return (
     <div
-      className={`pill-switch pill-switch--${variant}${className ? ` ${className}` : ""}`}
+      className={`pill-switch pill-switch--${variant}${empty ? " pill-switch--empty" : ""}${className ? ` ${className}` : ""}`}
       style={{
         "--pill-cols": columns,
         "--pill-rows": Math.ceil(options.length / columns),
-        "--pill-col": index % columns,
-        "--pill-row": Math.floor(index / columns),
+        "--pill-col": shownIndex % columns,
+        "--pill-row": Math.floor(shownIndex / columns),
       }}
       role="group"
       aria-labelledby={labelledBy}
+      aria-label={label}
     >
       <span className="pill-switch__thumb" aria-hidden="true" />
       {options.map((opt) => (
@@ -1375,23 +1384,19 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
       <div className="key-picker__body">
         <div className="key-picker__choose">
           {/* 12 toniques, nommées selon le mode (en mineur : Do♯, Mi♭, Fa♯, Sol♯, Si♭) */}
-          <div className="key-picker__tonics" role="group" aria-label={t("key.tonics")}>
-            {ROOT_PCS.map((pc) => {
+          <PillSwitch
+            variant="notes"
+            columns={6}
+            className="key-picker__tonics"
+            label={t("key.tonics")}
+            options={ROOT_PCS.map((pc) => {
               const selected = tonality?.tonicPc === pc;
               const tonic = selected ? tonality.tonic : makeKey(defaultSignature(pc, mode), mode).tonic;
-              return (
-                <button
-                  key={pc}
-                  type="button"
-                  className={`explorer-chip${selected ? " explorer-chip--active" : ""}`}
-                  aria-pressed={selected}
-                  onClick={() => onTonic(pc)}
-                >
-                  {withAccidentals(noteName(tonic))}
-                </button>
-              );
+              return { value: pc, content: withAccidentals(noteName(tonic)) };
             })}
-          </div>
+            value={tonality?.tonicPc}
+            onChange={onTonic}
+          />
           {/* Majeur / Mineur : interrupteur à deux positions, la pilule glisse
               sous le mot choisi */}
           <PillSwitch
@@ -1746,19 +1751,16 @@ function ChordExplorer({ rootPc, template, onRootChange, onSuffixChange }) {
   return (
     <div className="explorer">
       {/* Fondamentales hors de la zone qui défile : toujours visibles, sans titre */}
-      <div className="explorer__roots" role="group" aria-label={t("explorer.root")}>
-        {ROOT_PCS.map((pc) => (
-          <button
-            key={pc}
-            className={`explorer-chip${pc === rootPc ? " explorer-chip--active" : ""}`}
-            onClick={() => onRootChange(pc)}
-            aria-pressed={pc === rootPc}
-          >
-            {/* Touches noires en dièses ou en bémols selon le réglage (et la tonalité) */}
-            {rootName(pcNote(pc))}
-          </button>
-        ))}
-      </div>
+      {/* Touches noires en dièses ou en bémols selon le réglage */}
+      <PillSwitch
+        variant="notes"
+        columns={6}
+        className="explorer__roots"
+        label={t("explorer.root")}
+        options={ROOT_PCS.map((pc) => ({ value: pc, content: rootName(pcNote(pc)) }))}
+        value={rootPc}
+        onChange={onRootChange}
+      />
       <div className="explorer__scroll">
         {/* Titres des deux grilles : seulement sur ordinateur, où elles sont côte à côte
             et où la grille des altérés n'a plus son titre à déplier */}
