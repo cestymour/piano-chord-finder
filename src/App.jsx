@@ -2746,7 +2746,7 @@ export default function ChordIdentifier() {
     let recording = null;
     const audio = mic.listenAudio((block) => {
       if (block) recording?.addAudio(block);
-      else stopSimRecording(); // micro arrêté ou moteur changé : on garde ce qui est pris
+      else void stopSimRecording(); // micro arrêté ou moteur changé : on garde ce qui est pris
     });
     if (!audio) return;
     recording = createSimRecording({ engine: mic.micEngine, sampleRate: audio.sampleRate });
@@ -3118,7 +3118,7 @@ export default function ChordIdentifier() {
               onStartMic={() => {
                 // Comme le rond Micro de la ligne d'état : le micro coupe le Bluetooth
                 if (MIC_EXCLUSIVE && BT_BUSY.includes(btStatus)) disconnectBluetooth();
-                mic.startMic(MIC_DEFAULT_ENGINE);
+                void mic.startMic(MIC_DEFAULT_ENGINE);
               }}
               onUseKeyboard={() => setKeyboardChosen(true)}
             />

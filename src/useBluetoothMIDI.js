@@ -359,7 +359,7 @@ export default function useBluetoothMIDI({ onNoteOn, onNoteOff, onSustain, onRel
   }, [controller, onNoteOn, onNoteOff, onSustain, onRelease]);
 
   useEffect(() => {
-    controller.restore();
+    void controller.restore();
     return () => controller.dispose();
   }, [controller]);
 
