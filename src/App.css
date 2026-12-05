@@ -80,7 +80,7 @@
      --backdrop:       #000000aa;
      --flag-ring:      #ffffff22;
      /* Relief des boutons de l'accueil (aucun en foncé) */
-     --round-shadow:   none;
+     --round-shadow:   0 0 0 transparent; /* pas « none » : combinée à d'autres ombres */
 
      /* Clavier virtuel : touches blanches et noires dans les deux thèmes */
      /* Voile en haut de la page */
@@ -1250,26 +1250,45 @@
   z-index: 1;
 }
 
-/* Animation de chargement (scanning / connecting) */
-.bt-connect-btn--loading {
-  border-color: var(--txt-secondary);
-  color: var(--txt-secondary);
-  animation: bt-pulse 1.5s ease-in-out infinite;
+/* Recherche / connexion en cours : le rond prend la couleur du thème et pulse
+   (contour et icône en couleur franche, halo qui respire, icône qui bat).
+   :disabled est repris pour passer devant le gris des boutons désactivés. */
+.bt-connect-btn--loading,
+.bt-connect-btn--loading:disabled {
+  border-color: var(--accent);
+  color: var(--accent);
+  cursor: progress;
+  animation: bt-pulse 1.4s ease-in-out infinite;
+}
+
+.bt-connect-btn--loading::before {
+  opacity: 1;
+  animation: bt-glow 1.4s ease-in-out infinite;
 }
 
 .bt-connect-btn--loading .bt-connect-icon {
-  color: inherit;
-  animation: bt-spin 2s linear infinite;
+  animation: bt-beat 1.4s ease-in-out infinite;
 }
 
 @keyframes bt-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 transparent; }
-  50%      { box-shadow: 0 0 20px 4px var(--accent-dim); }
+  0%, 100% { box-shadow: var(--round-shadow), 0 0 0 0 transparent; }
+  50%      { box-shadow: var(--round-shadow), 0 0 22px 5px var(--accent-dim); }
 }
 
-@keyframes bt-spin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
+@keyframes bt-glow {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
+}
+
+@keyframes bt-beat {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.12); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-connect-btn--loading,
+  .bt-connect-btn--loading::before,
+  .bt-connect-btn--loading .bt-connect-icon { animation: none; }
 }
 
 /* Nom du piano sous « Reconnecter » */
@@ -2273,12 +2292,15 @@
   font-size: 1.2rem;
 }
 
+/* Types d'accords. Fond transparent : le rectangle de sélection (SelectionGrid),
+   derrière les boutons, reste visible quand il glisse d'une case à l'autre */
 .explorer-chip {
+  position: relative; /* au-dessus du rectangle de sélection */
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 600;
   color: var(--txt-secondary);
-  background: var(--bg-card);
+  background: transparent;
   /* Contour turquoise atténué, comme les boutons de l'écran d'accueil */
   border: 1px solid var(--accent-line);
   border-radius: var(--radius-sm);
@@ -2297,11 +2319,43 @@
   }
 }
 
+/* Bouton choisi : le fond et le contour viennent du rectangle de sélection */
 .explorer-chip--active,
 .explorer-chip--active:hover {
   color: var(--sel-fg);
-  border-color: var(--sel-border);
+  border-color: transparent;
+}
+
+/* Rectangle de sélection d'une grille de boutons (SelectionGrid) : placé sur le
+   bouton choisi par --thumb-x/-y/-w/-h, mesurés */
+.selection-grid {
+  position: relative;
+}
+
+.selection-grid__thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--thumb-w, 0);
+  height: var(--thumb-h, 0);
+  transform: translate(var(--thumb-x, 0), var(--thumb-y, 0));
   background: var(--sel-bg);
+  border: 1px solid var(--sel-border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--switch-on-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s ease, opacity 0.18s;
+}
+
+.selection-grid__thumb--on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-grid__thumb {
+    transition: none;
+  }
 }
 
 /* Types d'accords : grille qualité (lignes) × extension (colonnes) */

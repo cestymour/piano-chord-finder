@@ -1702,6 +1702,86 @@ function useProgression({ tonality, tracking, pickerOpen, chord, played, silent 
 // CHORD EXPLORER (sens inverse : choisir un accord → voir ses touches)
 // ─────────────────────────────────────────────
 
+/**
+ * Zone de boutons dont le choix (le bouton aria-pressed="true") est surligné
+ * par un seul rectangle qui glisse de case en case, cases vides comprises, et
+ * d'une grille à l'autre si la zone en contient plusieurs (types d'accords :
+ * classiques et altérés). Il est placé derrière les boutons d'après la position
+ * du bouton choisi, mesurée par rapport à la zone (défilement compris : il
+ * défile avec les boutons), et replacé sans glisser quand la zone ou une de ses
+ * grilles (`[data-selection-part]`) change de taille, ou qu'un <details> de la
+ * zone s'ouvre ou se ferme. Bouton choisi caché (grille repliée) : il s'efface
+ * sur place ; quand il réapparaît, il se pose directement sur le choix.
+ */
+function SelectionGrid({ className, selected, children, ...rest }) {
+  const boxRef = useRef(null);
+  const thumbRef = useRef(null);
+  const shownRef = useRef(false);
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const thumb = thumbRef.current;
+    if (!box || !thumb) return;
+    const place = (slide) => {
+      const button = box.querySelector('[aria-pressed="true"]');
+      // Contenu d'un <details> replié : les navigateurs récents le cachent sans
+      // lui retirer sa taille, d'où checkVisibility (offsetWidth sinon)
+      const visible = button && (button.checkVisibility ? button.checkVisibility() : button.offsetWidth > 0);
+      if (!visible) {
+        thumb.classList.remove("selection-grid__thumb--on");
+        shownRef.current = false;
+        return;
+      }
+      const boxRect = box.getBoundingClientRect();
+      const rect = button.getBoundingClientRect();
+      const jump = !slide || !shownRef.current;
+      if (jump) thumb.style.transition = "opacity 0.18s"; // pas de glissement
+      thumb.style.setProperty("--thumb-x", `${rect.left - boxRect.left - box.clientLeft + box.scrollLeft}px`);
+      thumb.style.setProperty("--thumb-y", `${rect.top - boxRect.top - box.clientTop + box.scrollTop}px`);
+      thumb.style.setProperty("--thumb-w", `${rect.width}px`);
+      thumb.style.setProperty("--thumb-h", `${rect.height}px`);
+      thumb.classList.add("selection-grid__thumb--on");
+      if (jump) {
+        void thumb.offsetWidth; // applique la position avant de rendre la transition
+        thumb.style.transition = "";
+      }
+      shownRef.current = true;
+    };
+    place(true);
+    // Taille changée (fenêtre, police chargée, grille dépliée ou repliée) :
+    // replacer sans glisser ; les premiers appels de l'observateur sont ignorés
+    const parts = [box, ...box.querySelectorAll("[data-selection-part]")];
+    const sizeOf = (el) => `${el.offsetWidth}x${el.offsetHeight}`;
+    const sizes = new Map(parts.map((el) => [el, sizeOf(el)]));
+    const observer = new ResizeObserver((entries) => {
+      let changed = false;
+      for (const { target } of entries) {
+        const next = sizeOf(target);
+        if (next !== sizes.get(target)) {
+          sizes.set(target, next);
+          changed = true;
+        }
+      }
+      if (changed) place(false);
+    });
+    parts.forEach((el) => observer.observe(el));
+    // <details> ouvert ou fermé (toggle ne remonte pas : écouté en capture)
+    const onToggle = () => place(false);
+    box.addEventListener("toggle", onToggle, true);
+    return () => {
+      observer.disconnect();
+      box.removeEventListener("toggle", onToggle, true);
+    };
+  }, [selected]);
+
+  return (
+    <div ref={boxRef} className={`selection-grid ${className}`} {...rest}>
+      <span ref={thumbRef} className="selection-grid__thumb" aria-hidden="true" />
+      {children}
+    </div>
+  );
+}
+
 const ALTERED_SUFFIXES = new Set(ALTERED_ROWS.flatMap((row) => row.cells).filter((cell) => cell !== null));
 
 function ChordExplorer({ rootPc, template, onRootChange, onSuffixChange }) {
@@ -1728,7 +1808,7 @@ function ChordExplorer({ rootPc, template, onRootChange, onSuffixChange }) {
 
   // Grille : en-têtes de colonnes, puis une ligne par qualité (cases vides en point)
   const matrix = (columns, rows, ariaLabel) => (
-    <div className="explorer-matrix" role="group" aria-label={ariaLabel}>
+    <div className="explorer-matrix" role="group" aria-label={ariaLabel} data-selection-part="">
       <div className="explorer-matrix__corner" aria-hidden="true" />
       {columns.map((col) => (
         <div key={col} className="explorer-matrix__col" aria-hidden="true">{col}</div>
@@ -1761,7 +1841,8 @@ function ChordExplorer({ rootPc, template, onRootChange, onSuffixChange }) {
         value={rootPc}
         onChange={onRootChange}
       />
-      <div className="explorer__scroll">
+      {/* Un seul rectangle de sélection pour les deux grilles : il glisse aussi de l'une à l'autre */}
+      <SelectionGrid className="explorer__scroll" selected={suffix}>
         {/* Titres des deux grilles : seulement sur ordinateur, où elles sont côte à côte
             et où la grille des altérés n'a plus son titre à déplier */}
         <div className="explorer-main">
@@ -1777,7 +1858,7 @@ function ChordExplorer({ rootPc, template, onRootChange, onSuffixChange }) {
           <div className="explorer-grid-title" aria-hidden="true">{t("explorer.altered")}</div>
           {matrix(ALTERED_COLUMNS, ALTERED_ROWS, t("explorer.altered"))}
         </details>
-      </div>
+      </SelectionGrid>
     </div>
   );
 }
