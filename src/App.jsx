@@ -1920,9 +1920,17 @@ const MODE_TABS = [
 
 function TopBar({ mode, onModeChange, onOpenSettings, settingsOpen }) {
   const { t } = useI18n();
+  const activeIndex = Math.max(0, MODE_TABS.findIndex((tab) => tab.mode === mode));
   return (
     <header className="top-bar">
-      <nav className="mode-tabs" role="tablist" aria-label={t("tabs.aria")}>
+      <nav
+        className="mode-tabs"
+        role="tablist"
+        aria-label={t("tabs.aria")}
+        style={{ "--tab-index": activeIndex }}
+      >
+        {/* Sélection : glisse sous l'onglet actif */}
+        <span className="mode-tabs__thumb" aria-hidden="true" />
         {MODE_TABS.map((tab) => (
           <button
             key={tab.mode}

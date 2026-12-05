@@ -1495,12 +1495,12 @@
      prend le reste (c'est le nom du piano qui se tronque) */
   .app-header .mode-tabs {
     flex: 0 0 auto;
+    grid-template-columns: repeat(2, 1fr); /* deux onglets de la largeur du plus long */
   }
 
   .app-header .mode-tab {
-    flex: 0 0 auto;
-    min-height: 38px;
-    padding: 5px 14px;
+    min-height: 30px; /* 38 px avec le rail, comme la ligne d'état */
+    padding: 3px 14px;
   }
 
   /* Téléphone étroit couché : sans icône, il reste de la place pour le nom du piano */
@@ -1572,22 +1572,47 @@
   z-index: 5;
 }
 
-/* Contrôle segmenté : un onglet toujours actif, jamais de « désélection » */
-/* Les deux onglets et la roue crantée sont trois boutons côte à côte, au même niveau :
-   le conteneur des onglets ne se voit pas (il ne sert qu'au role="tablist") */
+/* Contrôle segmenté : un onglet toujours actif, jamais de « désélection ».
+   Les deux onglets partagent un rail ; la sélection (.mode-tabs__thumb) glisse sous
+   l'onglet actif (--tab-index, posé par TopBar), comme dans PillSwitch. Rail et
+   sélection en pilule ; la roue crantée, ronde, prend la même forme. */
+.top-bar {
+  --tab-pad: 3px;
+  --tab-radius: 999px;
+}
+
 .mode-tabs {
   flex: 1;
   min-width: 0;
-  display: flex;
-  gap: 8px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: var(--tab-pad);
+  background: var(--tab-bg);
+  border: 1px solid var(--border-mid);
+  border-radius: calc(var(--tab-radius) + var(--tab-pad)); /* arrondi concentrique */
+}
+
+.mode-tabs__thumb {
+  position: absolute;
+  top: var(--tab-pad);
+  left: var(--tab-pad);
+  width: calc((100% - 2 * var(--tab-pad)) / 2);
+  height: calc(100% - 2 * var(--tab-pad));
+  background: var(--sel-bg);
+  border: 1px solid var(--sel-border);
+  border-radius: var(--tab-radius);
+  box-shadow: var(--switch-on-shadow);
+  transform: translateX(calc(var(--tab-index) * 100%));
+  transition: transform 0.22s ease;
 }
 
 /* Onglets : icône dessinée + libellé en police système (minuscules, bien lisible),
-   plus hauts que les autres boutons de la barre */
+   plus hauts que les autres boutons de la barre (46 px avec le rail) */
 .mode-tab {
-  flex: 1 1 0;
+  position: relative; /* au-dessus de la sélection */
   min-width: 0;
-  min-height: 46px;
+  min-height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1598,13 +1623,25 @@
   font-weight: 600;
   letter-spacing: 0;
   color: var(--txt-secondary);
-  background: var(--tab-bg);
-  border: 1px solid var(--border-mid);
-  border-radius: var(--radius-md);
-  padding: 8px 6px;
+  background: transparent;
+  border: none;
+  border-radius: var(--tab-radius);
+  padding: 4px 6px;
   cursor: pointer;
-  transition: color 0.2s, border-color 0.2s, background 0.2s;
+  transition: color 0.22s;
   -webkit-tap-highlight-color: transparent;
+}
+
+.mode-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-tabs__thumb,
+  .mode-tab {
+    transition: none;
+  }
 }
 
 /* Survol uniquement avec une souris : sur écran tactile, :hover reste collé après un appui */
@@ -1648,8 +1685,6 @@
 .mode-tab--active,
 .mode-tab--active:hover {
   color: var(--sel-fg);
-  border-color: var(--sel-border);
-  background: var(--sel-bg);
 }
 
 /* Roue crantée : même hauteur que le bloc des onglets (étirée par la ligne) */
@@ -1664,7 +1699,7 @@
   color: var(--txt-secondary);
   background: var(--tab-bg);
   border: 1px solid var(--border-mid);
-  border-radius: var(--radius-md);
+  border-radius: calc(var(--tab-radius) + var(--tab-pad)); /* forme du rail des onglets */
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
