@@ -6,6 +6,15 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+## [1.5.1] — 2026-12-05
+
+### Modifié
+
+- **Dictionnaire plus lisible** : dans les grilles des types d’accords, chaque nom prend la plus grande taille qui tient dans sa case (M, m, 7, dim… nettement plus grands ; maj13 ou 7♯5♭9 gardent leur taille sur un téléphone étroit), sans changer la taille des cases. Les en-têtes des lignes et des colonnes (« 7e », « Triade », « dom »…) et les titres « Classiques » / « Altérés » sont aussi plus grands. Sur un petit téléphone, maj11, add11, madd9 ou 7sus4 ne sont plus coupés en « maj… » (un peu plus petits sur un écran de 320 px de large) ; seuls maj7♯5 et maj7♯11 le restent sur les écrans les plus étroits.
+- **Petits textes agrandis**, sans changer la place qu’ils occupent : le type d’accord sous le nom (« Sixte majeure ») et « Autres possibilités », les mots dans les ronds de l’accueil (Bluetooth, USB, Micro, à la taille du rond) et « Autre piano », la barre au-dessus du clavier (Tonalité, Effacer, Renverser, « État fondamental »), le nom de la cadence (le plus grand qui tient dans la barre), les bulles d’explication ⓘ et l’état du piano (« Piano virtuel », « Aucun piano connecté »). Dans le dictionnaire, la ligne « m add » s’appelle maintenant « madd », comme la case madd9.
+- **Boutons de la barre du clavier** : « Renverser » garde un libellé neutre, seul son contour est en couleur d’accent ; « Effacer » prend un contour en couleur d’accent dès qu’il y a quelque chose à effacer. Les boutons à contour d’accent (Renverser, Effacer, Tonalité quand sa fenêtre est ouverte) ont tous le même texte clair.
+- **Moins de capitales espacées** : les boutons et les états (Tonalité, Effacer, Renverser, mots des ronds de l’accueil, « Autoriser le câble USB », « Piano virtuel » et les autres états du piano, « Jouez un accord… », messages Bluetooth et micro, titres des bulles ⓘ) s’écrivent comme les onglets, dans la police du système, en minuscules et sans espacement entre les lettres, ce qui permet de les écrire plus gros dans la même place. L’état du renversement (« État fondamental », « 1er renversement »…) aussi. Les petits titres de section (« Autres possibilités », « Classiques » / « Altérés ») gardent leurs capitales, moins espacées. Sur un téléphone en paysage, « Conectando… » (espagnol, portugais) tient maintenant dans le rond Bluetooth.
+
 ## [1.5.0] — 2026-12-05
 
 ### Ajouté
@@ -337,7 +346,8 @@ Première version numérotée. Elle regroupe tout ce qui a été développé dep
 - Application installable (PWA).
 - Déploiement automatique sur GitHub Pages à chaque mise à jour de la branche `main`.
 
-[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.0...HEAD
+[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.2.0...v1.3.0

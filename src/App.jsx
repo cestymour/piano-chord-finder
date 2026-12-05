@@ -1575,7 +1575,11 @@ function Progression({ history, tonality, notation, cadence }) {
           une zone live que si elle existait avant le changement */}
       <span className="progression__status" role="status">
         {tonality && cadence && (
-          <span key={cadence.seq} className="cadence-badge">
+          <span
+            key={cadence.seq}
+            className="cadence-badge"
+            style={{ "--len": [...t(`cadence.${cadence.type}`)].length }}
+          >
             {t(`cadence.${cadence.type}`)}
           </span>
         )}
@@ -1847,8 +1851,11 @@ function ChordExplorer({ rootPc, template, onRootChange, onSuffixChange }) {
       title={chordTypeName(tplSuffix)}
       aria-label={chordTypeName(tplSuffix)}
     >
-      {/* Suffixe seul : la fondamentale est déjà dans la carte et les puces du haut */}
-      {tplSuffix || "M"}
+      {/* Suffixe seul : la fondamentale est déjà dans la carte et les puces du haut.
+          --len (nombre de caractères) règle la taille du texte sur la largeur de la case */}
+      <span className="explorer-chip__text" style={{ "--len": [...(tplSuffix || "M")].length }}>
+        {tplSuffix || "M"}
+      </span>
     </button>
   );
 
@@ -1857,11 +1864,15 @@ function ChordExplorer({ rootPc, template, onRootChange, onSuffixChange }) {
     <div className="explorer-matrix" role="group" aria-label={ariaLabel} data-selection-part="">
       <div className="explorer-matrix__corner" aria-hidden="true" />
       {columns.map((col) => (
-        <div key={col} className="explorer-matrix__col" aria-hidden="true">{col}</div>
+        <div key={col} className="explorer-matrix__col" aria-hidden="true">
+          <span className="explorer-matrix__col-text" style={{ "--len": [...col].length }}>{col}</span>
+        </div>
       ))}
       {rows.map((row) => (
         <div key={row.label} className="explorer-matrix__row" role="group" aria-label={row.label}>
-          <div className="explorer-matrix__label" aria-hidden="true">{row.label}</div>
+          <div className="explorer-matrix__label" aria-hidden="true">
+            <span className="explorer-matrix__label-text" style={{ "--len": [...row.label].length }}>{row.label}</span>
+          </div>
           {row.cells.map((cell, i) =>
             cell === null
               ? <div key={`empty-${i}`} className="explorer-matrix__empty" aria-hidden="true" />

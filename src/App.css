@@ -113,6 +113,9 @@
      /* Typography */
      --font-display:   'Oswald', sans-serif;
      --font-mono:      'JetBrains Mono', monospace;
+     /* Interface (onglets, boutons, états) : police du système, en minuscules sans
+        espacement ; les capitales espacées en mono sont gardées aux titres de section */
+     --font-ui:        system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
      /* Chiffres romains des degrés : avec empattements, pour que I ne se lise pas | */
      --font-roman:     Georgia, 'Times New Roman', serif;
    
@@ -287,11 +290,9 @@
    }
    
    .midi-label {
-     font-family: var(--font-mono);
-     font-size: 0.65rem;
-     font-weight: 400;
-     letter-spacing: 0.12em;
-     text-transform: uppercase;
+     font-family: var(--font-ui);
+     font-size: 0.9rem;
+     font-weight: 500;
      transition: color 0.4s;
      /* Sur écran étroit, tronque le libellé plutôt que d'écraser le bouton de mode */
      min-width: 0;
@@ -548,11 +549,9 @@
    }
    
    .idle-text {
-     font-family: var(--font-mono);
-     font-size: 0.75rem;
-     font-weight: 300;
-     letter-spacing: 0.2em;
-     text-transform: uppercase;
+     font-family: var(--font-ui);
+     font-size: 0.95rem;
+     font-weight: 400;
      color: var(--txt-dim);
    }
    
@@ -831,7 +830,7 @@
       ───────────────────────────────────────────── */
    .chord-type {
      font-family: var(--font-mono);
-     font-size: 0.62rem;
+     font-size: 0.72rem;
      font-weight: 400;
      color: var(--txt-dim);
      font-style: italic;
@@ -904,9 +903,9 @@
    
    .secondary-label {
      font-family: var(--font-mono);
-     font-size: 0.58rem;
+     font-size: 0.72rem;
      font-weight: 600;
-     letter-spacing: 0.2em;
+     letter-spacing: 0.06em;
      text-transform: uppercase;
      color: var(--txt-dim);
      padding: 0 2px;
@@ -993,7 +992,7 @@
    .chord-card--secondary .chord-type {
      grid-column: 2;
      grid-row: 2;
-     font-size: 0.56rem;
+     font-size: 0.64rem;
      padding-left: 12px;
      align-self: start;
    }
@@ -1238,11 +1237,11 @@
 
 /* Label sous l'icône */
 .bt-connect-label {
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-family: var(--font-ui);
+  /* Selon la taille du rond : « Conectando… » (11 caractères d'environ 0.58em,
+     marges de 8px) doit tenir dedans */
+  font-size: clamp(0.65rem, calc((var(--connect-round) - 16px) / 6.6), 0.95rem);
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   text-align: center;
   line-height: 1.4;
   padding: 0 8px;
@@ -1369,11 +1368,9 @@
 }
 
 .info-tip__label {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--txt-secondary);
 }
 
@@ -1430,7 +1427,7 @@
 /* Lien « Connecter un autre piano » */
 .bt-connect-other {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.72rem;
   color: var(--txt-secondary);
   background: none;
   border: none;
@@ -1618,7 +1615,7 @@
   justify-content: center;
   gap: 7px;
   white-space: nowrap;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font-family: var(--font-ui);
   font-size: 0.95rem;
   font-weight: 600;
   letter-spacing: 0;
@@ -1776,10 +1773,9 @@
 
 /* « Autoriser le câble USB » : ouvre la demande d'accès MIDI du navigateur */
 .usb-allow {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
   color: var(--accent);
   background: var(--bg-card);
   border: 1px solid var(--accent);
@@ -2425,7 +2421,7 @@
 .explorer-matrix__col,
 .explorer-matrix__label {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   font-weight: 600;
   color: var(--txt-dim);
 }
@@ -2441,6 +2437,13 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  container-type: inline-size;
+}
+
+/* Comme les noms des cases : la plus grande taille qui tient (« 7e » grand,
+   « Dreikl. » ou « Triade » plus petits sur un téléphone étroit) */
+.explorer-matrix__col-text {
+  font-size: clamp(0.6rem, calc(100cqi / (var(--len, 4) * 0.62)), 0.75rem);
 }
 
 .explorer-matrix__corner {
@@ -2454,6 +2457,14 @@
 .explorer-matrix__label {
   text-align: right;
   padding-right: 2px;
+  white-space: nowrap;
+  container-type: inline-size;
+}
+
+/* En-têtes de lignes : la plus grande taille qui tient dans la colonne de 2.2rem
+   (M, m, 7 en grand, sus4 ou maj7 un peu moins ; 0.68rem au minimum) */
+.explorer-matrix__label-text {
+  font-size: clamp(0.68rem, calc(100cqi / (var(--len, 4) * 0.62)), 0.9rem);
 }
 
 /* Case vide : petit point discret, garde la structure lisible */
@@ -2468,11 +2479,20 @@
 /* Bouton de type : même police que les fondamentales, moins de marge */
 .explorer-chip--type {
   min-width: 0;
-  padding: 0 4px;
+  padding: 0 2px; /* au plus juste : maj11, add11… tiennent sans « … » sur un petit téléphone */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 1.2;
+  /* La case sert de conteneur : son texte se règle sur sa largeur (cqi) */
+  container-type: inline-size;
+}
+
+/* Taille du nom : la plus grande qui tient dans la case (police à chasse fixe,
+   un caractère ≈ 0.6em, ♯ ♭ un peu plus), entre 0.6rem (maj13 sur un téléphone
+   de 320 px, sans « … ») et 0.95rem (M, m, 6…) */
+.explorer-chip__text {
+  font-size: clamp(0.6rem, calc(100cqi / (var(--len, 4) * 0.64)), 0.95rem);
 }
 
 /* Altérés : grille repliée par défaut sous un titre « Altérés ▸ » */
@@ -2487,9 +2507,9 @@
   gap: 6px;
   list-style: none;
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--txt-dim);
   padding: 4px 2px;
@@ -2583,25 +2603,24 @@
 }
 
 .virtual-kb__hint {
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--txt-dim);
+  /* État (renversement en cours), à côté du bouton Renverser : comme les boutons */
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  color: var(--txt-secondary);
 }
 
 .virtual-kb__clear {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--txt-secondary);
+  /* Quelque chose à effacer : contour en couleur d'accent et texte clair, comme
+     Renverser et Tonalité ouvert (gris quand désactivé) */
+  color: var(--txt-primary);
   background: transparent;
-  border: 1px solid var(--border-mid);
+  border: 1px solid var(--accent);
   border-radius: var(--radius-sm);
   height: var(--vk-bar-btn);
   padding: 0 10px;
@@ -2635,22 +2654,17 @@
 }
 
 .virtual-kb__action {
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
+  /* Libellé neutre, seul le contour en couleur d'accent (comme Tonalité ouvert) */
+  color: var(--txt-primary);
   background: transparent;
-  border: 1px solid var(--accent-line);
+  border: 1px solid var(--accent);
   border-radius: var(--radius-sm);
   height: var(--vk-bar-btn);
   padding: 0 10px;
   cursor: pointer;
-}
-
-.virtual-kb__action:hover {
-  border-color: var(--accent);
 }
 
 /* ─────────────────────────────────────────────
@@ -2661,11 +2675,9 @@
 /* Éteint : gris, comme les autres boutons inactifs ; actif : style sélectionné */
 .key-btn {
   flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--txt-secondary);
   background: transparent;
   border: 1px solid var(--border-mid);
@@ -2686,10 +2698,6 @@
   color: var(--sel-fg);
   background: var(--sel-bg);
   border-color: var(--sel-border);
-  /* Nom de la tonalité : pas en capitales (« la mineur ») */
-  text-transform: none;
-  letter-spacing: 0.02em;
-  font-size: 0.7rem;
 }
 
 .key-btn__short { display: none; }
@@ -2709,6 +2717,8 @@
 .progression {
   flex: 1;
   min-width: 0;
+  /* Conteneur : le nom de la cadence se règle sur la place libre (cqi) */
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -2771,7 +2781,9 @@
 .cadence-badge {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  /* La plus grande taille qui tient dans la barre (police à chasse fixe, marges
+     de 8px), jamais moins qu'avant (0.62rem : « Unvollkommener Ganzschluss ») */
+  font-size: clamp(0.62rem, calc((100cqi - 18px) / (var(--len, 12) * 0.62)), 0.75rem);
   font-weight: 600;
   white-space: nowrap;
   color: var(--sel-fg);
@@ -2812,7 +2824,7 @@
   max-height: calc(100dvh - 120px);
   overflow-y: auto;
   padding: 10px 12px 10px 10px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  font-family: var(--font-ui);
   background: var(--bg-surface);
   border: 1px solid var(--border-accent);
   border-radius: var(--radius-sm);
@@ -3186,10 +3198,11 @@
 }
 
 .usb-btn__label {
-  font-size: 0.6rem;
+  font-family: var(--font-ui);
+  /* Selon la taille du rond : « Conectando… » (11 caractères d'environ 0.58em,
+     marges de 8px) doit tenir dedans */
+  font-size: clamp(0.65rem, calc((var(--connect-round) - 16px) / 6.6), 0.95rem);
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   text-align: center;
   line-height: 1.3;
 }
@@ -3423,11 +3436,9 @@
 
 .popup__title {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--txt-primary);
   text-align: center;
 }
@@ -3437,7 +3448,7 @@
 
 .popup__text {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   line-height: 1.5;
   color: var(--txt-secondary);
   text-align: left;
@@ -3607,9 +3618,9 @@
   .explorer-grid-title {
     display: block;
     font-family: var(--font-mono);
-    font-size: 0.6rem;
+    font-size: 0.75rem;
     font-weight: 600;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--txt-dim);
     padding: 0 2px 6px;

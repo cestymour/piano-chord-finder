@@ -6,14 +6,14 @@
 // de CHORD_TEMPLATES, null = case vide ; chaque suffixe apparaît exactement une fois.
 //
 // 1) Qualité (lignes) × extension la plus haute (colonnes). "triad" s'affiche
-//    « Triade », les nombres en ordinal (7e, 7th, 7., 7.ª). « add » / « m add » :
+//    « Triade », les nombres en ordinal (7e, 7th, 7., 7.ª). « add » / « madd » :
 //    notes ajoutées ; « no3 » : accord de puissance (quinte sans tierce).
 export const MATRIX_COLUMNS = ["triad", "6", "7", "9", "11", "13"];
 export const MATRIX_ROWS = [
   { label: "M",     cells: ["",     "6",    "maj7",  "maj9",  "maj11", "maj13"] },
   { label: "add",   cells: [null,   "6/9",  null,    "add9",  "add11", null] },
   { label: "m",     cells: ["m",    "m6",   "m7",    "m9",    "m11",   "m13"] },
-  { label: "m add", cells: [null,   "m6/9", null,    "madd9", null,    null] },
+  { label: "madd",  cells: [null,   "m6/9", null,    "madd9", null,    null] },
   { label: "mM",    cells: [null,   null,   "mM7",   "mM9",   null,    null] },
   { label: "dom",   cells: [null,   null,   "7",     "9",     "11",    "13"] },
   { label: "sus4",  cells: ["sus4", null,   "7sus4", "9sus4", null,    null] },
