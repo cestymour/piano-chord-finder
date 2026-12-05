@@ -6,6 +6,7 @@ import useMicrophone, { MIC_DEFAULT_ENGINE } from "./useMicrophone";
 import { DEV_TOOLS } from "./devTools.js";
 import { createSimRecording, saveSimFile, simFileBase } from "./simRecorder";
 import { dispatchMidiMessage } from "./midiMessages";
+import { createBackNav } from "./backNav.js";
 import {
   playPianoNote,
   playPianoArpeggio,
@@ -254,11 +255,13 @@ const BT_LOADING_LABELS = {
  * une coupure, une déconnexion, ou retrouvé à l'ouverture), il propose de s'y reconnecter
  * sans sélecteur, avec un lien pour choisir un autre piano.
  */
-function BluetoothMIDIButton({ btStatus, btError, knownDevice, onConnect, onReconnect, aside }) {
+function BluetoothMIDIButton({ btStatus, btError, knownDevice, onConnect, onReconnect, onUsePiano, aside }) {
   const { t } = useI18n();
   const loadingLabel = BT_LOADING_LABELS[btStatus];
   const isLoading = Boolean(loadingLabel);
-  const offerReconnect = knownDevice && !isLoading;
+  // Déjà connecté (retour à l'accueil) : rond allumé, qui ramène à l'écran Piano
+  const connected = btStatus === "connected";
+  const offerReconnect = knownDevice && !isLoading && !connected;
 
   // Sélecteur fermé sans choix : simple conseil, pas une erreur
   let notice = null;
@@ -286,12 +289,14 @@ function BluetoothMIDIButton({ btStatus, btError, knownDevice, onConnect, onReco
       <div className="bt-connect-row">
       <div className="bt-connect-btn-wrap">
       <button
-        className={`bt-connect-btn ${isLoading ? "bt-connect-btn--loading" : ""}`}
-        onClick={offerReconnect ? onReconnect : onConnect}
+        className={`bt-connect-btn${isLoading ? " bt-connect-btn--loading" : ""}${connected ? " bt-connect-btn--ready" : ""}`}
+        onClick={connected ? onUsePiano : offerReconnect ? onReconnect : onConnect}
         disabled={isLoading}
-        aria-label={isLoading ? undefined : offerReconnect
-          ? [t("bt.reconnect"), knownDevice.name].filter(Boolean).join(" ")
-          : t("bt.connectAria")}
+        aria-label={isLoading ? undefined : connected
+          ? [t("bt.connect"), knownDevice?.name, t("connect.resume")].filter(Boolean).join(" : ")
+          : offerReconnect
+            ? [t("bt.reconnect"), knownDevice.name].filter(Boolean).join(" ")
+            : t("bt.connectAria")}
       >
         <BluetoothIcon className="bt-connect-icon" />
 
@@ -299,7 +304,7 @@ function BluetoothMIDIButton({ btStatus, btError, knownDevice, onConnect, onReco
         <span className="bt-connect-label">
           {isLoading ? (
             t(loadingLabel)
-          ) : offerReconnect ? (
+          ) : offerReconnect || (connected && knownDevice) ? (
             <>
               {t("bt.connect")}
               {knownDevice.name && <span className="bt-connect-device">{knownDevice.name}</span>}
@@ -369,6 +374,40 @@ function InfoButton({ open, onToggle, bubbleId }) {
   );
 }
 
+// Bouton retour du téléphone (et « précédent » du navigateur) : voir backNav.js
+const backNav = typeof window === "undefined" ? null : createBackNav(window);
+
+/** Fenêtre ouverte (`open`) : un retour la ferme en appelant `close`. */
+function useBackClose(open, close) {
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
+  useEffect(() => {
+    if (!open || !backNav) return;
+    const token = backNav.openOverlay(() => closeRef.current());
+    return () => backNav.releaseOverlay(token);
+  }, [open]);
+}
+
+/**
+ * Écran affiché (`view`) suivi dans l'historique ; un retour appelle `applyView` avec
+ * l'écran précédent.
+ */
+function useViewHistory(view, applyView) {
+  const applyRef = useRef(applyView);
+  useEffect(() => {
+    applyRef.current = applyView;
+  });
+  const initialView = useRef(view);
+  useEffect(() => {
+    backNav?.start(initialView.current, (v) => applyRef.current(v));
+  }, []);
+  useEffect(() => {
+    backNav?.setView(view);
+  }, [view]);
+}
+
 /**
  * Fenêtres d'information (écran de connexion, paramètres) : au lieu de s'ouvrir sous leur
  * bouton (ce qui décale l'écran), elles s'affichent dans une zone flottante (portail).
@@ -395,6 +434,9 @@ function usePopupZone(keepOpen = null) {
     close,
     render: (node) => slot && createPortal(node, slot),
   }), [openId, slot, close]);
+
+  // Retour : ferme la fenêtre ouverte (passer d'une fenêtre à l'autre garde la même entrée)
+  useBackClose(openId !== null, close);
 
   useEffect(() => {
     if (!openId) return;
@@ -722,19 +764,21 @@ function MicIcon({ className }) {
  * (la demande d'autorisation du navigateur arrive sur ce geste) ; un ⓘ explique les
  * limites du mode.
  */
-function MicButton({ mic, onStart }) {
+function MicButton({ mic, onStart, onUsePiano }) {
   const { t } = useI18n();
   const label = t("mic.title");
   const starting = mic.micStatus === "starting";
+  // Déjà à l'écoute (retour à l'accueil) : rond allumé, qui ramène à l'écran Piano
+  const listening = mic.micStatus === "listening";
   const warn = mic.micStatus === "unsupported" || mic.micStatus === "error";
   return (
     <div className="bt-connect-btn-wrap">
       <button
         type="button"
-        className={`usb-btn mic-btn${warn ? " usb-btn--warn" : ""}${starting ? " mic-btn--starting" : ""}`}
-        onClick={() => onStart(MIC_DEFAULT_ENGINE)}
+        className={`usb-btn mic-btn${warn ? " usb-btn--warn" : ""}${starting ? " mic-btn--starting" : ""}${listening ? " usb-btn--ready" : ""}`}
+        onClick={listening ? onUsePiano : onStart}
         disabled={starting || mic.micStatus === "unsupported"}
-        aria-label={starting ? undefined : `${label} : ${t("mic.aria")}`}
+        aria-label={starting ? undefined : `${label} : ${t(listening ? "connect.resume" : "mic.aria")}`}
       >
         <MicIcon className="usb-btn__icon" />
         <span className="usb-btn__label">{starting ? t("mic.starting") : label}</span>
@@ -839,7 +883,7 @@ function UsbPopup({ id, midi }) {
  * action (recherche, démarrage) ; un appareil connu ajoute son nom dessous. Toutes les explications (ⓘ, USB) s'ouvrent dans
  * une zone fixe en haut de l'écran, par-dessus, sans rien décaler ; une seule à la fois.
  */
-function ConnectScreen({ btProps, midi, mic, onUseKeyboard }) {
+function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
   const { t } = useI18n();
   const { popup, slotRef } = usePopupZone();
   const usbId = useId();
@@ -860,6 +904,7 @@ function ConnectScreen({ btProps, midi, mic, onUseKeyboard }) {
           <h2 className="connect-screen__title">{t("connect.title")}</h2>
           <BluetoothMIDIButton
             {...btProps}
+            onUsePiano={onUseKeyboard}
             aside={
               <UsbButton
                 midi={midi}
@@ -876,7 +921,7 @@ function ConnectScreen({ btProps, midi, mic, onUseKeyboard }) {
         <section className="connect-section">
           <h2 className="connect-screen__title">{t("connect.listen")}</h2>
           <div className="bt-connect-row">
-            <MicButton mic={mic} onStart={mic.startMic} />
+            <MicButton mic={mic} onStart={onStartMic} onUsePiano={onUseKeyboard} />
           </div>
           {micNotice && (
             <InfoTip key={micNotice} tone="warn" label={t(micNotice)}>{t(`${micNotice}.help`)}</InfoTip>
@@ -1336,6 +1381,7 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
   const { t, noteName, keyName } = useI18n();
   const helpId = useId();
   const [helpOpen, setHelpOpen] = useState(false);
+  useBackClose(helpOpen, () => setHelpOpen(false));
   const rootRef = useRef(null);
   const tonality = pickerKey(picker);
   const { mode, signature } = picker;
@@ -2298,6 +2344,8 @@ function SettingsDialog({
   // Explications ⓘ : fenêtres flottantes en haut des paramètres, comme sur l'écran de connexion
   const { popup, slotRef } = usePopupZone();
   const closePopup = popup.close;
+  // Retour : ferme les paramètres (après l'explication ouverte dedans, s'il y en a une)
+  useBackClose(open, onClose);
 
   // <dialog> natif : fond assombri, Échap pour fermer, focus gardé dans la fenêtre
   useEffect(() => {
@@ -2534,8 +2582,9 @@ export default function ChordIdentifier() {
   const [keyboardChosen, setKeyboardChosen] = useState(false);
 
   const handleNoteOn = useCallback((source, note) => {
-    // Jouer sur le piano USB depuis l'accueil y mène directement
-    if (source.startsWith("midi:")) setKeyboardChosen(true);
+    // Jouer sur le piano (USB, ou Bluetooth après un retour à l'accueil) depuis
+    // l'accueil y mène directement
+    if (source !== MIC_SOURCE) setKeyboardChosen(true);
     // Jouer sur le vrai piano efface les touches cliquées : pas de mélange des deux sources.
     if (virtualNotesRef.current.size > 0) clearVirtualNotes();
     updateSource(source, prev => {
@@ -2718,9 +2767,15 @@ export default function ChordIdentifier() {
   // « Jouez sur l'écran », le rond USB d'un câble détecté, ou une connexion Bluetooth ou
   // un micro qui aboutit. L'écran Piano reste ensuite, quoi qu'il arrive aux sources
   // (une coupure Bluetooth ne ramène pas à l'accueil).
+  // Seul le retour du téléphone y ramène, la connexion gardée : c'est l'arrivée d'une
+  // source (pas sa présence) qui mène à l'écran Piano, et ses ronds allumés y retournent.
   // (ajusté pendant le rendu plutôt que dans un effet)
   const sourceChosen = btStatus === "connected" || btStatus === "reconnecting" || micListening;
-  if (sourceChosen && !keyboardChosen) setKeyboardChosen(true);
+  const [sourceWasChosen, setSourceWasChosen] = useState(sourceChosen);
+  if (sourceChosen !== sourceWasChosen) {
+    setSourceWasChosen(sourceChosen);
+    if (sourceChosen) setKeyboardChosen(true);
+  }
   const showKeyboard = mode === "midi" && keyboardChosen;
 
   // Clavier masqué (piano déconnecté sans clavier choisi) : ses touches cliquées
@@ -2861,6 +2916,18 @@ export default function ChordIdentifier() {
     clearVirtualNotes();
     closeKeyPicker();
   };
+
+  // Bouton retour du téléphone : écran précédent (onglet d'avant, puis l'accueil, où
+  // un dernier retour quitte l'appli). Les sources restent connectées.
+  const view = exploreMode ? "explore" : keyboardChosen ? "piano" : "home";
+  useViewHistory(view, (target) => {
+    if (target === "explore") {
+      changeMode("explore");
+      return;
+    }
+    changeMode("midi");
+    setKeyboardChosen(target === "piano");
+  });
 
   // Le dictionnaire ignore la tonalité (on n'y choisit pas de tonalité) : ni degré,
   // ni orthographe d'après l'armure
@@ -3040,6 +3107,11 @@ export default function ChordIdentifier() {
               }}
               midi={midi}
               mic={mic}
+              onStartMic={() => {
+                // Comme le rond Micro de la ligne d'état : le micro coupe le Bluetooth
+                if (MIC_EXCLUSIVE && BT_BUSY.includes(btStatus)) disconnectBluetooth();
+                mic.startMic(MIC_DEFAULT_ENGINE);
+              }}
               onUseKeyboard={() => setKeyboardChosen(true)}
             />
           )}

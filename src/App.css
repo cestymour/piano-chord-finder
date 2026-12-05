@@ -1250,6 +1250,15 @@
   z-index: 1;
 }
 
+/* Déjà connecté (retour à l'accueil) : allumé comme le rond USB d'un câble branché */
+.bt-connect-btn--ready,
+.bt-connect-btn--ready:hover:not(:disabled) {
+  color: var(--sel-fg);
+  background: var(--sel-bg);
+  border-color: var(--sel-border);
+}
+.bt-connect-btn--ready .bt-connect-icon { color: inherit; }
+
 /* Recherche / connexion en cours : le rond prend la couleur du thème et pulse
    (contour et icône en couleur franche, halo qui respire, icône qui bat).
    :disabled est repris pour passer devant le gris des boutons désactivés. */

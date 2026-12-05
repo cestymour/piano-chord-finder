@@ -80,6 +80,8 @@ export const MESSAGES = {
     "bt.reconnecting": "Reconnexion…",
     "bt.reconnect": "Reconnecter",
     "bt.other": "Autre piano",
+
+    "connect.resume": "Revenir au piano",
     "bt.piano": "Piano Bluetooth",
     "bt.statusReconnecting": "Connexion perdue · reconnexion…",
     "bt.lost": "Connexion perdue",
@@ -223,6 +225,8 @@ export const MESSAGES = {
     "bt.reconnecting": "Reconnecting…",
     "bt.reconnect": "Reconnect",
     "bt.other": "Another piano",
+
+    "connect.resume": "Back to the piano",
     "bt.piano": "Bluetooth piano",
     "bt.statusReconnecting": "Connection lost · reconnecting…",
     "bt.lost": "Connection lost",
@@ -366,6 +370,8 @@ export const MESSAGES = {
     "bt.reconnecting": "Neu verbinden…",
     "bt.reconnect": "Neu verbinden",
     "bt.other": "Anderes Klavier",
+
+    "connect.resume": "Zurück zum Klavier",
     "bt.piano": "Bluetooth-Klavier",
     "bt.statusReconnecting": "Verbindung verloren · neu verbinden…",
     "bt.lost": "Verbindung abgebrochen",
@@ -509,6 +515,8 @@ export const MESSAGES = {
     "bt.reconnecting": "Reconectando…",
     "bt.reconnect": "Reconectar",
     "bt.other": "Otro piano",
+
+    "connect.resume": "Volver al piano",
     "bt.piano": "Piano Bluetooth",
     "bt.statusReconnecting": "Conexión perdida · reconectando…",
     "bt.lost": "Conexión perdida",
@@ -652,6 +660,8 @@ export const MESSAGES = {
     "bt.reconnecting": "Reconectando…",
     "bt.reconnect": "Reconectar",
     "bt.other": "Outro piano",
+
+    "connect.resume": "Voltar ao piano",
     "bt.piano": "Piano Bluetooth",
     "bt.statusReconnecting": "Conexão perdida · reconectando…",
     "bt.lost": "Conexão perdida",
@@ -795,6 +805,8 @@ export const MESSAGES = {
     "bt.reconnecting": "正在重新连接…",
     "bt.reconnect": "重新连接",
     "bt.other": "其他钢琴",
+
+    "connect.resume": "返回钢琴",
     "bt.piano": "蓝牙钢琴",
     "bt.statusReconnecting": "连接已断开 · 正在重新连接…",
     "bt.lost": "连接已断开",
@@ -938,6 +950,8 @@ export const MESSAGES = {
     "bt.reconnecting": "再接続中…",
     "bt.reconnect": "再接続",
     "bt.other": "別のピアノ",
+
+    "connect.resume": "ピアノ画面に戻る",
     "bt.piano": "Bluetooth ピアノ",
     "bt.statusReconnecting": "接続が切れました · 再接続中…",
     "bt.lost": "接続が切れました",
@@ -1081,6 +1095,8 @@ export const MESSAGES = {
     "bt.reconnecting": "다시 연결 중…",
     "bt.reconnect": "다시 연결",
     "bt.other": "다른 피아노",
+
+    "connect.resume": "피아노 화면으로 돌아가기",
     "bt.piano": "블루투스 피아노",
     "bt.statusReconnecting": "연결 끊김 · 다시 연결 중…",
     "bt.lost": "연결 끊김",
