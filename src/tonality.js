@@ -84,12 +84,40 @@ export function tonicFromPlayed(picker, midiNotes, chord) {
   return chooseTonic(picker, chord.rootPc, mode);
 }
 
+/** Classes de hauteur de notes MIDI, triées, en texte (« 0,4,7 ») : comparables d'un rendu à l'autre. */
+export const pcsKey = (midiNotes) => [...new Set(midiNotes.map((n) => n % 12))].sort((a, b) => a - b).join(",");
+
+/** Touches du clavier à l'écran, triées, en texte. */
+export const notesKey = (midiNotes) => [...midiNotes].sort((a, b) => a - b).join(",");
+
+// Notes déjà vues par la fenêtre de choix : { pcs, virtual } (pcsKey de toutes
+// les notes jouées, notesKey des touches de l'écran).
+export const EMPTY_SEEN = { pcs: "", virtual: "" };
+
+/**
+ * Fenêtre de choix ouverte, les notes jouées changent : faut-il relancer le
+ * choix de la tonique (tonicFromPlayed) ? Renvoie { seen, choose } (`seen` :
+ * le même objet si rien n'a changé).
+ * - une nouvelle classe de hauteur relance toujours le choix ;
+ * - relâcher des touches du piano ne change rien : elles ne se relèvent pas
+ *   toutes au même instant (Am7 relâché passerait par C) ;
+ * - au clavier à l'écran, où l'on enlève une touche exprès (Do Mi Sol Mi♭,
+ *   puis Mi retiré : do mineur), tout changement compte.
+ */
+export function seeNotes(seen, played) {
+  if (played.pcs === seen.pcs && played.virtual === seen.virtual) return { seen, choose: false };
+  const before = new Set(seen.pcs.split(","));
+  const added = played.pcs.split(",").some((pc) => !before.has(pc));
+  return { seen: played, choose: played.pcs !== "" && (added || played.virtual !== seen.virtual) };
+}
+
 // ─────────────────────────────────────────────
 // HISTORIQUE ET CADENCES
-// Un élément d'historique est { rootPc, suffix, pcs } : le renversement n'y
-// entre pas (C puis C/E ne compte qu'une fois) ; `pcs` (classes de hauteur
-// jouées, facultatif) sert à dire si l'accord est dans la gamme, comme sur sa
-// carte (romanNumeral).
+// Un élément d'historique est { rootPc, suffix, pcs, inversion } : le
+// renversement ne le distingue pas (C puis C/E ne compte qu'une fois) ; `pcs`
+// (classes de hauteur jouées, facultatif) sert à dire si l'accord est dans la
+// gamme, comme sur sa carte (romanNumeral) ; `inversion` (facultatif) : joué
+// renversé, ce qui rend une cadence imparfaite.
 // ─────────────────────────────────────────────
 
 export const HISTORY_MAX = 8;
@@ -100,10 +128,31 @@ export function pushHistory(history, chord) {
   if (last && last.rootPc === chord.rootPc && last.suffix === chord.suffix) return history;
   const entry = { rootPc: chord.rootPc, suffix: chord.suffix };
   if (chord.pcs) entry.pcs = chord.pcs;
+  if (chord.inversion) entry.inversion = true;
   return [...history, entry].slice(-HISTORY_MAX);
 }
 
-export const CADENCES = ["perfect", "plagal", "deceptive", "iiVI", "half"];
+/** Identité d'un accord pour l'historique : fondamentale et type (pas le renversement). */
+export const chordKey = (chord) => `${chord.rootPc}|${chord.suffix}`;
+
+/**
+ * Élément d'historique d'un accord affiché (résultat d'identifyChords) : ses
+ * notes jouées (les facultatives absentes exclues) et son renversement.
+ */
+export function historyEntry(chord) {
+  const pcs = chord.noteIntervalPairs.filter((p) => !p.missing).map((p) => p.pc);
+  return { rootPc: chord.rootPc, suffix: chord.suffix, pcs, inversion: chord.isInversion };
+}
+
+/**
+ * Accord joué pour choisir la tonique (`blocked`, chordKey) : il n'entre pas
+ * dans l'historique tant qu'il reste affiché ; dès que l'accord affiché change,
+ * le blocage tombe (null). Renvoie `blocked` tel quel sinon.
+ */
+export const releaseBlocked = (blocked, shownChord) =>
+  blocked && (!shownChord || chordKey(shownChord) !== blocked) ? null : blocked;
+
+export const CADENCES = ["perfect", "imperfect", "plagal", "deceptive", "iiVI", "half"];
 
 const interval = (entry, key) => (entry.rootPc - key.tonicPc + 12) % 12;
 
@@ -141,8 +190,10 @@ function isSubmediant(entry, key) {
  * Cadence formée par les derniers accords de l'historique, ou null. Lecture
  * par fonction, pas par nom exact ; l'accord d'arrivée (I, IV, vi) doit avoir
  * une tierce et une quinte juste (isStable) :
- * - famille du V → I (ou i) : "perfect" ; plusieurs accords de la famille du
- *   V de suite comptent comme un seul (Vsus4 → V → I) ;
+ * - V → I (ou i), tous deux à l'état fondamental : "perfect" ; plusieurs
+ *   accords de la famille du V de suite comptent comme un seul (Vsus4 → V → I) ;
+ * - famille du V → I avec un renversement (V → I/E, V/D → I), ou vii° → I :
+ *   "imperfect" ;
  * - ii → V → I : "iiVI" ;
  * - IV (ou iv) → I : "plagal" ;
  * - V → vi mineur (VI majeur en mineur) : "deceptive" ;
@@ -165,7 +216,11 @@ export function detectCadence(history, key, { atRest = false } = {}) {
       fifth ||= isFifth(history[j], key);
       j--;
     }
-    if (j < history.length - 2) return fifth && j >= 0 && isTwo(history[j], key) ? "iiVI" : "perfect";
+    if (j < history.length - 2) {
+      if (fifth && j >= 0 && isTwo(history[j], key)) return "iiVI";
+      // Parfaite : V puis I, tous deux à l'état fondamental
+      return isFifth(prev, key) && !prev.inversion && !last.inversion ? "perfect" : "imperfect";
+    }
     if (interval(prev, key) === 5 && isStable(prev)) return "plagal";
     return null;
   }

@@ -41,8 +41,8 @@ describe("tonalité", () => {
     const aMinor = makeKey(0, "minor");
     const bFlatMinor = makeKey(-5, "minor");
     expect(createI18n("fr", "auto").keyName(dMajor)).toBe("Ré majeur");
-    expect(createI18n("fr", "auto").keyName(aMinor)).toBe("la mineur");
-    expect(createI18n("fr", "auto").keyName(aMinor, true)).toBe("la");
+    expect(createI18n("fr", "auto").keyName(aMinor)).toBe("La mineur");
+    expect(createI18n("fr", "auto").keyName(aMinor, true)).toBe("La m");
     expect(createI18n("en", "auto").keyName(aMinor)).toBe("A minor");
     expect(createI18n("en", "auto").keyName(aMinor, true)).toBe("Am");
     expect(createI18n("de", "auto").keyName(bFlatMinor)).toBe("b-Moll");

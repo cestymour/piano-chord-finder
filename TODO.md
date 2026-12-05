@@ -109,7 +109,7 @@ Sur le vrai piano droit, avec le téléphone et avec l'ordinateur :
 ## Degrés et cadences : à régler au piano
 
 **Statut :** développé (tonalité, degrés en chiffres romains, historique, cadences ; voir `CHANGELOG.md`). Reste à essayer au piano :
-1. **Délais** (`App.jsx`) : `HISTORY_MIN_MS` (300 ms : durée d'affichage d'un accord pour entrer dans l'historique), `REST_MS` (600 ms : silence qui marque une demi-cadence) et `CADENCE_SHOW_MS` (4 s : nom de la cadence affiché).
+1. **Délais** (`App.jsx`) : `HISTORY_MIN_MS` (200 ms : durée d'affichage d'un accord pour entrer dans l'historique), `REST_MS` (400 ms : silence qui marque une demi-cadence) et `CADENCE_SHOW_MS` (4 s : nom de la cadence affiché).
 2. **Micro** : vérifier que le suivi (`micTracker.js`) ne crée pas de doublons ni d'accords parasites dans l'historique avec les relâchements et réattaques (deux accords identiques de suite ne comptent déjà qu'une fois).
 
 ### Plus tard (pas décidé)

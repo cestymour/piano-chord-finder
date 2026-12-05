@@ -140,9 +140,9 @@ export const MESSAGES = {
     "key.major": "Majeur",
     "key.minor": "Mineur",
     "key.name.major": "{t} majeur",
-    "key.name.minor": "{tl} mineur",
+    "key.name.minor": "{t} mineur",
     "key.short.major": "{t}",
-    "key.short.minor": "{tl}",
+    "key.short.minor": "{t} m",
     "key.tonics": "Tonique",
     "key.signature": "Armure",
     "key.signatureDown": "Un bémol de plus",
@@ -154,6 +154,7 @@ export const MESSAGES = {
     "key.outOfKey": "Hors gamme",
     "history.aria": "Derniers degrés joués",
     "cadence.perfect": "Cadence parfaite",
+    "cadence.imperfect": "Cadence imparfaite",
     "cadence.plagal": "Cadence plagale",
     "cadence.deceptive": "Cadence rompue",
     "cadence.half": "Demi-cadence",
@@ -296,6 +297,7 @@ export const MESSAGES = {
     "key.outOfKey": "Out of key",
     "history.aria": "Last degrees played",
     "cadence.perfect": "Perfect cadence",
+    "cadence.imperfect": "Imperfect cadence",
     "cadence.plagal": "Plagal cadence",
     "cadence.deceptive": "Deceptive cadence",
     "cadence.half": "Half cadence",
@@ -438,6 +440,7 @@ export const MESSAGES = {
     "key.outOfKey": "Leiterfremd",
     "history.aria": "Zuletzt gespielte Stufen",
     "cadence.perfect": "Ganzschluss",
+    "cadence.imperfect": "Unvollkommener Ganzschluss",
     "cadence.plagal": "Plagalschluss",
     "cadence.deceptive": "Trugschluss",
     "cadence.half": "Halbschluss",
@@ -580,6 +583,7 @@ export const MESSAGES = {
     "key.outOfKey": "Fuera de la escala",
     "history.aria": "Últimos grados tocados",
     "cadence.perfect": "Cadencia perfecta",
+    "cadence.imperfect": "Cadencia imperfecta",
     "cadence.plagal": "Cadencia plagal",
     "cadence.deceptive": "Cadencia rota",
     "cadence.half": "Semicadencia",
@@ -722,6 +726,7 @@ export const MESSAGES = {
     "key.outOfKey": "Fora da escala",
     "history.aria": "Últimos graus tocados",
     "cadence.perfect": "Cadência perfeita",
+    "cadence.imperfect": "Cadência imperfeita",
     "cadence.plagal": "Cadência plagal",
     "cadence.deceptive": "Cadência interrompida",
     "cadence.half": "Meia cadência",
@@ -864,6 +869,7 @@ export const MESSAGES = {
     "key.outOfKey": "调外",
     "history.aria": "最近弹奏的级数",
     "cadence.perfect": "完全终止",
+    "cadence.imperfect": "不完全终止",
     "cadence.plagal": "变格终止",
     "cadence.deceptive": "阻碍终止",
     "cadence.half": "半终止",
@@ -1006,6 +1012,7 @@ export const MESSAGES = {
     "key.outOfKey": "スケール外",
     "history.aria": "最近弾いた度数",
     "cadence.perfect": "完全終止",
+    "cadence.imperfect": "不完全終止",
     "cadence.plagal": "変格終止",
     "cadence.deceptive": "偽終止",
     "cadence.half": "半終止",
@@ -1148,6 +1155,7 @@ export const MESSAGES = {
     "key.outOfKey": "음계 밖",
     "history.aria": "최근 연주한 도수",
     "cadence.perfect": "완전 종지",
+    "cadence.imperfect": "불완전 종지",
     "cadence.plagal": "변격 종지",
     "cadence.deceptive": "거짓 종지",
     "cadence.half": "반종지",
@@ -1400,8 +1408,9 @@ export function createI18n(language, accidentals, key = null) {
     accidentals: acc,
     key,
     t,
-    /** Nom d'une tonalité ({ tonic, mode }) : « Do majeur », « la mineur » ;
-     *  `short` : la forme courte (« Do », « la »). */
+    /** Nom d'une tonalité ({ tonic, mode }) : « Do majeur », « Ré mineur » ;
+     *  `short` : la forme courte (« Do », « Ré m »). `{tl}` : la tonique en
+     *  minuscules (allemand : « a-Moll »). */
     keyName: ({ tonic, mode }, short = false) => {
       const name = noteName(tonic);
       return t(`key.${short ? "short" : "name"}.${mode}`)

@@ -3,14 +3,21 @@ import { englishNoteName, identifyChords, makeKey } from "./chords.js";
 import {
   EMPTY_KEY_PICKER,
   EMPTY_PROGRESSION,
+  EMPTY_SEEN,
   HISTORY_MAX,
   addToProgression,
   chooseTonic,
+  chordKey,
   defaultSignature,
   detectCadence,
+  historyEntry,
+  notesKey,
+  pcsKey,
   pickerKey,
   pushHistory,
+  releaseBlocked,
   restProgression,
+  seeNotes,
   setKeyMode,
   stepSignature,
   tapTonic,
@@ -135,6 +142,13 @@ describe("historique", () => {
     expect(pushHistory([], G)[0]).toEqual(G);
   });
 
+  test("le renversement est gardé, sans distinguer deux accords", () => {
+    const history = pushHistory([], { ...G, inversion: true });
+    expect(history[0].inversion).toBe(true);
+    expect(pushHistory(history, G)).toBe(history);
+    expect(pushHistory([], { ...G, inversion: false })[0]).toEqual(G);
+  });
+
   test(`${HISTORY_MAX} accords au plus, les plus récents gardés`, () => {
     let history = [];
     for (let i = 0; i < 12; i++) history = pushHistory(history, { rootPc: i, suffix: "" });
@@ -152,7 +166,8 @@ describe("cadences", () => {
   test.each([
     ["V → I", [[7, ""], [0, ""]], "perfect"],
     ["V7 → I", [[7, "7"], [0, "maj7"]], "perfect"],
-    ["vii° → I", [[11, "dim"], [0, ""]], "perfect"],
+    ["vii° → I : imparfaite", [[11, "dim"], [0, ""]], "imperfect"],
+    ["V → vii° → I : imparfaite", [[7, ""], [11, "dim7"], [0, ""]], "imperfect"],
     ["Vsus4 → V → I : une seule cadence parfaite", [[7, "sus4"], [7, ""], [0, ""]], "perfect"],
     ["ii → V → I", [[2, "m"], [7, ""], [0, ""]], "iiVI"],
     ["ii7 → V7 → Imaj7", [[2, "m7"], [7, "7"], [0, "maj7"]], "iiVI"],
@@ -192,6 +207,16 @@ describe("cadences", () => {
     expect(detectCadence(seq(Am, [7, "7"], [0, "dim"]), Am)).toBe(null);
   });
 
+  test("renversement : cadence imparfaite (V → I/E, V/D → I) ; ii – V – I reste reconnu", () => {
+    const at = (key, i, suffix, inversion = false) => ({ rootPc: (key.tonicPc + i) % 12, suffix, inversion });
+    expect(detectCadence([at(C, 7, "7"), at(C, 0, "", true)], C)).toBe("imperfect");
+    expect(detectCadence([at(C, 7, "7", true), at(C, 0, "")], C)).toBe("imperfect");
+    expect(detectCadence([at(C, 7, "7"), at(C, 0, "")], C)).toBe("perfect");
+    expect(detectCadence([at(C, 2, "m7"), at(C, 7, "7", true), at(C, 0, "", true)], C)).toBe("iiVI");
+    // Vsus4 renversé puis V à l'état fondamental : seul le dernier V compte
+    expect(detectCadence([at(C, 7, "sus4", true), at(C, 7, "7"), at(C, 0, "")], C)).toBe("perfect");
+  });
+
   test("demi-cadence : seulement au repos, sur V", () => {
     const history = seq(C, [0, ""], [7, ""]);
     expect(detectCadence(history, C)).toBe(null);
@@ -228,5 +253,61 @@ describe("progression (historique + dernière cadence)", () => {
     p = restProgression(p, C);
     expect(p.cadence).toEqual({ type: "half", seq: 1 });
     expect(restProgression(p, C).cadence).toEqual({ type: "half", seq: 2 });
+  });
+});
+
+describe("notes jouées pendant le choix de la tonalité (seeNotes)", () => {
+  const played = (notes, virtual = []) => ({ pcs: pcsKey(notes), virtual: notesKey(virtual) });
+
+  test("clés : classes de hauteur et touches triées", () => {
+    expect(pcsKey([67, 60, 64, 72])).toBe("0,4,7");
+    expect(notesKey([64, 60])).toBe("60,64");
+  });
+
+  test("rien de changé : même objet, pas de choix", () => {
+    const seen = played([60, 64, 67]);
+    expect(seeNotes(seen, played([72, 64, 67]))).toEqual({ seen, choose: false });
+    expect(seeNotes(seen, played([72, 64, 67])).seen).toBe(seen);
+  });
+
+  test("une nouvelle classe de hauteur relance le choix", () => {
+    const next = seeNotes(EMPTY_SEEN, played([60, 64, 67]));
+    expect(next.choose).toBe(true);
+    expect(seeNotes(next.seen, played([60, 63, 64, 67])).choose).toBe(true);
+  });
+
+  test("piano : relâcher des touches ne relance rien (Am7 relâché passerait par C)", () => {
+    const seen = played([57, 60, 64, 67]);
+    const next = seeNotes(seen, played([60, 64, 67]));
+    expect(next.choose).toBe(false);
+    expect(next.seen).not.toBe(seen); // mais les notes vues suivent
+    expect(seeNotes(next.seen, played([])).choose).toBe(false);
+  });
+
+  test("clavier à l'écran : retirer une touche relance le choix", () => {
+    const seen = played([60, 63, 64, 67], [60, 63, 64, 67]);
+    expect(seeNotes(seen, played([60, 63, 67], [60, 63, 67])).choose).toBe(true);
+    // Plus aucune touche : rien à choisir
+    expect(seeNotes(seen, played([], [])).choose).toBe(false);
+  });
+});
+
+describe("accords de l'historique", () => {
+  const C = makeKey(0, "major");
+
+  test("historyEntry : notes jouées (absentes exclues) et renversement", () => {
+    const g7 = identifyChords([71, 74, 77, 79], "auto", { key: C }).find((c) => c.chordName === "G7/B");
+    expect(historyEntry(g7)).toEqual({ rootPc: 7, suffix: "7", pcs: [11, 2, 5, 7], inversion: true });
+    const g7NoFifth = identifyChords([67, 71, 77], "auto", { key: C }).find((c) => c.chordName === "G7");
+    expect(historyEntry(g7NoFifth)).toEqual({ rootPc: 7, suffix: "7", pcs: [7, 11, 5], inversion: false });
+  });
+
+  test("releaseBlocked : l'accord bloqué le reste tant qu'il est affiché", () => {
+    const c = { rootPc: 0, suffix: "" };
+    const blocked = chordKey(c);
+    expect(releaseBlocked(null, c)).toBe(null);
+    expect(releaseBlocked(blocked, { ...c, isInversion: true })).toBe(blocked); // renversement : même accord
+    expect(releaseBlocked(blocked, { rootPc: 7, suffix: "" })).toBe(null);
+    expect(releaseBlocked(blocked, null)).toBe(null);
   });
 });

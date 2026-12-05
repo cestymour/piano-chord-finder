@@ -50,10 +50,12 @@ const blackKey = (p, dir) =>
  * `key` (tonalité active, voir makeKey) : en mode ♭/♯ seulement, la note
  * s'écrit d'après son degré dans la tonalité (spellInKey) : en Mi majeur, la
  * touche La♭/Sol♯ s'appelle Sol♯. Les réglages ♯ et ♭ restent stricts.
+ * `suffix` (fondamentale d'un accord, avec `key`) : un accord diminué hors de
+ * la gamme s'écrit comme la sensible du degré du dessus (C♯dim7 en Do, pas D♭).
  */
-export function spellPc(pc, accidentals = DEFAULT_ACCIDENTALS, key = null) {
+export function spellPc(pc, accidentals = DEFAULT_ACCIDENTALS, key = null, suffix = null) {
   const p = ((pc % 12) + 12) % 12;
-  if (key && accidentals === "auto") return spellInKey(p, key);
+  if (key && accidentals === "auto") return spellInKey(p, key, suffix);
   if (!BLACK_KEY_PCS.has(p)) return { letter: LETTER_PCS.indexOf(p), alter: 0 };
   return blackKey(p, accidentals === "auto" ? AUTO_BLACK_KEYS[p] : accidentals);
 }
@@ -90,13 +92,23 @@ export function spellDegree(root, degree) {
   return { letter, alter };
 }
 
-/** Nom anglais d'une note orthographiée (clé de dédoublonnage, vérifications). */
-/** Note d'un accord : son degré au-dessus de la fondamentale, simplifiée en mode ♭/♯. */
-export function spellChordTone(root, degree, accidentals = DEFAULT_ACCIDENTALS) {
+/**
+ * Note d'un accord : son degré au-dessus de la fondamentale, simplifiée en mode ♭/♯.
+ * `key` (tonalité active, mode ♭/♯) : une note de la gamme qui s'écrit comme
+ * dans la tonalité garde son nom, même E♯, B♯, C♭ ou F♭ (C♭ E♭ G♭ en Do♭
+ * majeur, comme l'armure) ; les autres sont simplifiées comme d'habitude.
+ */
+export function spellChordTone(root, degree, accidentals = DEFAULT_ACCIDENTALS, key = null) {
   const note = spellDegree(root, degree);
-  return accidentals === "auto" ? simplifyNote(note) : note;
+  if (accidentals !== "auto") return note;
+  if (key) {
+    const inKey = keySpelling(pcOfNote(note), key);
+    if (inKey && inKey.letter === note.letter && inKey.alter === note.alter) return note;
+  }
+  return simplifyNote(note);
 }
 
+/** Nom anglais d'une note orthographiée (clé de dédoublonnage, vérifications). */
 export const englishNoteName = (note) =>
   ENGLISH_LETTERS[note.letter] + ACCIDENTAL_SYMBOLS[note.alter + 2];
 
@@ -346,15 +358,15 @@ export function identifyChords(
 
       const missing = template.intervals.length - intervalSet.size;
       const isInversion = bassPc !== rootPc;
-      const root = spellPc(rootPc, accidentals, key);
+      const root = spellPc(rootPc, accidentals, key, template.suffix);
 
       const playedPairs = pitchClasses.map((pc) => {
         const degree = template.degreeByInterval.get((pc - rootPc + 12) % 12);
-        return { pc, note: spellChordTone(root, degree, accidentals), interval: degree.label, degree };
+        return { pc, note: spellChordTone(root, degree, accidentals, key), interval: degree.label, degree };
       });
       // La basse s'écrit comme dans le tableau (première note jouée)
       const bass = isInversion ? playedPairs[0].note : null;
-      const noteIntervalPairs = insertMissingDegrees(playedPairs, template, rootPc, root, sorted, accidentals);
+      const noteIntervalPairs = insertMissingDegrees(playedPairs, template, rootPc, root, sorted, accidentals, key);
 
       results.push({
         rootPc,
@@ -394,7 +406,7 @@ export function identifyChords(
  *
  * `sorted` : notes MIDI jouées, du grave à l'aigu.
  */
-function insertMissingDegrees(playedPairs, template, rootPc, root, sorted, accidentals) {
+function insertMissingDegrees(playedPairs, template, rootPc, root, sorted, accidentals, key) {
   const firstMidi = (pc) => sorted.find((n) => n % 12 === pc);
   const rootMidi = firstMidi(rootPc); // la fondamentale n'est jamais facultative
   const pairs = playedPairs.map((p) => ({ ...p, at: firstMidi(p.pc) }));
@@ -403,7 +415,7 @@ function insertMissingDegrees(playedPairs, template, rootPc, root, sorted, accid
     const midi = rootMidi + degree.semitones;
     pairs.push({
       pc: (rootPc + degree.semitones) % 12,
-      note: spellChordTone(root, degree, accidentals),
+      note: spellChordTone(root, degree, accidentals, key),
       interval: degree.label,
       missing: true,
       midi,
@@ -475,10 +487,10 @@ export const inversionCount = (template) => template.voicing.length;
 
 /** Données d'affichage (même forme que identifyChords) pour un voicing choisi. */
 export function describeVoicing(rootPc, template, voicing, accidentals = DEFAULT_ACCIDENTALS, key = null) {
-  const root = spellPc(rootPc, accidentals, key);
+  const root = spellPc(rootPc, accidentals, key, template.suffix);
   const noteIntervalPairs = voicing.map((n) => ({
     pc: n.midi % 12,
-    note: spellChordTone(root, n.degree, accidentals),
+    note: spellChordTone(root, n.degree, accidentals, key),
     interval: n.degree.label,
   }));
   const bassPc = voicing[0].midi % 12;
@@ -538,14 +550,40 @@ const keyScale = (mode) => (mode === "minor" ? MINOR_SCALE : MAJOR_SCALE);
 // ♭VI, VI, ♭VII, VII (mêmes lettres en mineur classique : III, ♯III, VI, ♯VI…).
 const STEP_BY_INTERVAL = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
 
+const inScale = (interval, key) => keyScale(key.mode).includes(interval);
+
+// Accords diminués et demi-diminués : hors de la gamme, ils mènent au degré du
+// dessus, dont ils sont la sensible. Ils s'écrivent donc avec un dièse sur le
+// degré du dessous : C♯°7 en Do est ♯i°7 (vers ii), pas D♭°7 ni ♭ii°7.
+const LEADING_SUFFIXES = new Set(["dim", "dim7", "dimM7", "m7♭5"]);
+const leadsUp = (interval, suffix, key) => LEADING_SUFFIXES.has(suffix) && !inScale(interval, key);
+
+/**
+ * Nom d'une note de la gamme tel que l'écrit la tonalité (C♭ en Sol♭ majeur),
+ * ou null si elle n'est pas dans la gamme ou s'écrirait avec 𝄪 ou 𝄫 (la
+ * sensible F𝄪 de sol♯ mineur : le mode ♭/♯ n'écrit jamais de double altération).
+ */
+function keySpelling(pc, key) {
+  const interval = (pc - key.tonicPc + 12) % 12;
+  if (!inScale(interval, key)) return null;
+  const note = spellDegree(key.tonic, { step: STEP_BY_INTERVAL[interval], semitones: interval });
+  return Math.abs(note.alter) < 2 ? note : null;
+}
+
 /**
  * Note écrite d'après son degré dans la tonalité (mode ♭/♯) : sa lettre vient
- * du chiffre romain de l'intervalle (B♭ en Do = ♭VII, G♯ en Mi = III), puis
- * simplifyNote évite 𝄪, 𝄫, E♯, B♯, F♭ et C♭, comme partout en mode ♭/♯.
+ * du chiffre romain de l'intervalle (B♭ en Do = ♭VII, G♯ en Mi = III). Une note
+ * de la gamme garde le nom que lui donne l'armure, même E♯, B♯, C♭ ou F♭ (le I
+ * de Do♭ majeur est C♭, pas B) ; seuls 𝄪 et 𝄫 sont simplifiés, comme les
+ * notes hors gamme (simplifyNote).
+ * `suffix` : fondamentale d'un accord diminué hors gamme, écrite comme la
+ * sensible du degré du dessus (voir LEADING_SUFFIXES).
  */
-function spellInKey(pc, key) {
+function spellInKey(pc, key, suffix = null) {
   const interval = (pc - key.tonicPc + 12) % 12;
-  return simplifyNote(spellDegree(key.tonic, { step: STEP_BY_INTERVAL[interval], semitones: interval }));
+  const step = STEP_BY_INTERVAL[leadsUp(interval, suffix, key) ? interval - 1 : interval];
+  const note = spellDegree(key.tonic, { step, semitones: interval });
+  return keySpelling(pc, key) ? note : simplifyNote(note);
 }
 
 const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII"];
@@ -614,6 +652,11 @@ export function romanNumeral(chord, key, notation = DEFAULT_ROMAN_NOTATION) {
   const symbol = DEGREE_SYMBOLS[chord.suffix] ?? "";
   // Accord diminué sur la sensible, en mineur classique : vii° et non ♯vii°
   if (interval === 11 && (symbol === "°" || symbol === "ø")) accidental = "";
+  // Accord diminué hors gamme : sensible du degré du dessus (♯i°7 et non ♭ii°7)
+  if (accidental === "♭" && leadsUp(interval, chord.suffix, key)) {
+    accidental = "♯";
+    step = (step + 6) % 7;
+  }
   const scale = keyScale(key.mode);
   // Élément d'historique : ses notes jouées (pcs), à défaut les degrés obligatoires du type
   const playedPcs = chord.noteIntervalPairs

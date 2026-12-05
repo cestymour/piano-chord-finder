@@ -94,6 +94,19 @@ describe("romanNumeral", () => {
     expect(degreeText(8, "m", A_MINOR)).toBe("♯vii");
   });
 
+  test("diminué hors gamme : sensible du degré du dessus (♯, pas ♭)", () => {
+    expect(degreeText(1, "dim7", C_MAJOR)).toBe("♯i°7");
+    expect(degreeText(3, "dim", C_MAJOR)).toBe("♯ii°");
+    expect(degreeText(8, "dim7", C_MAJOR)).toBe("♯v°7");
+    expect(degreeText(10, "m7♭5", C_MAJOR)).toBe("♯viø7");
+    expect(degreeText(6, "dim7", C_MAJOR)).toBe("♯iv°7"); // déjà ♯
+    // Mineur : ♯i° hors gamme ; un diminué de la gamme garde son chiffre
+    expect(degreeText(10, "dim", A_MINOR)).toBe("♯i°");
+    expect(degreeText(0, "dim", A_MINOR, "jazz")).toBe("♭iii°");
+    // Les autres types gardent le ♭ : D♭ = ♭II
+    expect(degreeText(1, "", C_MAJOR)).toBe("♭II");
+  });
+
   test.each([
     [0, "", "I"], [2, "m", "ii"], [2, "m7", "ii7"], [7, "7", "V7"], [0, "maj7", "Imaj7"],
     [7, "sus4", "Vsus4"], [7, "7sus4", "V7sus4"], [11, "dim", "vii°"], [11, "m7♭5", "viiø7"],
@@ -192,10 +205,47 @@ describe("orthographe selon l'armure (mode ♭/♯ seulement)", () => {
     expect(buildPendingNotePairs([68], "auto", E_MAJOR).map((p) => englishNoteName(p.note))).toEqual(["G♯"]);
   });
 
-  test("toujours simplifiées : ni E♯, ni B♯, ni C♭, ni F♭", () => {
-    // 7♯ : la sensible de Do♯ majeur (B♯) s'écrit C
-    expect(englishNoteName(spellPc(0, "auto", makeKey(7, "major")))).toBe("C");
-    expect(englishNoteName(spellPc(11, "auto", makeKey(-6, "major")))).toBe("B");
+  const names = (chord) => chord.noteIntervalPairs.map((p) => englishNoteName(p.note));
+
+  test("notes de la gamme : le nom de l'armure, même E♯, B♯, C♭, F♭", () => {
+    // 7♯ : la sensible de Do♯ majeur s'écrit B♯ ; 6♭ : le IV de Sol♭ majeur est C♭
+    expect(englishNoteName(spellPc(0, "auto", makeKey(7, "major")))).toBe("B♯");
+    expect(englishNoteName(spellPc(11, "auto", makeKey(-6, "major")))).toBe("C♭");
+    // Do♭ majeur : le I s'appelle C♭, comme le bouton de la tonalité
+    const cFlat = makeKey(-7, "major");
+    const tonic = identifyChords([59, 63, 66], "auto", { key: cFlat })[0];
+    expect(tonic.chordName).toBe("C♭");
+    expect(names(tonic)).toEqual(["C♭", "E♭", "G♭"]);
+    // Fa♯ majeur : vii° = E♯dim (E♯ G♯ B)
+    const fSharp = makeKey(6, "major");
+    expect(names(chordOf(5, "dim", fSharp))).toEqual(["E♯", "G♯", "B"]);
+    expect(chordOf(5, "dim", fSharp).chordName).toBe("E♯dim");
+  });
+
+  test("notes hors gamme et doubles altérations : simplifiées", () => {
+    // E en Sol♭ majeur (♭VII) : E G♯ B, et non F♭ ni C♭
+    const gFlat = makeKey(-6, "major");
+    expect(chordOf(4, "", gFlat).chordName).toBe("E");
+    expect(names(chordOf(4, "", gFlat))).toEqual(["E", "G♯", "B"]);
+    // Sol♯ mineur : la sensible F𝄪 s'écrit G (jamais de 𝄪 en mode ♭/♯)
+    const gSharpMinor = makeKey(5, "minor");
+    expect(englishNoteName(spellPc(7, "auto", gSharpMinor))).toBe("G");
+    expect(names(chordOf(3, "", gSharpMinor))).toEqual(["D♯", "G", "A♯"]);
+    // Sans tonalité, rien ne change
+    expect(englishNoteName(spellPc(11, "auto"))).toBe("B");
+  });
+
+  test("accord diminué hors gamme : sensible du degré du dessus", () => {
+    // C♯°7 en Do (vers ii), G♯°7 (vers vi), D♯° (vers iii), A♯ø7 (vers vii)
+    expect(chordOf(1, "dim7", C_MAJOR).chordName).toBe("C♯dim7");
+    expect(chordOf(8, "dim7", C_MAJOR).chordName).toBe("G♯dim7");
+    expect(chordOf(3, "dim", C_MAJOR).chordName).toBe("D♯dim");
+    expect(chordOf(10, "m7♭5", C_MAJOR).chordName).toBe("A♯m7♭5");
+    // Les autres types gardent leur nom : D♭ (♭II), A♭ (♭VI)
+    expect(chordOf(1, "", C_MAJOR).chordName).toBe("D♭");
+    expect(chordOf(8, "", C_MAJOR).chordName).toBe("A♭");
+    // Diminué de la gamme : inchangé (ii° de la mineur)
+    expect(chordOf(11, "dim", A_MINOR).chordName).toBe("Bdim");
   });
 
   test("réglages ♯ et ♭ inchangés", () => {
