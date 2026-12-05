@@ -121,7 +121,6 @@ describe("romanNumeral", () => {
     expect(romanNumeral(chordOf(10, ""), C_MAJOR).inKey).toBe(false); // B♭ = ♭VII
     expect(romanNumeral(chordOf(5, "m"), C_MAJOR).inKey).toBe(false); // Fm = iv
     expect(romanNumeral(chordOf(2, "7"), C_MAJOR).inKey).toBe(false); // D7 (F♯)
-    expect(romanNumeral(chordOf(2, "7"), C_MAJOR).func).toBe(null);
   });
 
   test("inKey ne compte pas les notes facultatives absentes", () => {
@@ -140,12 +139,13 @@ describe("romanNumeral", () => {
     expect(romanText(romanNumeral({ rootPc: 11, suffix: "m7♭5" }, C_MAJOR))).toBe("viiø7");
   });
 
-  test("fonctions des degrés de la gamme", () => {
-    const func = (pc, suffix, key = C_MAJOR) => romanNumeral(chordOf(pc, suffix), key).func;
-    expect([func(0, ""), func(9, "m"), func(4, "m")]).toEqual(["tonic", "tonic", "tonic"]);
-    expect([func(5, ""), func(2, "m")]).toEqual(["subdominant", "subdominant"]);
-    expect([func(7, "7"), func(11, "dim")]).toEqual(["dominant", "dominant"]);
-    expect(func(4, "", A_MINOR)).toBe("dominant");
+  test("élément d'historique avec ses notes jouées : même couleur que la carte", () => {
+    // Bm7 en Do avec sa quinte Fa♯ (facultative) : hors gamme, comme sur la carte
+    const bm7 = identifyChords([59, 62, 66, 69], "auto", { key: C_MAJOR }).find((c) => c.chordName === "Bm7");
+    expect(romanNumeral(bm7, C_MAJOR).inKey).toBe(false);
+    expect(romanNumeral({ rootPc: 11, suffix: "m7", pcs: [11, 2, 6, 9] }, C_MAJOR).inKey).toBe(false);
+    // Sans sa quinte : dans la gamme (degrés joués seulement)
+    expect(romanNumeral({ rootPc: 11, suffix: "m7", pcs: [11, 2, 9] }, C_MAJOR).inKey).toBe(true);
   });
 });
 

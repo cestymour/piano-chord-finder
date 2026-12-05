@@ -1184,8 +1184,15 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
   const { t, noteName, keyName } = useI18n();
   const helpId = useId();
   const [helpOpen, setHelpOpen] = useState(false);
+  const rootRef = useRef(null);
   const tonality = pickerKey(picker);
   const { mode, signature } = picker;
+
+  // À l'ouverture, le focus passe sur la première tonique (navigation au clavier,
+  // lecteurs d'écran) ; ChordIdentifier le rend au bouton Tonalité à la fermeture.
+  useEffect(() => {
+    rootRef.current?.querySelector(".key-picker__tonics button")?.focus({ preventScroll: true });
+  }, []);
 
   // La bulle d'aide se ferme au toucher ailleurs (son bouton excepté) ou sur Échap ;
   // Échap est intercepté en capture pour ne pas fermer aussi la fenêtre de tonalité.
@@ -1210,13 +1217,13 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
   }, [helpOpen, helpId]);
 
   return (
-    <div id={KEY_PICKER_ID} className="popup key-picker" role="group" aria-label={t("key.title")}>
+    <div id={KEY_PICKER_ID} ref={rootRef} className="popup key-picker" role="group" aria-label={t("key.title")}>
       <div className="key-picker__header">
         <p className="popup__title">{t("key.title")}</p>
         <InfoButton open={helpOpen} onToggle={() => setHelpOpen((o) => !o)} bubbleId={helpId} />
       </div>
-      {/* Croix : ferme sans garder de tonalité (Valider la garde) */}
-      <button type="button" className="settings__close key-picker__close" onClick={onCancel} aria-label={t("key.cancel")}>✕</button>
+      {/* Croix : ferme en gardant le choix, comme Échap ou un toucher à côté */}
+      <button type="button" className="settings__close key-picker__close" onClick={onValidate} aria-label={t("settings.close")}>✕</button>
       {helpOpen && (
         <div id={helpId} className="key-picker__help">
           <HelpText text={t("key.help")} />
@@ -1309,13 +1316,15 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
  * (une tonique est choisie), il affiche la tonalité et un toucher la désactive.
  * Fenêtre ouverte, il valide le choix (comme le bouton Valider).
  */
-function KeyButton({ tonality, open, onClick }) {
+function KeyButton({ tonality, open, onClick, buttonRef }) {
   const { t, keyName } = useI18n();
+  // Pas d'aria-pressed : l'état est dans le libellé (aria-label), et aria-expanded
+  // dit si la fenêtre est ouverte ; les deux ensemble se contredisaient à la lecture.
   return (
     <button
+      ref={buttonRef}
       type="button"
       className={`key-btn${tonality ? " key-btn--active" : ""}${open ? " key-btn--open" : ""}`}
-      aria-pressed={Boolean(tonality)}
       aria-expanded={open}
       aria-controls={KEY_PICKER_ID}
       aria-label={
@@ -2418,7 +2427,10 @@ export default function ChordIdentifier() {
     setPianoSoundEnabled(sound === "on" && !micMutes);
   }, [sound, micMutes]);
 
-  const i18n = useMemo(() => createI18n(language, accidentals, tonality), [language, accidentals, tonality]);
+  // Le dictionnaire ignore la tonalité (on n'y choisit pas de tonalité) : ni degré,
+  // ni orthographe d'après l'armure
+  const spellingKey = exploreMode ? null : tonality;
+  const i18n = useMemo(() => createI18n(language, accidentals, spellingKey), [language, accidentals, spellingKey]);
   const { t, inversionLabel } = i18n;
 
   // Langue du document (lecteurs d'écran, césure, traduction automatique du navigateur)
@@ -2438,11 +2450,11 @@ export default function ChordIdentifier() {
     const voicing = buildChordVoicing(exploreRoot, exploreTemplate, exploreInversion);
     const notes = voicing.map(n => n.midi);
     return {
-      chord: describeVoicing(exploreRoot, exploreTemplate, voicing, accidentals, tonality),
+      chord: describeVoicing(exploreRoot, exploreTemplate, voicing, accidentals),
       notes,
       active: new Set(notes),
     };
-  }, [exploreMode, exploreRoot, exploreTemplate, exploreInversion, accidentals, tonality]);
+  }, [exploreMode, exploreRoot, exploreTemplate, exploreInversion, accidentals]);
 
   // Chaque choix dans le dictionnaire fait entendre l'accord en arpège. Retoucher le même
   // accord, plusieurs fois de suite, alterne : plaqué (2e, 4e… fois), puis arpégé de nouveau.
@@ -2500,20 +2512,35 @@ export default function ChordIdentifier() {
 
   const primaryChord = chords[0] ?? null;
 
-  // Fenêtre de choix ouverte : chaque nouvelle note jouée (piano, clavier à l'écran,
-  // micro) règle la tonique. Relâcher des touches ne change rien.
+  // Fenêtre de choix ouverte : ce qu'on joue règle la tonique (piano, clavier à
+  // l'écran, micro). Une nouvelle classe de hauteur relance le choix ; relâcher
+  // des touches du piano ne change rien (les touches ne se relèvent pas toutes au
+  // même instant : Am7 relâché passerait par C). Au clavier à l'écran, où l'on
+  // enlève une touche exprès (Do Mi Sol Mi♭, puis Mi retiré : do mineur), tout
+  // changement compte.
   // (ajusté pendant le rendu plutôt que dans un effet)
-  const playedPcs = useMemo(
-    () => [...new Set(midiArray.map((n) => n % 12))].sort((a, b) => a - b).join(","),
-    [midiArray]
-  );
-  const [seenPcs, setSeenPcs] = useState("");
-  if (keyPickerOpen && playedPcs !== seenPcs) {
-    setSeenPcs(playedPcs);
-    const before = new Set(seenPcs.split(","));
-    if (playedPcs && playedPcs.split(",").some((pc) => !before.has(pc))) {
+  const playedPcs = pcsKey(midiArray);
+  const virtualKey = useMemo(() => [...virtualNotes].sort((a, b) => a - b).join(","), [virtualNotes]);
+  const [seen, setSeen] = useState({ pcs: "", virtual: "" });
+  if (keyPickerOpen && (playedPcs !== seen.pcs || virtualKey !== seen.virtual)) {
+    setSeen({ pcs: playedPcs, virtual: virtualKey });
+    const before = new Set(seen.pcs.split(","));
+    const added = playedPcs.split(",").some((pc) => !before.has(pc));
+    if (playedPcs && (added || virtualKey !== seen.virtual)) {
       setKeyPicker((picker) => tonicFromPlayed(picker, midiArray, primaryChord));
     }
+  }
+
+  // Fermeture de la fenêtre (quelle qu'en soit la façon) : l'accord joué pour
+  // choisir la tonique n'entre pas dans l'historique. Les touches de l'écran
+  // sont relâchées (effet plus bas) ; un accord tenu au piano reste bloqué
+  // jusqu'à ce que l'accord affiché change.
+  // (ajusté pendant le rendu plutôt que dans un effet)
+  const [pickerWasOpen, setPickerWasOpen] = useState(false);
+  const [blockedChord, setBlockedChord] = useState(null);
+  if (keyPickerOpen !== pickerWasOpen) {
+    setPickerWasOpen(keyPickerOpen);
+    if (!keyPickerOpen) setBlockedChord(primaryChord ? chordKey(primaryChord) : null);
   }
 
   // Sans tonalité : degrés et historique effacés, fenêtre fermée
@@ -2534,11 +2561,34 @@ export default function ChordIdentifier() {
       turnKeyOff();
       return;
     }
-    // Fenêtre vide ; les touches déjà enfoncées à l'ouverture ne choisissent rien
+    // Fenêtre vide : les touches de l'écran sont relâchées (elles ne choisiraient
+    // rien), et celles déjà enfoncées au piano ne choisissent rien non plus
+    clearVirtualNotes();
     setKeyPicker(EMPTY_KEY_PICKER);
-    setSeenPcs(playedPcs);
+    setSeen({ pcs: pcsKey([...pressedNotes]), virtual: "" });
     keyPopup.open(KEY_PICKER_ID);
   };
+
+  // Fenêtre refermée : les touches de l'écran jouées pour choisir la tonique se
+  // relèvent, et le focus revient au bouton Tonalité s'il était dans la fenêtre
+  // (disparue : il est alors sur <body>)
+  const keyButtonRef = useRef(null);
+  const pickerOpenedRef = useRef(false);
+  useEffect(() => {
+    if (keyPickerOpen) {
+      pickerOpenedRef.current = true;
+      return;
+    }
+    if (!pickerOpenedRef.current) return;
+    pickerOpenedRef.current = false;
+    if (virtualNotesRef.current.size > 0) clearVirtualNotes();
+    const active = document.activeElement;
+    if (!active || active === document.body) keyButtonRef.current?.focus({ preventScroll: true });
+  }, [keyPickerOpen, clearVirtualNotes]);
+
+  // Cartes d'accord et annonce masquées dans le dictionnaire et pendant le choix de
+  // la tonalité (la reconnaissance tourne encore : elle donne la tonique et le mode)
+  const chordsHidden = exploreMode || keyPickerOpen;
 
   /** Degré d'un accord dans la tonalité active (null sans tonalité). */
   const degreeOf = (chord) => (tonality && chord ? romanNumeral(chord, tonality, romanNotation) : null);
@@ -2581,15 +2631,24 @@ export default function ChordIdentifier() {
   // accords de passage sont ignorés). Seuls comptent la fondamentale et le type :
   // un changement de renversement seul ne relance pas le délai. Pas pendant le
   // choix de la tonalité.
+  // L'accord joué pour choisir la tonique (blockedChord) n'y entre pas : il est
+  // ignoré jusqu'à ce que l'accord affiché change.
+  if (blockedChord && (!shownChord || chordKey(shownChord) !== blockedChord)) setBlockedChord(null);
   const tracking = Boolean(tonality) && !keyPickerOpen && mode === "midi";
-  const historyRoot = tracking && shownChord ? shownChord.rootPc : null;
-  const historySuffix = tracking && shownChord ? shownChord.suffix : null;
+  const trackedChord = tracking && shownChord && chordKey(shownChord) !== blockedChord ? shownChord : null;
+  const historyRoot = trackedChord ? trackedChord.rootPc : null;
+  const historySuffix = trackedChord ? trackedChord.suffix : null;
+  // Notes jouées de l'accord (ambre « hors gamme » dans l'historique comme sur sa
+  // carte) ; un renversement seul ne les change pas
+  const historyPcs = trackedChord
+    ? trackedChord.noteIntervalPairs.filter((p) => !p.missing).map((p) => p.pc).join(",")
+    : "";
   useEffect(() => {
     if (historyRoot === null) return;
-    const chord = { rootPc: historyRoot, suffix: historySuffix };
+    const chord = { rootPc: historyRoot, suffix: historySuffix, pcs: historyPcs.split(",").map(Number) };
     const id = setTimeout(() => setProgression((p) => addToProgression(p, chord, tonality)), HISTORY_MIN_MS);
     return () => clearTimeout(id);
-  }, [historyRoot, historySuffix, tonality]);
+  }, [historyRoot, historySuffix, historyPcs, tonality]);
 
   // Silence (toutes les touches relâchées depuis un moment) : demi-cadence si
   // le dernier accord est V
@@ -2685,9 +2744,9 @@ export default function ChordIdentifier() {
 
         {/* Lecteurs d'écran : annonce de l'accord joué (zone toujours présente) */}
         <ChordAnnouncer
-          chord={exploreMode ? null : primaryChord}
-          degree={exploreMode ? null : degreeOf(primaryChord)}
-          unknown={!exploreMode && midiArray.length > 0}
+          chord={chordsHidden ? null : primaryChord}
+          degree={chordsHidden ? null : degreeOf(primaryChord)}
+          unknown={!chordsHidden && midiArray.length > 0}
         />
 
         {/* ── Main display area ── */}
@@ -2716,7 +2775,6 @@ export default function ChordIdentifier() {
                 size="secondary"
                 className="chord-card--explore"
                 scoreNotes={explore.notes}
-                degree={degreeOf(explore.chord)}
               />
               <ChordExplorer
                 rootPc={exploreRoot}
@@ -2725,7 +2783,7 @@ export default function ChordIdentifier() {
                 onSuffixChange={changeExploreSuffix}
               />
             </>
-          ) : shown.notes.length === 0 ? (
+          ) : keyPickerOpen ? null : shown.notes.length === 0 ? (
             !showBluetoothButton && (
               <div className="idle-state">
                 <span className="idle-icon">🎹</span>
@@ -2775,7 +2833,7 @@ export default function ChordIdentifier() {
             noteLabels={virtualNoteLabels}
             toolbar={
               <>
-                <KeyButton tonality={tonality} open={keyPickerOpen} onClick={onKeyButton} />
+                <KeyButton tonality={tonality} open={keyPickerOpen} onClick={onKeyButton} buttonRef={keyButtonRef} />
                 <Progression
                   history={progression.history}
                   tonality={tonality}
@@ -2849,6 +2907,11 @@ const ANNOUNCE_DELAY_MS = 400;
 // (les accords de passage sont ignorés), silence qui marque une demi-cadence,
 // et durée d'affichage du nom d'une cadence.
 const HISTORY_MIN_MS = 300;
+
+/** Classes de hauteur de notes MIDI, triées, en texte (« 0,4,7 ») : comparables d'un rendu à l'autre. */
+const pcsKey = (midiNotes) => [...new Set(midiNotes.map((n) => n % 12))].sort((a, b) => a - b).join(",");
+/** Identité d'un accord pour l'historique : fondamentale et type (pas le renversement). */
+const chordKey = (chord) => `${chord.rootPc}|${chord.suffix}`;
 const REST_MS = 600;
 const CADENCE_SHOW_MS = 4000;
 

@@ -159,10 +159,14 @@ export function drawKeySignature(VF, element, signature, colors) {
   }
 
   const box = inkBox([svg]);
+  // Hauteur fixe, quelle que soit l'armure : le 3e dièse (sol♯) et les suivants
+  // montent plus haut que la clé de sol, et la fenêtre de tonalité grandissait
+  // à partir de 3♯. Le haut du cadre est toujours au-dessus du plus haut dièse.
+  const top = Math.min(box.top, stave.getYForLine(0) - KEY_SIGNATURE_HEADROOM * STAVE_SPACING);
   const x = box.left - MARGIN;
-  const y = box.top - MARGIN;
+  const y = top - MARGIN;
   const width = box.right - box.left + 2 * MARGIN;
-  const height = box.bottom - box.top + 2 * MARGIN;
+  const height = box.bottom - top + 2 * MARGIN;
   svg.setAttribute("viewBox", `${x} ${y} ${width} ${height}`);
   svg.removeAttribute("width");
   svg.removeAttribute("height");
@@ -170,6 +174,10 @@ export function drawKeySignature(VF, element, signature, colors) {
   svg.style.removeProperty("height");
   return { width: width / STAVE_SPACING, height: height / STAVE_SPACING };
 }
+
+// Interlignes au-dessus de la ligne du haut réservés dans le dessin de l'armure :
+// le dièse de sol (dans l'interligne au-dessus) dépasse d'environ 1,9 interligne
+const KEY_SIGNATURE_HEADROOM = 2;
 
 let measureContext = null;
 

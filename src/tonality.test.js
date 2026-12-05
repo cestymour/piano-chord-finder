@@ -130,6 +130,11 @@ describe("historique", () => {
     expect(pushHistory(history, { rootPc: 7, suffix: "7" })).toHaveLength(2);
   });
 
+  test("les notes jouées (pcs) sont gardées quand elles sont données", () => {
+    expect(pushHistory([], { rootPc: 11, suffix: "m7", pcs: [11, 2, 6, 9] })[0].pcs).toEqual([11, 2, 6, 9]);
+    expect(pushHistory([], G)[0]).toEqual(G);
+  });
+
   test(`${HISTORY_MAX} accords au plus, les plus récents gardés`, () => {
     let history = [];
     for (let i = 0; i < 12; i++) history = pushHistory(history, { rootPc: i, suffix: "" });
@@ -155,6 +160,19 @@ describe("cadences", () => {
     ["IV → I", [[5, ""], [0, ""]], "plagal"],
     ["iv → I", [[5, "m"], [0, ""]], "plagal"],
     ["V → vi", [[7, ""], [9, "m"]], "deceptive"],
+    ["V7 → vi7", [[7, "7"], [9, "m7"]], "deceptive"],
+    ["V7 → I7 (blues)", [[7, "7"], [0, "7"]], "perfect"],
+    ["V7 → i (emprunt)", [[7, "7"], [0, "m"]], "perfect"],
+    ["IVmaj7 → I", [[5, "maj7"], [0, ""]], "plagal"],
+    ["V7 → I° (pas un accord d'arrivée)", [[7, "7"], [0, "dim"]], null],
+    ["V7 → I+ (pas un accord d'arrivée)", [[7, "7"], [0, "aug"]], null],
+    ["V7 → Isus4", [[7, "7"], [0, "sus4"]], null],
+    ["V7 → I5", [[7, "7"], [0, "5"]], null],
+    ["IV° → I (pas plagale)", [[5, "dim"], [0, ""]], null],
+    ["IVsus2 → I (pas plagale)", [[5, "sus2"], [0, ""]], null],
+    ["V7 → VI7 (V/ii, pas rompue)", [[7, "7"], [9, "7"]], null],
+    ["V7 → VI (pas rompue)", [[7, "7"], [9, ""]], null],
+    ["V7 → vi° (pas rompue)", [[7, "7"], [9, "dim"]], null],
     ["I → IV", [[0, ""], [5, ""]], null],
     ["v → I (pas une dominante)", [[7, "m"], [0, ""]], null],
     ["I seul", [[0, ""]], null],
@@ -166,6 +184,12 @@ describe("cadences", () => {
     expect(detectCadence(seq(Am, [7, ""], [0, "m"]), Am)).toBe("perfect");
     expect(detectCadence(seq(Am, [7, "7"], [8, ""]), Am)).toBe("deceptive");
     expect(detectCadence(seq(Am, [2, "m7♭5"], [7, "7"], [0, "m"]), Am)).toBe("iiVI");
+  });
+
+  test("la mineur : tierce picarde, VI mineur pas rompue, i° non", () => {
+    expect(detectCadence(seq(Am, [7, "7"], [0, ""]), Am)).toBe("perfect");
+    expect(detectCadence(seq(Am, [7, "7"], [8, "m"]), Am)).toBe(null);
+    expect(detectCadence(seq(Am, [7, "7"], [0, "dim"]), Am)).toBe(null);
   });
 
   test("demi-cadence : seulement au repos, sur V", () => {

@@ -2423,26 +2423,30 @@
   .key-btn__short { display: inline; }
 }
 
-/* Historique : les plus récents à droite. La liste (le plus récent en premier)
-   s'écrit de droite à gauche ; un degré qui ne tient plus passe sur une
-   deuxième ligne, masquée : on ne voit jamais un degré à moitié coupé. */
+/* Historique : collé à gauche, juste après le bouton Tonalité, les plus récents
+   à droite. La liste (le plus récent en premier) s'écrit de droite à gauche,
+   tassée à gauche (flex-end en row-reverse) ; elle prend la largeur de son
+   contenu, au plus la place libre : un degré qui ne tient plus passe sur une
+   deuxième ligne, masquée (on ne voit jamais un degré à moitié coupé). Le nom de
+   la cadence suit l'historique. */
 .progression {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: 8px;
   overflow: hidden;
 }
 
 .progression__list {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   height: 1.4rem;
   display: flex;
   flex-direction: row-reverse;
   flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   align-content: flex-start;
   overflow: hidden;

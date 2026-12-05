@@ -507,7 +507,6 @@ export function describeVoicing(rootPc, template, voicing, accidentals = DEFAULT
 //   majeur ou Mi mineur)
 // ─────────────────────────────────────────────
 
-export const KEY_MODES = ["major", "minor"];
 export const MAX_SIGNATURE = 7;
 
 const pcOfNote = (note) => (((LETTER_PCS[note.letter] + note.alter) % 12) + 12) % 12;
@@ -582,12 +581,6 @@ export const DEGREE_SUFFIXES = {
   13: "13", m13: "13", maj13: "maj13", "13♯11": "13♯11", "13♭9": "13♭9", "7♭13": "7♭13",
 };
 
-// Fonction des degrés de la gamme (pour reconnaître les cadences)
-const FUNCTIONS = {
-  major: { 0: "tonic", 9: "tonic", 4: "tonic", 5: "subdominant", 2: "subdominant", 7: "dominant", 11: "dominant" },
-  minor: { 0: "tonic", 8: "tonic", 3: "tonic", 5: "subdominant", 2: "subdominant", 7: "dominant", 11: "dominant" },
-};
-
 const TEMPLATES_BY_SUFFIX = new Map(CHORD_TEMPLATES.map((tpl) => [tpl.suffix, tpl]));
 
 /** Degrés d'un type d'accord (« 1 », « ♭3 », « ♯5 »…). */
@@ -601,19 +594,18 @@ export function hasMinorThird(suffix) {
 
 /**
  * Degré d'un accord dans une tonalité, en données (pas en texte) :
- * { accidental, numeral, lowercase, symbol, suffix, inKey, func, interval }.
+ * { accidental, numeral, lowercase, symbol, suffix, inKey, interval }.
  * Le texte affiché est romanText(degré) : « ♭VII7 », « ii7 », « viiø7 ».
  *
  * - `chord` : un résultat d'identifyChords ou de describeVoicing (rootPc,
- *   suffix, noteIntervalPairs), ou un élément d'historique ({ rootPc, suffix } :
- *   ses notes sont alors les degrés obligatoires du type).
+ *   suffix, noteIntervalPairs), ou un élément d'historique ({ rootPc, suffix,
+ *   pcs } : `pcs`, les classes de hauteur jouées ; sans elles, les degrés
+ *   obligatoires du type).
  * - `notation` : "classical" (en mineur, comptée depuis la gamme mineure :
  *   III, VI, VII) ou "jazz" (depuis la gamme majeure de la tonique : ♭III,
  *   ♭VI, ♭VII). En majeur, les deux sont identiques.
  * - `inKey` : toutes les notes jouées sont dans la gamme (les notes facultatives
  *   absentes ne comptent pas).
- * - `func` : "tonic" | "subdominant" | "dominant" pour un degré de la gamme,
- *   null sinon.
  */
 export function romanNumeral(chord, key, notation = DEFAULT_ROMAN_NOTATION) {
   const interval = (chord.rootPc - key.tonicPc + 12) % 12;
@@ -623,10 +615,10 @@ export function romanNumeral(chord, key, notation = DEFAULT_ROMAN_NOTATION) {
   // Accord diminué sur la sensible, en mineur classique : vii° et non ♯vii°
   if (interval === 11 && (symbol === "°" || symbol === "ø")) accidental = "";
   const scale = keyScale(key.mode);
-  // Sans tableau des notes (élément d'historique) : les degrés obligatoires du type
+  // Élément d'historique : ses notes jouées (pcs), à défaut les degrés obligatoires du type
   const playedPcs = chord.noteIntervalPairs
     ? chord.noteIntervalPairs.filter((p) => !p.missing).map((p) => p.pc)
-    : TEMPLATES_BY_SUFFIX.get(chord.suffix).required.map((i) => (chord.rootPc + i) % 12);
+    : chord.pcs ?? TEMPLATES_BY_SUFFIX.get(chord.suffix).required.map((i) => (chord.rootPc + i) % 12);
   const inKey = playedPcs.every((pc) => scale.includes((pc - key.tonicPc + 12) % 12));
   return {
     accidental,
@@ -635,7 +627,6 @@ export function romanNumeral(chord, key, notation = DEFAULT_ROMAN_NOTATION) {
     symbol,
     suffix: DEGREE_SUFFIXES[chord.suffix] ?? chord.suffix,
     inKey,
-    func: inKey ? FUNCTIONS[key.mode][interval] ?? null : null,
     interval,
   };
 }

@@ -86,8 +86,10 @@ export function tonicFromPlayed(picker, midiNotes, chord) {
 
 // ─────────────────────────────────────────────
 // HISTORIQUE ET CADENCES
-// Un élément d'historique est { rootPc, suffix } : le renversement n'y entre
-// pas (C puis C/E ne compte qu'une fois).
+// Un élément d'historique est { rootPc, suffix, pcs } : le renversement n'y
+// entre pas (C puis C/E ne compte qu'une fois) ; `pcs` (classes de hauteur
+// jouées, facultatif) sert à dire si l'accord est dans la gamme, comme sur sa
+// carte (romanNumeral).
 // ─────────────────────────────────────────────
 
 export const HISTORY_MAX = 8;
@@ -96,7 +98,9 @@ export const HISTORY_MAX = 8;
 export function pushHistory(history, chord) {
   const last = history.at(-1);
   if (last && last.rootPc === chord.rootPc && last.suffix === chord.suffix) return history;
-  return [...history, { rootPc: chord.rootPc, suffix: chord.suffix }].slice(-HISTORY_MAX);
+  const entry = { rootPc: chord.rootPc, suffix: chord.suffix };
+  if (chord.pcs) entry.pcs = chord.pcs;
+  return [...history, entry].slice(-HISTORY_MAX);
 }
 
 export const CADENCES = ["perfect", "plagal", "deceptive", "iiVI", "half"];
@@ -115,14 +119,33 @@ const isFifth = (entry, key) => interval(entry, key) === 7 && !hasMinorThird(ent
 // ii, ii7, iiø7 (tierce mineure)
 const isTwo = (entry, key) => interval(entry, key) === 2 && hasMinorThird(entry.suffix);
 
+// Accord d'arrivée (I, IV, vi…) : une tierce (majeure ou mineure) et une quinte
+// juste. Les accords diminués, augmentés, sus et quintes seules n'en sont pas
+// (G7 → Cdim n'est pas une cadence parfaite). Les 7e et couleurs restent (I7 du
+// blues, IVmaj7, vi7) ; tierce majeure ou mineure dans les deux modes (tierce
+// picarde en mineur, i d'emprunt en majeur).
+function isStable(entry) {
+  const degrees = suffixDegrees(entry.suffix);
+  return degrees.includes("5") && (degrees.includes("3") || degrees.includes("♭3"));
+}
+// vi en majeur (tierce mineure), VI en mineur (tierce majeure) : V → A7 en Do
+// n'est pas une cadence rompue (c'est un V/ii)
+function isSubmediant(entry, key) {
+  if (!isStable(entry)) return false;
+  return key.mode === "minor"
+    ? interval(entry, key) === 8 && !hasMinorThird(entry.suffix)
+    : interval(entry, key) === 9 && hasMinorThird(entry.suffix);
+}
+
 /**
  * Cadence formée par les derniers accords de l'historique, ou null. Lecture
- * par fonction, pas par nom exact :
+ * par fonction, pas par nom exact ; l'accord d'arrivée (I, IV, vi) doit avoir
+ * une tierce et une quinte juste (isStable) :
  * - famille du V → I (ou i) : "perfect" ; plusieurs accords de la famille du
  *   V de suite comptent comme un seul (Vsus4 → V → I) ;
  * - ii → V → I : "iiVI" ;
  * - IV (ou iv) → I : "plagal" ;
- * - V → vi (VI en mineur) : "deceptive" ;
+ * - V → vi mineur (VI majeur en mineur) : "deceptive" ;
  * - `atRest` (toutes les touches relâchées depuis un moment) et dernier
  *   accord V : "half" (demi-cadence).
  */
@@ -134,6 +157,7 @@ export function detectCadence(history, key, { atRest = false } = {}) {
   const prev = history.at(-2);
 
   if (interval(last, key) === 0) {
+    if (!isStable(last)) return null;
     // Accords de la famille du V juste avant le I
     let j = history.length - 2;
     let fifth = false;
@@ -142,12 +166,11 @@ export function detectCadence(history, key, { atRest = false } = {}) {
       j--;
     }
     if (j < history.length - 2) return fifth && j >= 0 && isTwo(history[j], key) ? "iiVI" : "perfect";
-    if (interval(prev, key) === 5) return "plagal";
+    if (interval(prev, key) === 5 && isStable(prev)) return "plagal";
     return null;
   }
 
-  const submediant = key.mode === "minor" ? 8 : 9;
-  if (interval(last, key) === submediant && isFifth(prev, key)) return "deceptive";
+  if (isSubmediant(last, key) && isFifth(prev, key)) return "deceptive";
   return null;
 }
 
