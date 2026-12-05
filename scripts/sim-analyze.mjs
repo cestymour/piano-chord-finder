@@ -14,6 +14,7 @@
 // comptées à part.
 
 import { readFileSync, readdirSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { CHROMA_LATEST, createChromaEngine, MIC_MIN_MIDI } from "../src/micChroma.js";
 import { createNoteTracker } from "../src/micTracker.js";
 import { identifyChords } from "../src/chords.js";
@@ -35,7 +36,7 @@ const trackerOverride = JSON.parse(option("--tracker", "{}"));
 const rulesOverride = JSON.parse(option("--rules", "{}")); // ex. '{"lowSupport":false}'
 
 const journal = JSON.parse(readFileSync(journalPath, "utf8"));
-const wavPath = journalPath.replace(/[^/\\]*$/, journal.audioFile ?? "");
+const wavPath = join(dirname(journalPath), journal.audioFile ?? "");
 const samples = readWav(readFileSync(wavPath));
 const { sampleRate } = journal;
 

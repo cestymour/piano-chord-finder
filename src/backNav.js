@@ -13,7 +13,7 @@
 
 export function createBackNav(win) {
   const history = win.history;
-  const session = Math.random().toString(36).slice(2);
+  const session = Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(36)).join("");
   /** Miroir des entrées de l'appli : { view } ou { overlay: jeton, live } */
   let entries = [];
   let index = 0;

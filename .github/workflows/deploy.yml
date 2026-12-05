@@ -30,7 +30,7 @@ jobs:
           cache: 'npm'     # Active la mise en cache des dépendances npm
       
       - name: Install dependencies
-        run: npm ci # Versions exactes du package-lock.json
+        run: npm ci --ignore-scripts # Versions exactes du package-lock.json, sans exécuter leurs scripts d'installation
 
       - name: Run unit tests
         run: npm test # Un test en échec bloque le déploiement
