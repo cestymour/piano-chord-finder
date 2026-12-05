@@ -105,3 +105,222 @@ Sur le vrai piano droit, avec le téléphone et avec l'ordinateur :
 **Statut :** le code, la PWA, les textes, les clés `localStorage` (avec migration) et la doc sont renommés. Reste :
 1. **Renommer le dépôt GitHub** en `piano-chord-finder` (Settings → General → Repository name), **avant de fusionner dans `main`** : le `base` de production vaut déjà `/piano-chord-finder/`, donc un déploiement avant le renommage casserait l'URL de Pages. Pas de redirection à prévoir, l'appli n'a pas encore d'utilisateurs. Mettre ensuite à jour le `remote` local (`git remote set-url origin …`).
 2. **Vérifier** la disponibilité du nom (autres applis, stores, domaine) avant de publier.
+
+## Degrés en chiffres romains et cadences (pour improviser)
+
+**Statut :** conception validée, rien de développé. Coder l'étape 1, l'essayer au piano, puis l'étape 2.
+
+### Objectif
+
+En improvisation, on pense en **degrés** (« I – vi – IV – V », « ii – V – I ») plutôt qu'en noms d'accords. L'appli dit aujourd'hui « G7 », pas « c'est le V7 de Do ». On ajoute :
+1. une **tonalité** choisie par l'utilisateur ;
+2. le **degré** de l'accord joué dans cette tonalité, en chiffres romains ;
+3. un **historique** des derniers degrés et la reconnaissance des **cadences**.
+
+La tonalité n'est **jamais gardée en mémoire** : la fonction est désactivée à chaque lancement, et chaque nouvelle activation repart d'un choix vide. Désactivée, l'appli se comporte comme aujourd'hui.
+
+### Rappel de théorie (ce que le code doit appliquer)
+
+- Le chiffre romain donne la **fondamentale** de l'accord, comptée depuis la tonique : en Do, Sol = V. Le type d'accord n'entre pas dans le chiffre ; il s'écrit par la casse et un suffixe.
+- **Casse :** majuscule si l'accord a une tierce majeure (I, IV, V), minuscule si sa tierce est mineure (ii, iii, vi). `°` pour un accord diminué, `ø` pour le demi-diminué (`m7♭5`), `+` pour l'augmenté. Un accord sans tierce (`sus2`, `sus4`, `5`) s'écrit en majuscules par convention.
+- **Accords naturels de la gamme majeure** (Do) : I (C), ii (Dm), iii (Em), IV (F), V (G), vi (Am), vii° (Bdim). Avec la 7ᵉ : Imaj7, ii7, iii7, IVmaj7, V7, vi7, viiø7.
+- **En mineur** (La), notation classique : i (Am), ii° (Bdim), III (C), iv (Dm), V (E, avec la sensible de la mineure harmonique ; v = Em reste possible), VI (F), VII (G), vii° (G♯dim, sur la sensible). Le **i minuscule** n'existe donc qu'en mineur, ou en majeur pour un accord d'emprunt (Cm en Do majeur = i, hors gamme).
+- **Couleurs ajoutées :** sus, 6, add9, 9, 11, 13 et altérations ne changent pas le degré. Gsus4, G9 et G7♭9 en Do sont tous des **V** : Vsus4, V9, V7♭9. Le renversement non plus : C/E reste I.
+- **Hors gamme :** une fondamentale hors de la gamme prend un ♭ ou un ♯ devant le chiffre (B♭ en Do = ♭VII, A♭ = ♭VI : accords d'emprunt, fréquents en pop). Une fondamentale de la gamme avec un type inattendu (Fm en Do = iv) est signalée hors gamme elle aussi.
+- **Fonctions :** tonique (I, vi, iii), sous-dominante (IV, ii), dominante (V, vii°). Elles servent à reconnaître les cadences, pas à colorer l'affichage.
+- **Cadences** (enchaînements de fin de phrase) : parfaite V → I, plagale IV → I, demi-cadence (on s'arrête sur V), rompue V → vi. Le ii – V – I est l'enchaînement de base du jazz.
+
+### Décisions prises
+
+- Choix de la tonalité par un **bouton dans la barre au-dessus du clavier** (écran Piano), qui ouvre une fenêtre de choix : toniques, mode, armure, ou jouer au piano.
+- La phrase d'aide `keyboard.hint` (« Touchez les notes de l'accord ») est **supprimée** ; sa place va à l'historique et aux cadences.
+- Tonalité **jamais gardée en mémoire**, ni entre deux lancements ni d'une activation à l'autre.
+- **Notation des degrés** en réglage (Classique par défaut, ou Jazz/pop).
+- Quand plusieurs lectures existent, **celles de la gamme passent en premier**.
+- **Pas de couleur par fonction.**
+- **Armure dessinée sur une portée** dans la fenêtre de choix.
+- **« Effacer »** vide aussi l'historique des accords.
+
+### Bouton Tonalité (barre du clavier, écran Piano)
+
+- **Éteint par défaut** (gris, comme les autres boutons inactifs), libellé « Tonalité ».
+- Un toucher sur le bouton éteint **ouvre la fenêtre de choix, vide** (aucune tonique sélectionnée, mode Majeur, armure 0). Le bouton reste éteint tant que rien n'est choisi. Dès qu'une tonique est choisie (touchée, jouée ou déduite de l'armure), il passe **actif** (style sélectionné : `--sel-fg` / `--sel-bg` / `--sel-border`) et affiche la tonalité (« Do majeur », « la mineur » ; forme courte si la place manque, par exemple « Do » / « la »). Fermer la fenêtre sans rien choisir laisse la fonction désactivée.
+- Un toucher sur le bouton actif le **désactive** : les degrés disparaissent, l'historique est vidé et la tonalité est oubliée.
+- Pour changer de tonalité : un toucher pour désactiver, un second pour rouvrir la fenêtre (vide) et choisir la nouvelle. On change rarement de tonalité, les deux touchers ne sont pas gênants.
+- `aria-pressed`, et un `aria-label` qui dit la tonalité en toutes lettres.
+- La tonalité est partagée par les deux onglets (le dictionnaire affiche aussi le degré, voir plus bas), mais le bouton n'est que sur l'écran Piano.
+
+### Fenêtre de choix de la tonalité
+
+Une fenêtre flottante en haut de l'écran (comme les autres, dans la `popup-zone`), qui ne masque pas le clavier. Toutes les commandes agissent en direct ; on ferme en touchant à côté ou avec Échap.
+
+```
+┌─────────────────────────────────────┐
+│  Tonalité                           │
+│  [Do][Ré♭][Ré][Mi♭][Mi][Fa]         │
+│  [Fa♯][Sol][La♭][La][Si♭][Si]       │
+│  [ Majeur | Mineur ]                │
+│  ‹  (portée avec l'armure)  ›  2♯   │
+│  …ou jouez la tonique au piano      │
+└─────────────────────────────────────┘
+```
+
+Les trois façons de choisir aboutissent au même état : **une tonique allumée parmi les 12, un mode, une armure**, toujours cohérents entre eux.
+
+1. **Toucher une tonique.** 12 boutons en 2 rangées de 6 (style des puces de fondamentale du dictionnaire), plus le choix Majeur / Mineur (deux boutons accolés, comme les réglages). L'armure se met à jour.
+2. **Jouer au piano** (piano connecté, clavier à l'écran ou micro). Tant que la fenêtre est ouverte, ce qu'on joue règle la tonique, d'après la première lecture de `identifyChords` :
+   - une **note seule** : la tonique, le mode ne change pas ;
+   - un **accord avec une tierce majeure ou mineure**, 7ᵉ et couleurs comprises (C, Cmaj7, C6, Am, Am7…) : la tonique et le mode ;
+   - un **accord sans tierce** (sus, quinte) : la tonique seulement ;
+   - un **accord diminué ou augmenté** : ignoré.
+   
+   Les accords joués pendant le choix n'entrent pas dans l'historique.
+3. **Choisir l'armure.** Un sélecteur ‹ › de 7♭ à 7♯ (0 au milieu), avec l'armure dessinée sur une portée en clé de sol. Une armure désigne **deux tonalités relatives** (1♯ = Sol majeur ou Mi mineur) : la tonique allumée est celle du mode choisi. Toucher ‹ ou › alors qu'aucune tonique n'est choisie choisit donc une tonalité (et active le bouton).
+
+**Qui l'emporte quand on change de mode ?** La dernière commande utilisée :
+- si c'était une tonique (touchée ou jouée), elle reste et l'armure change (Ré majeur 2♯ → Ré mineur 1♭) ;
+- si c'était l'armure, elle reste et la tonique glisse vers la relative (Sol majeur → Mi mineur, toujours 1♯).
+
+Changer de mode avant d'avoir choisi une tonique ne fait que régler le mode.
+
+**Armure par défaut d'une tonique** (quand on la touche ou la joue) :
+
+| Majeur | Armure | Mineur | Armure |
+|---|---|---|---|
+| Do | 0 | la | 0 |
+| Ré♭ | 5♭ | si♭ | 5♭ |
+| Ré | 2♯ | si | 2♯ |
+| Mi♭ | 3♭ | do | 3♭ |
+| Mi | 4♯ | do♯ | 4♯ |
+| Fa | 1♭ | ré | 1♭ |
+| Fa♯ | 6♯ | mi♭ | 6♭ |
+| Sol | 1♯ | mi | 1♯ |
+| La♭ | 4♭ | fa | 4♭ |
+| La | 3♯ | fa♯ | 3♯ |
+| Si♭ | 2♭ | sol | 2♭ |
+| Si | 5♯ | sol♯ | 5♯ |
+
+Les noms des 12 boutons suivent ce tableau selon le mode (en mineur : Do♯, Mi♭, Fa♯, Sol♯, Si♭ pour les touches noires). Trois paires d'armures désignent les mêmes touches : 6♯/6♭ (Fa♯/Sol♭ majeur), 7♯/5♭ (Do♯/Ré♭), 5♯/7♭ (Si/Do♭), et de même en mineur. Le sélecteur d'armure permet de passer de l'une à l'autre, et le nom du bouton de tonique change avec.
+
+**Portée de l'armure.** VexFlow est déjà chargé à la demande pour la carte d'accord (`loadVexFlow`, `scoreRenderer.js`) : ajouter une fonction de dessin d'une portée en clé de sol avec l'armure seule, mêmes variables de couleur (`--score-line`, `--score-note`), même recadrage.
+
+### Étape 1 — Degré de l'accord
+
+**Fonction pure dans `chords.js`.** `romanNumeral(chord, key, notation)` reçoit un résultat de `identifyChords` (`rootPc`, `suffix`, `noteIntervalPairs`), la tonalité `{ tonicPc, mode, signature }` et la notation (`"classical"` | `"jazz"`). Elle renvoie des données, pas du texte, comme le reste de `chords.js`, par exemple `{ accidental: "♭", numeral: "VII", lowercase: false, symbol: "", suffix: "7", inKey: false, func: null }`.
+
+- **Chiffre.** Intervalle `(rootPc − tonicPc + 12) % 12`, puis une table de 12 cases :
+
+  | Intervalle | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | Majeur (les deux notations) | I | ♭II | II | ♭III | III | IV | ♯IV | V | ♭VI | VI | ♭VII | VII |
+  | Mineur, jazz/pop | I | ♭II | II | ♭III | III | IV | ♯IV | V | ♭VI | VI | ♭VII | VII |
+  | Mineur, classique | I | ♭II | II | III | ♯III | IV | ♯IV | V | VI | ♯VI | VII | ♯VII |
+
+  En mineur classique, un accord diminué ou demi-diminué sur la sensible (intervalle 11) s'écrit **vii°** / **viiø7**, sans ♯ (usage). En jazz/pop, tout est compté depuis la gamme majeure de la tonique : en La mineur, C = ♭III, F = ♭VI, G = ♭VII.
+- **Casse et symbole** d'après la tierce et la quinte du template : `♭3` donne la minuscule ; `♭3` + `♭5` donne `°` (`dim`, `dim7`, `dimM7`) ou `ø` (`m7♭5`) ; `3` + `♯5` sans 7ᵉ donne `+` (`aug`).
+- **Suffixe affiché** = suffixe de l'accord sans ce que la casse ou le symbole disent déjà. Table à figer et à tester :
+
+  | Accord | Suffixe | Degré affiché (exemple) |
+  |---|---|---|
+  | C | `""` | I |
+  | Dm | `m` | ii |
+  | Dm7 | `m7` | ii7 |
+  | G7 | `7` | V7 |
+  | Cmaj7 | `maj7` | Imaj7 |
+  | Gsus4 | `sus4` | Vsus4 |
+  | G7sus4 | `7sus4` | V7sus4 |
+  | Bdim | `dim` | vii° |
+  | Bm7♭5 | `m7♭5` | viiø7 |
+  | Bdim7 | `dim7` | vii°7 |
+  | Eaug (en Do) | `aug` | III+ |
+  | Am(maj7) (en La mineur) | `mM7` | i(maj7) |
+  | Am9 | `m9` | vi9 |
+  | G7♭9 | `7♭9` | V7♭9 |
+
+- **`inKey`** : toutes les notes **jouées** de l'accord (pas les notes facultatives absentes) sont dans la gamme. En mineur : gamme mineure naturelle plus la sensible (mineure harmonique), sinon V et vii° seraient toujours hors gamme.
+- **`func`** : tonique / sous-dominante / dominante pour les degrés de la gamme, `null` sinon. Ne sert qu'aux cadences.
+
+**Lectures de la gamme en premier.** Quand une tonalité est active, les résultats de `identifyChords` sont réordonnés : ceux dont `inKey` est vrai passent devant, l'ordre actuel étant gardé à l'intérieur de chaque groupe (tri stable). Par exemple, en Do majeur, la même main donne Am7 (vi7) plutôt que C6 si les deux sont proposés. Fonction pure (`rankForKey(chords, key)`), sans effet sans tonalité.
+
+**Orthographe selon l'armure.** Quand une tonalité est active et que le réglage d'altérations est sur ♭/♯ (« auto ») :
+- la fondamentale s'écrit depuis la tonique et le degré (`spellDegree`) : en Mi majeur, G♯m (iii) et non A♭m ; en Fa majeur, B♭ (IV) ;
+- les notes de l'accord s'écrivent ensuite depuis la fondamentale comme aujourd'hui (`spellChordTone`), `simplifyNote` s'appliquant toujours ;
+- les touches hors accord (`pcName`, notes non reconnues, étiquettes du clavier) suivent l'armure.
+
+Les réglages ♯ et ♭ restent stricts, comme aujourd'hui. Sans tonalité active, rien ne change.
+
+**Affichage du degré.**
+- Carte principale de l'écran Piano : le degré (« V7 ») à côté ou sous le nom de l'accord, en gros, couleur d'accent ; en ambre (`--amber`) s'il est hors gamme. Attention : en paysage court, la carte est dimensionnée en `cqh`, il faut laisser de la marge.
+- Cartes « Autres possibilités » : le degré en petit.
+- Dictionnaire (« Accord → Notes ») : le degré de l'accord choisi, si une tonalité est active.
+- Pas de chiffrage des renversements (I6, I6/4) : la carte affiche déjà la basse.
+- `ChordAnnouncer` lit aussi le degré.
+
+**Réglage « Notation des degrés »** dans `SettingsDialog`, section musique, après les altérations : deux boutons accolés **Classique** (défaut) / **Jazz/pop**, avec un ⓘ qui montre la différence sur La mineur (classique : i, ii°, III, iv, V, VI, VII ; jazz/pop : i, ii°, ♭III, iv, V, ♭VI, ♭VII). Enregistré comme les autres réglages (`pianochordfinder.romanNotation`, valeurs `classical` | `jazz`) ; seule la tonalité n'est pas enregistrée.
+
+### Étape 2 — Historique et cadences (barre du clavier)
+
+```
+[ Do majeur ]   I → vi → IV → V   ·  Cadence parfaite      [Effacer]
+```
+
+**Historique.** À la place de la phrase d'aide, entre le bouton Tonalité et « Effacer » ; vide tant qu'aucune tonalité n'est active.
+- Un accord entre dans l'historique quand il reste affiché au moins ~300 ms (à régler au piano), pour ignorer les accords de passage. S'appuyer sur `shown` (affichage déjà retenu par `DISPLAY_HOLD_MS`) plutôt que sur le résultat brut.
+- Deux accords identiques de suite ne comptent qu'une fois ; un changement de renversement seul (C puis C/E) non plus. Les notes non reconnues sont ignorées, comme les accords joués pendant que la fenêtre de choix est ouverte.
+- On garde `rootPc` + `suffix`, pas le texte.
+- 8 accords gardés au plus ; on en affiche autant que la place le permet (3 ou 4 sur téléphone en portrait), les plus récents à droite.
+- En mode micro, vérifier que le suivi (`micTracker.js`) ne crée pas de doublons avec les relâchements et réattaques.
+
+**Cadences.** Lecture des 2 ou 3 derniers éléments de l'historique, par fonction et non par nom exact :
+- famille du V (V, V7, Vsus4, V9, V7♭9, vii°, viiø7…) → I ou i : **cadence parfaite**. Vsus4 → V → I compte comme une seule cadence parfaite ;
+- IV ou iv → I : **plagale** ;
+- famille du V → vi (VI en mineur) : **rompue** ;
+- ii(7) → V(7) → I : **ii – V – I** ;
+- arrêt sur le V : **demi-cadence**, seulement s'il est suivi d'un silence (toutes les touches relâchées) ; sinon, ne pas l'afficher.
+
+L'appli ne connaît ni la mesure ni la fin des phrases : elle reconnaît des **enchaînements**, et le texte ne prétend pas analyser la forme du morceau. Le badge (nom court de la cadence) s'affiche quelques secondes à droite de l'historique, puis s'efface.
+
+**Bouton « Effacer ».** Il efface les touches du clavier à l'écran **et** l'historique. Il est actif dès que l'un des deux n'est pas vide (aujourd'hui : seulement s'il y a des touches).
+
+### Textes (8 langues de `i18n.js`)
+
+- Supprimer `keyboard.hint` dans toutes les langues.
+- Ajouter, en clés `key.*` et `settings.*` : « Tonalité », « Majeur », « Mineur », « Armure », « …ou jouez la tonique au piano », « Hors gamme », les noms des cadences, « Notation des degrés », « Classique », « Jazz/pop » et l'ⓘ de ce réglage, plus un ⓘ dans la fenêtre de choix qui explique en quelques lignes les chiffres romains, la casse et la règle « sus, 7, 9 = même degré ».
+- Le nom de la tonique passe par `pcName` / `noteName` (Do en français, C en anglais, H en allemand…). Les chiffres romains et les signes ♭ ♯ ° ø + sont les mêmes dans toutes les langues.
+
+### Tests (Vitest)
+
+- `romanNumeral` : les 7 degrés en majeur et en mineur sur les 12 toniques, dans les deux notations ; les 12 intervalles chromatiques ; vii° sans ♯ en mineur classique ; chaque suffixe de `CHORD_TEMPLATES` a un suffixe affiché défini (comme `explorerLayout.test.js` vérifie que chaque template est placé) ; `inKey` sans tenir compte des notes absentes.
+- `rankForKey` : tri stable, sans effet sans tonalité.
+- Tonalité : tonique ↔ armure ↔ mode, dans les deux sens, les 15 armures, la règle « la dernière commande l'emporte », la tonique jouée (note seule, majeur, mineur, sus, diminué ignoré).
+- Orthographe selon l'armure, en mode auto seulement.
+- Historique et cadences sur des suites d'accords écrites à la main (Vsus4 → V → I, doublons, renversements).
+
+### Plus tard (pas décidé)
+
+- **Détection automatique de la tonalité** (profils de Krumhansl-Schmuckler sur les notes des dernières secondes), proposée avec un niveau de confiance et confirmée par l'utilisateur.
+- **Dominantes secondaires** : afficher « V/V », « V/ii »… plutôt que « II7 » hors gamme.
+- **Mode exercice** : l'appli propose une grille en degrés dans une tonalité et vérifie ce qu'on joue.
+- Modes (dorien, mixolydien…).
+
+### Au moment de l'implémentation
+
+Mettre à jour `CLAUDE.md` (architecture : tonalité, `romanNumeral`, `rankForKey`, historique, suppression de `keyboard.hint`) et `CHANGELOG.md` (`[Non publié]`), et retirer de ce fichier ce qui est publié.
+
+## Corrections d'affichage (indépendantes des degrés)
+
+### « Aucun piano connecté » en gris, pas en ambre
+
+**Constat :** au lancement, la ligne d'état affiche « Aucun piano connecté » en ambre, la couleur des avertissements, alors que rien ne s'est mal passé : l'utilisateur n'a encore rien branché.
+
+**Cause :** dans `ConnectionStatus` (`App.jsx`), cet état a la classe `midi-status--disconnected` (Web MIDI en `prompt`, ou `disconnected`), que `App.css` colore avec `--warn` (point et libellé).
+
+**À faire :** afficher cet état en neutre, comme `midi-status--virtual` (point `--txt-dim`, libellé `--txt-secondary`), dans les deux thèmes. Garder l'ambre et le rouge pour les vrais problèmes : `denied` / `unsupported` (rouge, `--err`), erreurs Bluetooth et micro, connexion perdue. Mettre à jour la phrase de `CLAUDE.md` qui décrit les couleurs de la ligne d'état si besoin.
+
+### Renversement de la même couleur que l'accord
+
+**Constat :** dans « C/E », la partie « /E » est en ambre, comme un avertissement.
+
+**Cause :** `.chord-card--primary .chord-inversion` et `.chord-card--secondary .chord-inversion` (`App.css`) utilisent `color: var(--amber)`.
+
+**À faire :** donner au renversement la couleur de la fondamentale de la même carte : `--txt-primary` sur la carte principale (blanc en thème foncé, texte foncé en thème clair), `--txt-secondary` sur les cartes « Autres possibilités » (en gardant leur `opacity` si elle sert à l'équilibre visuel). Le dictionnaire n'est pas concerné : son renversement est déjà de la couleur d'accent, comme le suffixe. Mettre à jour `CLAUDE.md`, qui cite les renversements parmi les usages de l'ambre (section Thèmes), et noter les deux corrections dans `CHANGELOG.md` (`[Non publié]`).
