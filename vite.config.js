@@ -121,5 +121,15 @@ export default defineConfig({
         ]
       }
     })
-  ]
+  ],
+  test: {
+    // Couverture (npm run test:coverage), lue par SonarQube Cloud dans coverage/lcov.info.
+    // Tout le code de src compte, même les fichiers qu'aucun test n'importe (composants React).
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{js,jsx}'],
+      exclude: ['src/**/*.test.js'],
+      reporter: ['lcov', 'text-summary']
+    }
+  }
 })
