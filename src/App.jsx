@@ -632,21 +632,23 @@ const IDLE_WHITE_KEYS = [0, 1, 2, 3, 4, 5, 6];
 const IDLE_BLACK_KEYS = [0, 1, 3, 4, 5];
 const IDLE_LIT_KEYS = [["c", 0], ["e", 2], ["g", 4]];
 const IDLE_FINGERS = [
-  { press: "c", x: 28, y: 120, angle: -22, length: 43, base: 13.5, tip: 11.5, thumb: true }, // pouce (Do)
+  { press: "c", x: 21.2, y: 120, angle: -18, length: 38.9, base: 12, tip: 11, thumb: true }, // pouce (Do)
   { press: null, x: 37, y: 96, angle: -12.7, length: 41, base: 13, tip: 10.5 }, // index (Ré)
   { press: "e", x: 49, y: 93, angle: -7, length: 41.3, base: 13.5, tip: 11 }, // majeur (Mi)
   { press: null, x: 61, y: 94, angle: -1.5, length: 39, base: 12.5, tip: 10 }, // annulaire (Fa)
   { press: "g", x: 72, y: 98, angle: 6.5, length: 35, base: 11, tip: 9 }, // auriculaire (Sol)
 ];
-// Paume ; à gauche, le creux entre le pouce et l’index
+// Paume. À gauche, le creux en U entre le pouce et l’index : la paume descend le long
+// de l’index, s’arrondit (arc), puis remonte en suivant le bord intérieur du pouce et
+// passe sous le pouce jusqu’au poignet.
 const IDLE_PALM =
-  "M32 100 C32 93 37 90 44 89 L67 89 C75 89 80 94 79 102 L77 118 C76 124 74 130 74 142 " +
-  "L40 142 C40 132 35 127 30 123 C26 119 26 113 31 108 Z";
+  "M30 98 C30 92 37 90 44 89 L67 89 C75 89 80 94 79 102 L77 118 C76 124 74 130 74 142 " +
+  "L26 142 L16 104 L20 104 L23.2 107.5 A3.4 3.4 0 0 0 30 107.5 Z";
 
 /** Contour d'un doigt : bout arrondi, base prolongée sous la paume. */
 function idleFingerPath({ length, base, tip, thumb }) {
   const r = tip / 2;
-  const under = thumb ? 2 : 8;
+  const under = thumb ? 24 : 8; // le pouce file jusqu’au poignet
   return `M${-base / 2} ${under} L${-base / 2} 0 L${-r} ${r - length} ` +
     `A${r} ${r} 0 0 1 ${r} ${r - length} L${base / 2} 0 L${base / 2} ${under} Z`;
 }
@@ -663,8 +665,6 @@ function IdleHandShape({ className }) {
         </g>
       ))}
       <path d={IDLE_PALM} />
-      {/* Gras du pouce : arrondit la jonction pouce / paume */}
-      <ellipse cx="31" cy="124" rx="9.5" ry="15" transform="rotate(-24 31 124)" />
     </g>
   );
 }
