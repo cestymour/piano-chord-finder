@@ -190,7 +190,7 @@ function useMIDI(callbacks) {
       else setMidiState({ status: state === "denied" ? "denied" : "prompt", devices: [] });
     };
 
-    (async () => {
+    void (async () => {
       try {
         permission = await navigator.permissions.query({ name: "midi" });
       } catch {

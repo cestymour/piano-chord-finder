@@ -171,7 +171,7 @@ function createBluetoothController({ setStatus, setError, setKnownDevice }) {
   const watchDisconnect = (device, attempt) => {
     ctx.stopWatching?.();
     const onDisconnected = () => {
-      if (attempt === ctx.attempt) autoReconnect(device, attempt);
+      if (attempt === ctx.attempt) void autoReconnect(device, attempt);
     };
     device.addEventListener("gattserverdisconnected", onDisconnected);
     ctx.stopWatching = () => device.removeEventListener("gattserverdisconnected", onDisconnected);

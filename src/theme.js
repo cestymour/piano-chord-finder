@@ -79,7 +79,7 @@ function linearToHex(rgb) {
 
 /** Luminance relative WCAG d'une couleur « #rrggbb ». */
 export function relativeLuminance(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => decode(parseInt(hex.slice(i, i + 2), 16) / 255));
+  const [r, g, b] = [1, 3, 5].map((i) => decode(Number.parseInt(hex.slice(i, i + 2), 16) / 255));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 

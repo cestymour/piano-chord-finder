@@ -211,8 +211,8 @@ function inkBox(roots, { textOnly = false } = {}) {
     const style = getComputedStyle(text);
     measureContext.font = `${style.fontSize} ${style.fontFamily}`;
     const ink = measureContext.measureText(text.textContent);
-    const baseline = parseFloat(text.getAttribute("y"));
-    const x = parseFloat(text.getAttribute("x"));
+    const baseline = Number.parseFloat(text.getAttribute("y"));
+    const x = Number.parseFloat(text.getAttribute("x"));
     add(
       x - ink.actualBoundingBoxLeft,
       baseline - ink.actualBoundingBoxAscent,

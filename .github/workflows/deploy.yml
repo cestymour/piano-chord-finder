@@ -8,15 +8,16 @@ on:
   # Permet de lancer le workflow manuellement depuis l'onglet Actions
   workflow_dispatch:
 
-# Permet aux actions de déployer sur GitHub Pages
+# Par défaut, lecture seule ; seul le job de déploiement reçoit les droits d'écriture
 permissions:
   contents: read      # Pour lire le contenu du dépôt
-  pages: write        # Pour déployer sur GitHub Pages
-  id-token: write     # Pour l'authentification OIDC nécessaire au déploiement
 
 jobs:
   # Job de compilation (build)
   build:
+    permissions:
+      contents: read
+      pages: read         # Pour actions/configure-pages
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -29,7 +30,7 @@ jobs:
           cache: 'npm'     # Active la mise en cache des dépendances npm
       
       - name: Install dependencies
-        run: npm install
+        run: npm ci # Versions exactes du package-lock.json
 
       - name: Run unit tests
         run: npm test # Un test en échec bloque le déploiement
@@ -48,6 +49,9 @@ jobs:
 
   # Job de déploiement
   deploy:
+    permissions:
+      pages: write        # Pour déployer sur GitHub Pages
+      id-token: write     # Pour l'authentification OIDC nécessaire au déploiement
     environment:
       name: github-pages      # Environnement de déploiement (standard pour GitHub Pages)
       url: ${{ steps.deployment.outputs.page_url }} # URL du site après déploiement
