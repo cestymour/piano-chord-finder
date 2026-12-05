@@ -2507,8 +2507,58 @@
 }
 
 .popup.key-picker {
+  position: relative;
   width: min(100%, 360px);
   gap: 10px;
+}
+
+/* Bulle d'aide du ⓘ : petite fenêtre posée sur le contenu, sous l'en-tête,
+   sans agrandir la fenêtre de tonalité (elle peut déborder dessous) ;
+   police système, plus légère que la mono pour un texte de plusieurs lignes */
+.key-picker__help {
+  position: absolute;
+  top: 48px;
+  left: 10px;
+  right: 10px;
+  z-index: 1;
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
+  padding: 10px 12px 10px 10px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-popup);
+  animation: info-in 0.15s ease;
+}
+
+.help-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.popup__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 1.1em;
+}
+
+/* Légende « symbole = sens » : le symbole dans la police des chiffres romains */
+.help-text__sym {
+  font-family: var(--font-roman);
+  font-weight: 600;
+  color: var(--txt-primary);
+}
+
+.key-picker__help .popup__text {
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.popup__list li::marker {
+  color: var(--accent);
 }
 
 .key-picker__header {
@@ -2516,6 +2566,37 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  min-height: 32px;
+}
+
+/* Croix en haut à droite, comme dans les paramètres, dans la hauteur de l'en-tête */
+.key-picker__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+/* Valider : style « sélectionné » ; grisé sans tonique */
+.key-picker__validate {
+  min-height: 40px;
+  min-width: 160px;
+  padding: 0 20px;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  color: var(--sel-fg);
+  background: var(--sel-bg);
+  border: 1px solid var(--sel-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key-picker__validate:disabled {
+  color: var(--txt-dim);
+  background: transparent;
+  border-color: var(--border-subtle);
+  cursor: default;
 }
 
 .key-picker__body,
@@ -2594,7 +2675,9 @@
   }
 
   .popup-zone.popup-zone--key > .popup {
-    position: static;
+    position: relative;
+    top: auto;
+    left: auto;
     translate: none;
   }
 
@@ -2602,6 +2685,28 @@
     width: min(100%, 560px);
     gap: 6px;
     padding: 8px 12px;
+  }
+
+  .key-picker__header {
+    min-height: 28px;
+  }
+
+  .key-picker__close {
+    top: 8px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .key-picker__validate {
+    min-height: 34px;
+  }
+
+  /* La fenêtre défile elle-même ici : la bulle d'aide reste dans ses limites */
+  .key-picker__help {
+    top: 40px;
+    bottom: 8px;
+    max-height: none;
   }
 
   .key-picker__body {
@@ -3040,7 +3145,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .popup { animation: none; }
+  .popup,
+  .key-picker__help { animation: none; }
 }
 
 /* Paysage peu haut : pas d'espace libre en haut, la fenêtre se centre sur l'écran */

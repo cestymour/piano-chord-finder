@@ -439,6 +439,47 @@ function PopupInfoButton({ title, tone, children }) {
   );
 }
 
+/** Puce de légende « symbole = sens » : le symbole (avant le premier « = ») ressort. */
+function LegendItem({ text }) {
+  const at = text.indexOf(" = ");
+  if (at < 0) return text;
+  return (
+    <>
+      <span className="help-text__sym">{text.slice(0, at)}</span>
+      {" = "}
+      {text.slice(at + 3)}
+    </>
+  );
+}
+
+/**
+ * Texte d'aide : chaque ligne (« \n » dans la traduction) est un paragraphe, sauf
+ * celles qui commencent par « • », regroupées en liste à puces. Les puces sont
+ * réservées aux vraies énumérations : trop de puces se lisent aussi mal qu'un bloc.
+ */
+function HelpText({ text }) {
+  const blocks = [];
+  for (const line of text.split("\n")) {
+    const item = line.startsWith("• ") ? line.slice(2) : null;
+    const last = blocks[blocks.length - 1];
+    if (item === null) blocks.push(line);
+    else if (Array.isArray(last)) last.push(item);
+    else blocks.push([item]);
+  }
+  if (blocks.length === 1 && !Array.isArray(blocks[0])) return <p className="popup__text">{text}</p>;
+  return (
+    <div className="help-text">
+      {blocks.map((block, i) => (Array.isArray(block)
+        ? (
+          <ul key={i} className="popup__text popup__list">
+            {block.map((item, j) => <li key={j}><LegendItem text={item} /></li>)}
+          </ul>
+        )
+        : <p key={i} className="popup__text">{block}</p>))}
+    </div>
+  );
+}
+
 /** Libellé court suivi d'un bouton ⓘ ; l'explication (children) s'ouvre en fenêtre. */
 function InfoTip({ label, children, tone }) {
   return (
@@ -1139,19 +1180,48 @@ function KeySignatureStaff({ signature, label }) {
  * même état (tonique, mode, armure) : toucher une tonique, régler l'armure, ou
  * jouer la tonique au piano (géré par ChordIdentifier, fenêtre ouverte).
  */
-function KeyPicker({ picker, onTonic, onMode, onSignature }) {
-  const { t, noteName } = useI18n();
+function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel }) {
+  const { t, noteName, keyName } = useI18n();
   const helpId = useId();
   const [helpOpen, setHelpOpen] = useState(false);
   const tonality = pickerKey(picker);
   const { mode, signature } = picker;
+
+  // La bulle d'aide se ferme au toucher ailleurs (son bouton excepté) ou sur Échap ;
+  // Échap est intercepté en capture pour ne pas fermer aussi la fenêtre de tonalité.
+  useEffect(() => {
+    if (!helpOpen) return;
+    const onPointerDown = (e) => {
+      if (e.target.closest?.(`#${CSS.escape(helpId)}, [aria-controls="${CSS.escape(helpId)}"]`)) return;
+      setHelpOpen(false);
+    };
+    const onKeyDown = (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      setHelpOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [helpOpen, helpId]);
+
   return (
     <div id={KEY_PICKER_ID} className="popup key-picker" role="group" aria-label={t("key.title")}>
       <div className="key-picker__header">
         <p className="popup__title">{t("key.title")}</p>
         <InfoButton open={helpOpen} onToggle={() => setHelpOpen((o) => !o)} bubbleId={helpId} />
       </div>
-      {helpOpen && <p id={helpId} className="popup__text">{t("key.help")}</p>}
+      {/* Croix : ferme sans garder de tonalité (Valider la garde) */}
+      <button type="button" className="settings__close key-picker__close" onClick={onCancel} aria-label={t("key.cancel")}>✕</button>
+      {helpOpen && (
+        <div id={helpId} className="key-picker__help">
+          <HelpText text={t("key.help")} />
+        </div>
+      )}
 
       <div className="key-picker__body">
         <div className="key-picker__choose">
@@ -1214,6 +1284,17 @@ function KeyPicker({ picker, onTonic, onMode, onSignature }) {
       </div>
 
       <p className="key-picker__play">{t("key.play")}</p>
+
+      {/* Valider : grisé tant qu'aucune tonique n'est choisie, puis nomme la tonalité */}
+      <button
+        type="button"
+        className="key-picker__validate"
+        disabled={!tonality}
+        onClick={onValidate}
+        aria-label={tonality ? `${t("key.validate")} : ${keyName(tonality)}` : t("key.validate")}
+      >
+        {tonality ? <>✓ {withAccidentals(keyName(tonality))}</> : t("key.validate")}
+      </button>
     </div>
   );
 }
@@ -1221,6 +1302,7 @@ function KeyPicker({ picker, onTonic, onMode, onSignature }) {
 /**
  * Bouton « Tonalité » : éteint, il ouvre la fenêtre de choix (vide) ; actif
  * (une tonique est choisie), il affiche la tonalité et un toucher la désactive.
+ * Fenêtre ouverte, il valide le choix (comme le bouton Valider).
  */
 function KeyButton({ tonality, open, onClick }) {
   const { t, keyName } = useI18n();
@@ -1231,7 +1313,11 @@ function KeyButton({ tonality, open, onClick }) {
       aria-pressed={Boolean(tonality)}
       aria-expanded={open}
       aria-controls={KEY_PICKER_ID}
-      aria-label={tonality ? t("key.active").replace("{key}", keyName(tonality)) : t("key.choose")}
+      aria-label={
+        open
+          ? (tonality ? `${t("key.validate")} : ${keyName(tonality)}` : t("settings.close"))
+          : (tonality ? t("key.active").replace("{key}", keyName(tonality)) : t("key.choose"))
+      }
       onClick={onClick}
     >
       {tonality ? (
@@ -2425,12 +2511,22 @@ export default function ChordIdentifier() {
     }
   }
 
+  // Sans tonalité : degrés et historique effacés, fenêtre fermée
+  const turnKeyOff = () => {
+    setKeyPicker(EMPTY_KEY_PICKER);
+    setProgression(EMPTY_PROGRESSION);
+    closeKeyPicker();
+  };
+
   const onKeyButton = () => {
-    // Tonalité active : un toucher la désactive (degrés et historique effacés)
-    if (tonality || keyPickerOpen) {
-      setKeyPicker(EMPTY_KEY_PICKER);
-      setProgression(EMPTY_PROGRESSION);
+    // Fenêtre ouverte : le bouton valide le choix (il garde la tonalité choisie)
+    if (keyPickerOpen) {
       closeKeyPicker();
+      return;
+    }
+    // Tonalité active, fenêtre fermée : un toucher la désactive
+    if (tonality) {
+      turnKeyOff();
       return;
     }
     // Fenêtre vide ; les touches déjà enfoncées à l'ouverture ne choisissent rien
@@ -2577,6 +2673,8 @@ export default function ChordIdentifier() {
             onTonic={(pc) => setKeyPicker((p) => chooseTonic(p, pc))}
             onMode={(m) => setKeyPicker((p) => setKeyMode(p, m))}
             onSignature={(delta) => setKeyPicker((p) => stepSignature(p, delta))}
+            onValidate={closeKeyPicker}
+            onCancel={turnKeyOff}
           />
         )}
 
