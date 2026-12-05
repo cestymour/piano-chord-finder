@@ -514,6 +514,47 @@ function Switch({ checked, onChange, labelledBy }) {
   );
 }
 
+/**
+ * Choix entre 2 ou 3 positions : un rail en pilule, des options de même largeur,
+ * et une pilule (le choix) qui glisse sous l'option choisie.
+ * options : [{ value, content, label?, lang? }] ; label sert d'aria-label et de
+ * title quand content n'est pas du texte (icône, symbole, drapeau).
+ * columns : options par ligne (toutes sur une ligne par défaut) ; sur plusieurs
+ * lignes, la pilule se déplace aussi d'une ligne à l'autre.
+ */
+function PillSwitch({ options, value, onChange, labelledBy, variant = "text", className = "", columns = options.length }) {
+  const index = Math.max(0, options.findIndex((opt) => opt.value === value));
+  return (
+    <div
+      className={`pill-switch pill-switch--${variant}${className ? ` ${className}` : ""}`}
+      style={{
+        "--pill-cols": columns,
+        "--pill-rows": Math.ceil(options.length / columns),
+        "--pill-col": index % columns,
+        "--pill-row": Math.floor(index / columns),
+      }}
+      role="group"
+      aria-labelledby={labelledBy}
+    >
+      <span className="pill-switch__thumb" aria-hidden="true" />
+      {options.map((opt) => (
+        <button
+          key={opt.value}
+          type="button"
+          lang={opt.lang}
+          className={`pill-switch__option${opt.value === value ? " pill-switch__option--active" : ""}`}
+          aria-pressed={opt.value === value}
+          aria-label={opt.label}
+          title={opt.label}
+          onClick={() => onChange(opt.value)}
+        >
+          {opt.content}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const USB_TEXT_KEYS = { denied: "usb.denied", unsupported: "usb.unsupported", prompt: "usb.prompt" };
 
 /** Symbole USB (trident) : rond à la base, flèche au centre, branches rond et carré. */
@@ -1351,19 +1392,14 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
               );
             })}
           </div>
-          <div className="settings__segmented settings__segmented--text key-picker__modes" role="group">
-            {["major", "minor"].map((m) => (
-              <button
-                key={m}
-                type="button"
-                className={`settings__choice${mode === m ? " settings__choice--active" : ""}`}
-                aria-pressed={mode === m}
-                onClick={() => onMode(m)}
-              >
-                {t(`key.${m}`)}
-              </button>
-            ))}
-          </div>
+          {/* Majeur / Mineur : interrupteur à deux positions, la pilule glisse
+              sous le mot choisi */}
+          <PillSwitch
+            className="key-picker__modes"
+            options={["major", "minor"].map((m) => ({ value: m, content: t(`key.${m}`) }))}
+            value={mode}
+            onChange={onMode}
+          />
         </div>
 
         {/* Armure : ‹ › de 7♭ à 7♯, dessinée sur une portée */}
@@ -2209,21 +2245,19 @@ function SettingsDialog({
 
         <div className="settings__row">
           <span className="settings__label" id="settings-language">{t("settings.language")}</span>
-          <div className="settings__choices settings__choices--flags" role="group" aria-labelledby="settings-language">
-            {LANGUAGES.map((lang) => (
-              <button
-                key={lang.code}
-                lang={lang.code}
-                className={`settings__choice${language === lang.code ? " settings__choice--active" : ""}`}
-                onClick={() => onLanguageChange(lang.code)}
-                aria-pressed={language === lang.code}
-                aria-label={lang.name}
-                title={lang.name}
-              >
-                <span className="settings__flag" aria-hidden="true">{FLAGS[lang.code]}</span>
-              </button>
-            ))}
-          </div>
+          <PillSwitch
+            variant="flags"
+            columns={4}
+            labelledBy="settings-language"
+            options={LANGUAGES.map((lang) => ({
+              value: lang.code,
+              lang: lang.code,
+              label: lang.name,
+              content: <span className="settings__flag" aria-hidden="true">{FLAGS[lang.code]}</span>,
+            }))}
+            value={language}
+            onChange={onLanguageChange}
+          />
         </div>
 
         <div className="settings__row settings__row--inline">
@@ -2238,20 +2272,13 @@ function SettingsDialog({
             </PopupInfoButton>
           </span>
           {/* Son coupé / activé : haut-parleur barré ou haut-parleur qui sonne */}
-          <div className="settings__segmented settings__segmented--icons" role="group" aria-labelledby="settings-sound">
-            {SOUND_OPTIONS.map(({ value, icon, labelKey }) => (
-              <button
-                key={value}
-                className={`settings__choice${sound === value ? " settings__choice--active" : ""}`}
-                onClick={() => onSoundChange(value)}
-                aria-pressed={sound === value}
-                aria-label={t(labelKey)}
-                title={t(labelKey)}
-              >
-                {icon}
-              </button>
-            ))}
-          </div>
+          <PillSwitch
+            variant="icons"
+            labelledBy="settings-sound"
+            options={SOUND_OPTIONS.map(({ value, icon, labelKey }) => ({ value, content: icon, label: t(labelKey) }))}
+            value={sound}
+            onChange={onSoundChange}
+          />
         </div>
 
         <div className="settings__row">
@@ -2261,25 +2288,24 @@ function SettingsDialog({
               {/* ♭/♯ : noms fixes et notes simplifiées ; ♯ / ♭ : orthographe théorique */}
               <PopupInfoButton title={t("settings.accidentals")}>{t("settings.accidentalsHint")}</PopupInfoButton>
             </span>
-            <div className="settings__segmented" role="group" aria-labelledby="settings-accidentals">
-              {ACCIDENTAL_OPTIONS.map((opt) => (
-                <button
-                  key={opt.value}
-                  className={`settings__choice${opt.wide ? " settings__choice--wide" : ""}${accidentals === opt.value ? " settings__choice--active" : ""}`}
-                  onClick={() => onAccidentalsChange(opt.value)}
-                  aria-pressed={accidentals === opt.value}
-                  aria-label={t(opt.labelKey)}
-                  title={t(opt.labelKey)}
-                >
-                  <span className="settings__symbol" aria-hidden="true">
+            <PillSwitch
+              variant="symbols"
+              labelledBy="settings-accidentals"
+              options={ACCIDENTAL_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label: t(opt.labelKey),
+                content: (
+                  <span className={`settings__symbol${opt.wide ? " settings__symbol--small" : ""}`} aria-hidden="true">
                     {/* Le ♭ de la police de secours est dessiné plus petit que le ♯ : agrandi */}
                     {opt.symbol.split(/(♭)/).map((part, i) =>
                       part === "♭" ? <span key={i} className="settings__flat">♭</span> : part
                     )}
                   </span>
-                </button>
-              ))}
-            </div>
+                ),
+              }))}
+              value={accidentals}
+              onChange={onAccidentalsChange}
+            />
           </div>
         </div>
 
@@ -2289,18 +2315,12 @@ function SettingsDialog({
               <span className="settings__label" id="settings-roman">{t("settings.romanNotation")}</span>
               <PopupInfoButton title={t("settings.romanNotation")}>{t("settings.romanNotationHint")}</PopupInfoButton>
             </span>
-            <div className="settings__segmented settings__segmented--text" role="group" aria-labelledby="settings-roman">
-              {ROMAN_NOTATION_OPTIONS.map(({ value, labelKey }) => (
-                <button
-                  key={value}
-                  className={`settings__choice${romanNotation === value ? " settings__choice--active" : ""}`}
-                  onClick={() => onRomanNotationChange(value)}
-                  aria-pressed={romanNotation === value}
-                >
-                  {t(labelKey)}
-                </button>
-              ))}
-            </div>
+            <PillSwitch
+              labelledBy="settings-roman"
+              options={ROMAN_NOTATION_OPTIONS.map(({ value, labelKey }) => ({ value, content: t(labelKey) }))}
+              value={romanNotation}
+              onChange={onRomanNotationChange}
+            />
           </div>
         </div>
 
@@ -2320,20 +2340,13 @@ function SettingsDialog({
 
         <div className="settings__row settings__row--inline">
           <span className="settings__label" id="settings-theme">{t("settings.theme")}</span>
-          <div className="settings__segmented settings__segmented--icons" role="group" aria-labelledby="settings-theme">
-            {THEME_OPTIONS.map(({ value, icon, labelKey }) => (
-              <button
-                key={value}
-                className={`settings__choice${theme === value ? " settings__choice--active" : ""}`}
-                onClick={() => onThemeChange(value)}
-                aria-pressed={theme === value}
-                aria-label={t(labelKey)}
-                title={t(labelKey)}
-              >
-                {icon}
-              </button>
-            ))}
-          </div>
+          <PillSwitch
+            variant="icons"
+            labelledBy="settings-theme"
+            options={THEME_OPTIONS.map(({ value, icon, labelKey }) => ({ value, content: icon, label: t(labelKey) }))}
+            value={theme}
+            onChange={onThemeChange}
+          />
         </div>
 
         <div className="settings__row settings__row--inline">
