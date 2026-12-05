@@ -6,6 +6,11 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+### Corrigé
+
+- **« Aucun piano connecté »** s’affiche en gris, et non plus en ambre : au lancement, rien ne s’est mal passé. L’ambre et le rouge restent pour les vrais problèmes (accès refusé, connexion perdue, erreurs).
+- **Renversements** : dans « C/E », la basse « /E » prend la couleur de l’accord au lieu de l’ambre, qui fait penser à un avertissement.
+
 ## [1.4.0] — 2026-12-04
 
 ### Ajouté

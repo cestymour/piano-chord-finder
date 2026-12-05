@@ -309,8 +309,9 @@
    }
    .midi-status--connected .midi-label { color: var(--ok); }
    
-   .midi-status--disconnected .midi-dot  { background: var(--warn); }
-   .midi-status--disconnected .midi-label { color: var(--warn); }
+   /* Aucun piano branché (au lancement) : état neutre, rien ne s'est mal passé */
+   .midi-status--disconnected .midi-dot  { background: var(--txt-dim); }
+   .midi-status--disconnected .midi-label { color: var(--txt-secondary); }
    
    .midi-status--denied .midi-dot  { background: var(--err); }
    .midi-status--denied .midi-label { color: var(--err); }
@@ -664,7 +665,7 @@
      font-family: var(--font-display);
      font-size: clamp(1.2rem, 6vw, 2rem);
      font-weight: 300;
-     color: var(--amber);
+     color: var(--txt-primary);
      align-self: flex-end;
      padding-bottom: 6px;
      margin-left: 4px;
@@ -835,7 +836,7 @@
      font-family: var(--font-display);
      font-size: 0.85rem;
      font-weight: 300;
-     color: var(--amber);
+     color: var(--txt-secondary);
      opacity: 0.7;
      align-self: flex-end;
      padding-bottom: 2px;
