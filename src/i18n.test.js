@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CHORD_TEMPLATES, CHORD_TEMPLATE_GROUPS } from "./chords.js";
+import { CHORD_TEMPLATES, CHORD_TEMPLATE_GROUPS, makeKey } from "./chords.js";
 import {
   CHORD_TYPE_NAMES,
   DEFAULT_LANGUAGE,
@@ -32,6 +32,27 @@ describe("traductions complètes", () => {
         expect(value).not.toMatch(/[A-G]#/);
       }
     }
+  });
+});
+
+describe("tonalité", () => {
+  test("nom de la tonalité, forme longue et courte, selon la langue", () => {
+    const dMajor = makeKey(2, "major");
+    const aMinor = makeKey(0, "minor");
+    const bFlatMinor = makeKey(-5, "minor");
+    expect(createI18n("fr", "auto").keyName(dMajor)).toBe("Ré majeur");
+    expect(createI18n("fr", "auto").keyName(aMinor)).toBe("la mineur");
+    expect(createI18n("fr", "auto").keyName(aMinor, true)).toBe("la");
+    expect(createI18n("en", "auto").keyName(aMinor)).toBe("A minor");
+    expect(createI18n("en", "auto").keyName(aMinor, true)).toBe("Am");
+    expect(createI18n("de", "auto").keyName(bFlatMinor)).toBe("b-Moll");
+    expect(createI18n("de", "auto").keyName(makeKey(5, "major"))).toBe("H-Dur");
+  });
+
+  test("touches hors accord selon la tonalité active (mode ♭/♯)", () => {
+    expect(createI18n("fr", "auto", makeKey(4, "major")).pcName(8)).toBe("Sol♯");
+    expect(createI18n("fr", "auto").pcName(8)).toBe("La♭");
+    expect(createI18n("fr", "flat", makeKey(4, "major")).pcName(8)).toBe("La♭");
   });
 });
 

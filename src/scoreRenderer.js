@@ -123,6 +123,54 @@ export function drawChordScore(VF, element, staves, colors) {
   return { width: width / STAVE_SPACING, height: height / STAVE_SPACING };
 }
 
+// Armures dans l'écriture de VexFlow (tonalité majeure), de 7♭ à 7♯
+const KEY_SIGNATURE_SPECS = ["Cb", "Gb", "Db", "Ab", "Eb", "Bb", "F", "C", "G", "D", "A", "E", "B", "F#", "C#"];
+
+/**
+ * Dessine dans `element` (vidé d'abord) une portée en clé de sol portant
+ * l'armure seule (`signature` : -7 = 7♭ … +7 = 7♯), recadrée comme la portée
+ * de l'accord. `colors` : { line, note } (lignes, puis clé et altérations).
+ * Renvoie la taille du dessin en interlignes ({ width, height }).
+ */
+export function drawKeySignature(VF, element, signature, colors) {
+  const { Renderer, Stave, BarlineType } = VF;
+  element.replaceChildren();
+
+  const renderer = new Renderer(element, Renderer.Backends.SVG);
+  renderer.resize(220, 300);
+  const ctx = renderer.getContext();
+  ctx.setFillStyle(colors.note);
+  ctx.setStrokeStyle(colors.line);
+
+  const stave = new Stave(0, 120, 200, { spacingBetweenLinesPx: STAVE_SPACING });
+  stave.addClef("treble");
+  if (signature) stave.addKeySignature(KEY_SIGNATURE_SPECS[signature + 7]);
+  stave.setBegBarType(BarlineType.NONE);
+  stave.setEndBarType(BarlineType.NONE);
+  stave.setContext(ctx).draw();
+
+  const svg = element.querySelector("svg");
+  // Lignes de la couleur des lignes, glyphes (clé, altérations) de celle des notes
+  for (const line of svg.querySelectorAll("path")) line.setAttribute("stroke", colors.line);
+  // Lignes coupées juste après la dernière altération (ou la clé)
+  const end = inkBox([svg], { textOnly: true }).right + 2 * STAVE_TAIL;
+  for (const line of svg.querySelectorAll(".vf-stave path")) {
+    line.setAttribute("d", line.getAttribute("d").replace(/L[\d.-]+ /, `L${end} `));
+  }
+
+  const box = inkBox([svg]);
+  const x = box.left - MARGIN;
+  const y = box.top - MARGIN;
+  const width = box.right - box.left + 2 * MARGIN;
+  const height = box.bottom - box.top + 2 * MARGIN;
+  svg.setAttribute("viewBox", `${x} ${y} ${width} ${height}`);
+  svg.removeAttribute("width");
+  svg.removeAttribute("height");
+  svg.style.removeProperty("width");
+  svg.style.removeProperty("height");
+  return { width: width / STAVE_SPACING, height: height / STAVE_SPACING };
+}
+
 let measureContext = null;
 
 /**
@@ -133,7 +181,7 @@ let measureContext = null;
  * Leur étendue vient donc de l'encre du glyphe (measureText), mesurée depuis
  * leur point d'ancrage (attributs x et y).
  */
-function inkBox(roots) {
+function inkBox(roots, { textOnly = false } = {}) {
   measureContext ??= document.createElement("canvas").getContext("2d");
   const box = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
   const add = (left, top, right, bottom) => {
@@ -145,7 +193,7 @@ function inkBox(roots) {
   const all = (selector) => roots.flatMap((root) => [...root.querySelectorAll(selector)]);
   // Les rectangles transparents (zones de clic de VexFlow) ne comptent pas :
   // avec des parenthèses, celui de l'accord fait toute la hauteur du dessin
-  for (const shape of all("path, rect")) {
+  for (const shape of textOnly ? [] : all("path, rect")) {
     if (shape.getAttribute("opacity") === "0") continue;
     const b = shape.getBBox();
     add(b.x, b.y, b.x + b.width, b.y + b.height);

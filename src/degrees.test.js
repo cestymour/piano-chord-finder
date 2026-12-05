@@ -1,0 +1,216 @@
+// Tonalité et degrés en chiffres romains (chords.js) : tonique d'une armure,
+// orthographe selon l'armure, romanNumeral, rankForKey.
+import { describe, expect, test } from "vitest";
+import {
+  CHORD_TEMPLATES,
+  DEGREE_SUFFIXES,
+  buildChordVoicing,
+  buildPendingNotePairs,
+  describeVoicing,
+  englishNoteName,
+  identifyChords,
+  keyTonic,
+  makeKey,
+  rankForKey,
+  romanNumeral,
+  romanText,
+  spellPc,
+} from "./chords.js";
+
+const template = (suffix) => CHORD_TEMPLATES.find((tpl) => tpl.suffix === suffix);
+/** Accord du dictionnaire (état fondamental), comme identifyChords le décrit. */
+const chordOf = (rootPc, suffix, key = null) => {
+  const tpl = template(suffix);
+  return describeVoicing(rootPc, tpl, buildChordVoicing(rootPc, tpl), "auto", key);
+};
+const degreeText = (rootPc, suffix, key, notation = "classical") => romanText(romanNumeral(chordOf(rootPc, suffix), key, notation));
+
+const C_MAJOR = makeKey(0, "major");
+const A_MINOR = makeKey(0, "minor");
+
+describe("keyTonic : tonique d'une armure", () => {
+  test("les 15 armures en majeur et en mineur", () => {
+    const major = [];
+    const minor = [];
+    for (let s = -7; s <= 7; s++) {
+      major.push(englishNoteName(keyTonic(s, "major")));
+      minor.push(englishNoteName(keyTonic(s, "minor")));
+    }
+    expect(major).toEqual(["C♭", "G♭", "D♭", "A♭", "E♭", "B♭", "F", "C", "G", "D", "A", "E", "B", "F♯", "C♯"]);
+    expect(minor).toEqual(["A♭", "E♭", "B♭", "F", "C", "G", "D", "A", "E", "B", "F♯", "C♯", "G♯", "D♯", "A♯"]);
+  });
+
+  test("makeKey : classe de hauteur de la tonique", () => {
+    expect(makeKey(2, "major").tonicPc).toBe(2);
+    expect(makeKey(-6, "minor").tonicPc).toBe(3);
+    expect(makeKey(-7, "major").tonicPc).toBe(11);
+  });
+});
+
+describe("romanNumeral", () => {
+  // Accords naturels (triades et septièmes) de chaque tonalité, sur les 12 toniques
+  const MAJOR_TRIADS = [[0, ""], [2, "m"], [4, "m"], [5, ""], [7, ""], [9, "m"], [11, "dim"]];
+  const MAJOR_SEVENTHS = [[0, "maj7"], [2, "m7"], [4, "m7"], [5, "maj7"], [7, "7"], [9, "m7"], [11, "m7♭5"]];
+  const MINOR_TRIADS = [[0, "m"], [2, "dim"], [3, ""], [5, "m"], [7, ""], [8, ""], [10, ""], [11, "dim"]];
+
+  test.each([-7, -5, -3, -1, 0, 1, 2, 4, 6, 7])("majeur, armure %i : I ii iii IV V vi vii° et leurs septièmes", (s) => {
+    const key = makeKey(s, "major");
+    for (const notation of ["classical", "jazz"]) {
+      expect(MAJOR_TRIADS.map(([i, suf]) => degreeText((key.tonicPc + i) % 12, suf, key, notation)))
+        .toEqual(["I", "ii", "iii", "IV", "V", "vi", "vii°"]);
+      expect(MAJOR_SEVENTHS.map(([i, suf]) => degreeText((key.tonicPc + i) % 12, suf, key, notation)))
+        .toEqual(["Imaj7", "ii7", "iii7", "IVmaj7", "V7", "vi7", "viiø7"]);
+    }
+    for (const [i, suf] of [...MAJOR_TRIADS, ...MAJOR_SEVENTHS]) {
+      expect(romanNumeral(chordOf((key.tonicPc + i) % 12, suf), key).inKey).toBe(true);
+    }
+  });
+
+  test.each([-6, -3, 0, 1, 3, 5])("mineur, armure %i : classique et jazz/pop", (s) => {
+    const key = makeKey(s, "minor");
+    const texts = (notation) => MINOR_TRIADS.map(([i, suf]) => degreeText((key.tonicPc + i) % 12, suf, key, notation));
+    expect(texts("classical")).toEqual(["i", "ii°", "III", "iv", "V", "VI", "VII", "vii°"]);
+    expect(texts("jazz")).toEqual(["i", "ii°", "♭III", "iv", "V", "♭VI", "♭VII", "vii°"]);
+    for (const [i, suf] of MINOR_TRIADS) expect(romanNumeral(chordOf((key.tonicPc + i) % 12, suf), key).inKey).toBe(true);
+    // v mineur (sans la sensible) reste dans la gamme
+    expect(romanNumeral(chordOf((key.tonicPc + 7) % 12, "m"), key).inKey).toBe(true);
+  });
+
+  test("les 12 intervalles chromatiques (accords majeurs)", () => {
+    const all = (key, notation) => Array.from({ length: 12 }, (_, i) => degreeText(i, "", key, notation));
+    const major = ["I", "♭II", "II", "♭III", "III", "IV", "♯IV", "V", "♭VI", "VI", "♭VII", "VII"];
+    expect(all(C_MAJOR, "classical")).toEqual(major);
+    expect(all(C_MAJOR, "jazz")).toEqual(major);
+    expect(all(makeKey(-3, "minor"), "jazz")).toEqual(major); // do mineur, jazz : comme en majeur
+    const aMinor = (i) => degreeText((9 + i) % 12, "", A_MINOR, "classical");
+    expect(Array.from({ length: 12 }, (_, i) => aMinor(i)))
+      .toEqual(["I", "♭II", "II", "III", "♯III", "IV", "♯IV", "V", "VI", "♯VI", "VII", "♯VII"]);
+  });
+
+  test("vii° sans ♯ sur la sensible en mineur classique, ♯vii ailleurs", () => {
+    expect(degreeText(8, "dim", A_MINOR)).toBe("vii°");
+    expect(degreeText(8, "m7♭5", A_MINOR)).toBe("viiø7");
+    expect(degreeText(8, "dim7", A_MINOR)).toBe("vii°7");
+    expect(degreeText(8, "m", A_MINOR)).toBe("♯vii");
+  });
+
+  test.each([
+    [0, "", "I"], [2, "m", "ii"], [2, "m7", "ii7"], [7, "7", "V7"], [0, "maj7", "Imaj7"],
+    [7, "sus4", "Vsus4"], [7, "7sus4", "V7sus4"], [11, "dim", "vii°"], [11, "m7♭5", "viiø7"],
+    [11, "dim7", "vii°7"], [4, "aug", "III+"], [9, "m9", "vi9"], [7, "7♭9", "V7♭9"],
+    [7, "9", "V9"], [0, "6/9", "I6/9"], [2, "m6", "ii6"], [10, "", "♭VII"], [8, "", "♭VI"], [5, "m", "iv"],
+  ])("en Do : pc %i %s → %s", (pc, suffix, expected) => {
+    expect(degreeText(pc, suffix, C_MAJOR)).toBe(expected);
+  });
+
+  test("Am(maj7) en la mineur : i(maj7)", () => {
+    expect(degreeText(9, "mM7", A_MINOR)).toBe("i(maj7)");
+  });
+
+  test("chaque type d'accord a un suffixe de degré", () => {
+    expect(Object.keys(DEGREE_SUFFIXES).sort()).toEqual(CHORD_TEMPLATES.map((tpl) => tpl.suffix).sort());
+  });
+
+  test("le renversement ne change pas le degré", () => {
+    const cOverE = identifyChords([64, 67, 72], "auto", { key: C_MAJOR })[0];
+    expect(cOverE.chordName).toBe("C/E");
+    expect(romanText(romanNumeral(cOverE, C_MAJOR))).toBe("I");
+  });
+
+  test("hors gamme : fondamentale hors gamme, ou type inattendu", () => {
+    expect(romanNumeral(chordOf(10, ""), C_MAJOR).inKey).toBe(false); // B♭ = ♭VII
+    expect(romanNumeral(chordOf(5, "m"), C_MAJOR).inKey).toBe(false); // Fm = iv
+    expect(romanNumeral(chordOf(2, "7"), C_MAJOR).inKey).toBe(false); // D7 (F♯)
+    expect(romanNumeral(chordOf(2, "7"), C_MAJOR).func).toBe(null);
+  });
+
+  test("inKey ne compte pas les notes facultatives absentes", () => {
+    // G7 sans quinte en Do, puis Dm7 sans quinte : la quinte absente ne compte pas
+    const g7 = identifyChords([67, 71, 77], "auto", { key: C_MAJOR }).find((c) => c.chordName === "G7");
+    expect(g7.noteIntervalPairs.some((p) => p.missing)).toBe(true);
+    expect(romanNumeral(g7, C_MAJOR).inKey).toBe(true);
+    // C7 sans quinte en Fa majeur (1♭) : dans la gamme ; avec un Fa♯ ajouté, non
+    const c7 = identifyChords([60, 64, 70], "auto", { key: makeKey(-1, "major") })[0];
+    expect(romanNumeral(c7, makeKey(-1, "major")).inKey).toBe(true);
+  });
+
+  test("élément d'historique (sans tableau des notes) : degrés obligatoires du type", () => {
+    expect(romanNumeral({ rootPc: 7, suffix: "7" }, C_MAJOR).inKey).toBe(true);
+    expect(romanNumeral({ rootPc: 10, suffix: "" }, C_MAJOR).inKey).toBe(false);
+    expect(romanText(romanNumeral({ rootPc: 11, suffix: "m7♭5" }, C_MAJOR))).toBe("viiø7");
+  });
+
+  test("fonctions des degrés de la gamme", () => {
+    const func = (pc, suffix, key = C_MAJOR) => romanNumeral(chordOf(pc, suffix), key).func;
+    expect([func(0, ""), func(9, "m"), func(4, "m")]).toEqual(["tonic", "tonic", "tonic"]);
+    expect([func(5, ""), func(2, "m")]).toEqual(["subdominant", "subdominant"]);
+    expect([func(7, "7"), func(11, "dim")]).toEqual(["dominant", "dominant"]);
+    expect(func(4, "", A_MINOR)).toBe("dominant");
+  });
+});
+
+describe("rankForKey", () => {
+  test("sans tonalité : même tableau", () => {
+    const chords = identifyChords([60, 64, 67, 69], "auto");
+    expect(rankForKey(chords, null)).toBe(chords);
+  });
+
+  test("lectures de la gamme d'abord, tri stable dans chaque groupe", () => {
+    // D F♯ A C : D7 (hors gamme en Do) ; en Sol majeur, D7 = V7 dans la gamme
+    const fake = [
+      { rootPc: 1, suffix: "", noteIntervalPairs: [{ pc: 1 }, { pc: 5 }, { pc: 8 }], id: "a" },
+      { rootPc: 0, suffix: "", noteIntervalPairs: [{ pc: 0 }, { pc: 4 }, { pc: 7 }], id: "b" },
+      { rootPc: 3, suffix: "", noteIntervalPairs: [{ pc: 3 }, { pc: 7 }, { pc: 10 }], id: "c" },
+      { rootPc: 9, suffix: "m", noteIntervalPairs: [{ pc: 9 }, { pc: 0 }, { pc: 4 }], id: "d" },
+    ];
+    expect(rankForKey(fake, C_MAJOR).map((c) => c.id)).toEqual(["b", "d", "a", "c"]);
+  });
+
+  test("en Do majeur, C E G A : C6 et Am7/C dans la gamme, ordre gardé", () => {
+    const chords = rankForKey(identifyChords([60, 64, 67, 69], "auto", { key: C_MAJOR }), C_MAJOR);
+    expect(chords.slice(0, 2).map((c) => c.chordName)).toEqual(["C6", "Am7/C"]);
+  });
+});
+
+describe("orthographe selon l'armure (mode ♭/♯ seulement)", () => {
+  const E_MAJOR = makeKey(4, "major");
+  const F_MAJOR = makeKey(-1, "major");
+
+  test("fondamentale écrite depuis la tonique et le degré", () => {
+    // G♯m en Mi majeur (iii), et non A♭m
+    expect(identifyChords([68, 71, 75], "auto", { key: E_MAJOR })[0].chordName).toBe("G♯m");
+    expect(identifyChords([68, 71, 75], "auto")[0].chordName).toBe("A♭m");
+    // B♭ en Fa majeur (IV) ; A♯ en Si majeur
+    expect(identifyChords([70, 74, 77], "auto", { key: F_MAJOR })[0].chordName).toBe("B♭");
+    expect(identifyChords([70, 74, 77], "auto", { key: makeKey(5, "major") })[0].chordName).toBe("A♯");
+  });
+
+  test("touches hors accord : selon l'armure", () => {
+    expect(englishNoteName(spellPc(8, "auto", E_MAJOR))).toBe("G♯");
+    expect(englishNoteName(spellPc(6, "auto", makeKey(-6, "major")))).toBe("G♭");
+    expect(englishNoteName(spellPc(10, "auto", C_MAJOR))).toBe("B♭");
+    expect(buildPendingNotePairs([68], "auto", E_MAJOR).map((p) => englishNoteName(p.note))).toEqual(["G♯"]);
+  });
+
+  test("toujours simplifiées : ni E♯, ni B♯, ni C♭, ni F♭", () => {
+    // 7♯ : la sensible de Do♯ majeur (B♯) s'écrit C
+    expect(englishNoteName(spellPc(0, "auto", makeKey(7, "major")))).toBe("C");
+    expect(englishNoteName(spellPc(11, "auto", makeKey(-6, "major")))).toBe("B");
+  });
+
+  test("réglages ♯ et ♭ inchangés", () => {
+    expect(identifyChords([68, 71, 75], "sharp", { key: makeKey(-4, "major") })[0].chordName).toBe("G♯m");
+    expect(identifyChords([68, 71, 75], "flat", { key: E_MAJOR })[0].chordName).toBe("A♭m");
+    expect(englishNoteName(spellPc(8, "flat", E_MAJOR))).toBe("A♭");
+  });
+
+  test("toutes les tonalités et toutes les touches : la bonne hauteur", () => {
+    const pcOf = (n) => ([0, 2, 4, 5, 7, 9, 11][n.letter] + n.alter + 12) % 12;
+    for (let s = -7; s <= 7; s++) {
+      for (const mode of ["major", "minor"]) {
+        const key = makeKey(s, mode);
+        for (let pc = 0; pc < 12; pc++) expect(pcOf(spellPc(pc, "auto", key))).toBe(pc);
+      }
+    }
+  });
+});

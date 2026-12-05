@@ -113,6 +113,8 @@
      /* Typography */
      --font-display:   'Oswald', sans-serif;
      --font-mono:      'JetBrains Mono', monospace;
+     /* Chiffres romains des degrés : avec empattements, pour que I ne se lise pas | */
+     --font-roman:     Georgia, 'Times New Roman', serif;
    
      /* Sizing */
      --radius-sm:      6px;
@@ -751,7 +753,43 @@
      font-style: italic;
      letter-spacing: 0.05em;
    }
-   
+
+   /* ─────────────────────────────────────────────
+      DEGRÉ (tonalité active) : en grand à côté du nom sur la carte principale,
+      en petit devant le type d'accord ailleurs ; ambre s'il est hors gamme
+      ───────────────────────────────────────────── */
+   .chord-degree {
+     align-self: center;
+     font-family: var(--font-roman);
+     font-size: clamp(1.6rem, 8vw, 2.4rem);
+     font-weight: 500;
+     line-height: 1;
+     color: var(--accent);
+     border: 1px solid var(--accent-line);
+     border-radius: var(--radius-sm);
+     padding: 4px 10px 5px;
+     white-space: nowrap;
+   }
+
+   .chord-degree--out {
+     color: var(--amber);
+     border-color: var(--amber-dim);
+   }
+
+   .chord-type__degree {
+     font-family: var(--font-roman);
+     font-size: 0.85rem;
+     font-style: normal;
+     font-weight: 500;
+     letter-spacing: 0;
+     color: var(--accent);
+     margin-right: 8px;
+   }
+
+   .chord-type__degree--out {
+     color: var(--amber);
+   }
+
    /* ─────────────────────────────────────────────
       SECONDARY CHORDS SECTION
       ───────────────────────────────────────────── */
@@ -995,6 +1033,12 @@
      .chord-card--primary .chord-inversion {
        font-size: clamp(0.7rem, 7cqh, 1.35rem);
        padding-bottom: 4px;
+     }
+
+     /* Degré : sur la ligne du nom, à la taille du suffixe (pas de hauteur en plus) */
+     .chord-degree {
+       font-size: clamp(0.8rem, 11cqh, 1.8rem);
+       padding: 2px 8px 3px;
      }
 
      .chord-card--primary .chord-table {
@@ -1795,6 +1839,16 @@
   font-size: 1.15rem;
 }
 
+/* Notation des degrés, mode de la tonalité : un mot par bouton */
+.settings__segmented--text .settings__choice {
+  width: auto;
+  min-width: 64px;
+  padding: 0 12px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
 /* Son et thème : une icône par bouton */
 
 .settings__segmented--icons svg {
@@ -2321,6 +2375,249 @@
 
 .virtual-kb__action:hover {
   border-color: var(--accent);
+}
+
+/* ─────────────────────────────────────────────
+   TONALITÉ (barre du clavier, écran Piano) : bouton, historique des degrés,
+   nom de la cadence
+   ───────────────────────────────────────────── */
+
+/* Éteint : gris, comme les autres boutons inactifs ; actif : style sélectionné */
+.key-btn {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--txt-secondary);
+  background: transparent;
+  border: 1px solid var(--border-mid);
+  border-radius: var(--radius-sm);
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key-btn--open {
+  border-color: var(--accent);
+  color: var(--txt-primary);
+}
+
+.key-btn--active {
+  color: var(--sel-fg);
+  background: var(--sel-bg);
+  border-color: var(--sel-border);
+  /* Nom de la tonalité : pas en capitales (« la mineur ») */
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 0.7rem;
+}
+
+.key-btn__short { display: none; }
+
+/* Écran très étroit : forme courte (« Do », « la ») */
+@media (max-width: 360px) {
+  .key-btn__long { display: none; }
+  .key-btn__short { display: inline; }
+}
+
+/* Historique : les plus récents à droite. La liste (le plus récent en premier)
+   s'écrit de droite à gauche ; un degré qui ne tient plus passe sur une
+   deuxième ligne, masquée : on ne voit jamais un degré à moitié coupé. */
+.progression {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  overflow: hidden;
+}
+
+.progression__list {
+  flex: 1;
+  min-width: 0;
+  height: 1.4rem;
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progression__item {
+  display: flex;
+  align-items: center;
+  height: 1.4rem;
+  flex-shrink: 0;
+  font-family: var(--font-roman);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--txt-secondary);
+}
+
+/* Flèche après chaque degré plus ancien (à sa droite, vers le suivant) */
+.progression__item + .progression__item::after {
+  content: "→";
+  margin: 0 5px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--txt-dim);
+}
+
+/* Dernier accord joué : en couleur d'accent */
+.progression__item:first-child .progression__degree:not(.progression__degree--out) {
+  color: var(--accent);
+}
+
+.progression__degree--out {
+  color: var(--amber);
+}
+
+.cadence-badge {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--sel-fg);
+  background: var(--sel-bg);
+  border: 1px solid var(--sel-border);
+  border-radius: 999px;
+  padding: 3px 8px;
+  animation: fade-in 0.3s ease;
+}
+
+/* Fenêtre de choix de la tonalité : accrochée sous l'en-tête (repère de hauteur
+   nulle), par-dessus la zone de l'accord, sans masquer le clavier */
+.popup-anchor {
+  position: relative;
+  height: 0;
+  z-index: 5;
+}
+
+.popup-zone.popup-zone--key {
+  top: 8px;
+}
+
+.popup.key-picker {
+  width: min(100%, 360px);
+  gap: 10px;
+}
+
+.key-picker__header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.key-picker__body,
+.key-picker__choose {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.key-picker__tonics {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+
+.key-picker__tonics .explorer-chip {
+  font-size: 0.85rem;
+  padding: 0;
+}
+
+.key-picker__signature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key-picker__arrow {
+  width: 36px;
+  height: 36px;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--txt-secondary);
+  background: var(--bg-card);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key-picker__arrow:disabled {
+  color: var(--txt-dim);
+  border-color: var(--border-subtle);
+  cursor: default;
+}
+
+/* Largeur fixe : les flèches ne bougent pas d'une armure à l'autre */
+.key-staff {
+  --score-space: 8px;
+  width: 130px;
+  justify-content: center;
+}
+
+.key-picker__count {
+  min-width: 2.2em;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: var(--txt-primary);
+}
+
+.key-picker__play {
+  margin: 0;
+  font-size: 0.72rem;
+  font-style: italic;
+  color: var(--txt-dim);
+  text-align: center;
+}
+
+/* Téléphone couché : la fenêtre reste en haut (pas centrée sur l'écran),
+   choix de la tonique à gauche et armure à droite, pour laisser voir le clavier */
+@media (orientation: landscape) and (max-height: 560px) {
+  .popup-zone.popup-zone--key {
+    top: 4px;
+  }
+
+  .popup-zone.popup-zone--key > .popup {
+    position: static;
+    translate: none;
+  }
+
+  .popup.key-picker {
+    width: min(100%, 560px);
+    gap: 6px;
+    padding: 8px 12px;
+  }
+
+  .key-picker__body {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .key-picker__choose {
+    flex: 1;
+    gap: 6px;
+  }
+
+  .key-picker__tonics .explorer-chip {
+    min-height: 30px;
+  }
 }
 
 /* Fenêtre de défilement horizontal sur le clavier de 88 touches */

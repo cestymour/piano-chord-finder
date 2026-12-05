@@ -1,0 +1,197 @@
+import { describe, expect, test } from "vitest";
+import { englishNoteName, identifyChords, makeKey } from "./chords.js";
+import {
+  EMPTY_KEY_PICKER,
+  EMPTY_PROGRESSION,
+  HISTORY_MAX,
+  addToProgression,
+  chooseTonic,
+  defaultSignature,
+  detectCadence,
+  pickerKey,
+  pushHistory,
+  restProgression,
+  setKeyMode,
+  stepSignature,
+  tonicFromPlayed,
+} from "./tonality.js";
+
+/** Nom de la tonalité de la fenêtre (« D major », « B minor »), ou null. */
+const keyName = (picker) => {
+  const key = pickerKey(picker);
+  return key ? `${englishNoteName(key.tonic)} ${key.mode}` : null;
+};
+const play = (picker, notes) => tonicFromPlayed(picker, notes, identifyChords(notes)[0] ?? null);
+
+describe("fenêtre de choix de la tonalité", () => {
+  test("vide à l'ouverture : aucune tonalité", () => {
+    expect(pickerKey(EMPTY_KEY_PICKER)).toBe(null);
+    expect(EMPTY_KEY_PICKER).toMatchObject({ mode: "major", signature: 0, chosen: false });
+  });
+
+  test("armure par défaut de chaque tonique", () => {
+    expect(Array.from({ length: 12 }, (_, pc) => defaultSignature(pc, "major"))).toEqual([0, -5, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5]);
+    expect(Array.from({ length: 12 }, (_, pc) => defaultSignature(pc, "minor"))).toEqual([-3, 4, -1, -6, 1, -4, 3, -2, 5, 0, -5, 2]);
+  });
+
+  test("toucher une tonique : la tonalité et son armure", () => {
+    const picker = chooseTonic(EMPTY_KEY_PICKER, 2);
+    expect(keyName(picker)).toBe("D major");
+    expect(picker.signature).toBe(2);
+    expect(keyName(chooseTonic(setKeyMode(EMPTY_KEY_PICKER, "minor"), 3))).toBe("E♭ minor");
+  });
+
+  test("changer de mode après une tonique : la tonique reste, l'armure change", () => {
+    const picker = setKeyMode(chooseTonic(EMPTY_KEY_PICKER, 2), "minor");
+    expect(keyName(picker)).toBe("D minor");
+    expect(picker.signature).toBe(-1);
+  });
+
+  test("changer de mode après l'armure : l'armure reste, la tonique glisse vers la relative", () => {
+    const picker = setKeyMode(stepSignature(EMPTY_KEY_PICKER, 1), "minor");
+    expect(keyName(picker)).toBe("E minor");
+    expect(picker.signature).toBe(1);
+    expect(keyName(setKeyMode(picker, "major"))).toBe("G major");
+  });
+
+  test("changer de mode sans tonique : seul le mode change", () => {
+    const picker = setKeyMode(EMPTY_KEY_PICKER, "minor");
+    expect(pickerKey(picker)).toBe(null);
+    expect(picker.mode).toBe("minor");
+  });
+
+  test("l'armure choisit une tonalité, dans les limites 7♭ à 7♯", () => {
+    expect(keyName(stepSignature(EMPTY_KEY_PICKER, -1))).toBe("F major");
+    let picker = EMPTY_KEY_PICKER;
+    for (let i = 0; i < 10; i++) picker = stepSignature(picker, 1);
+    expect(picker.signature).toBe(7);
+    expect(keyName(picker)).toBe("C♯ major");
+    // 6♭ / 6♯ : même tonique sur les touches, nom différent
+    const fSharp = chooseTonic(EMPTY_KEY_PICKER, 6);
+    expect(keyName(fSharp)).toBe("F♯ major");
+    expect(keyName(stepSignature(fSharp, -12))).toBe("G♭ major");
+    expect(pickerKey(stepSignature(fSharp, -12)).tonicPc).toBe(6);
+  });
+
+  test("les 15 armures donnent toutes une tonalité dans les deux modes", () => {
+    for (let s = -7; s <= 7; s++) {
+      for (const mode of ["major", "minor"]) {
+        const key = pickerKey({ mode, signature: s, chosen: true, last: "signature" });
+        expect(key.signature).toBe(s);
+        expect(key.mode).toBe(mode);
+      }
+    }
+  });
+
+  describe("tonique jouée au piano", () => {
+    test("note seule : la tonique, le mode ne change pas", () => {
+      expect(keyName(play(EMPTY_KEY_PICKER, [62]))).toBe("D major");
+      expect(keyName(play(setKeyMode(EMPTY_KEY_PICKER, "minor"), [57, 69]))).toBe("A minor");
+    });
+
+    test("accord majeur ou mineur (7e comprise) : tonique et mode", () => {
+      expect(keyName(play(EMPTY_KEY_PICKER, [57, 60, 64]))).toBe("A minor");
+      expect(keyName(play(setKeyMode(EMPTY_KEY_PICKER, "minor"), [60, 64, 67, 71]))).toBe("C major");
+      expect(keyName(play(EMPTY_KEY_PICKER, [62, 65, 69, 72]))).toBe("D minor");
+    });
+
+    test("accord sans tierce : la tonique seulement", () => {
+      expect(keyName(play(setKeyMode(EMPTY_KEY_PICKER, "minor"), [62, 67, 69]))).toBe("D minor");
+    });
+
+    test("diminué ou augmenté : ignoré", () => {
+      const picker = chooseTonic(EMPTY_KEY_PICKER, 0);
+      expect(play(picker, [71, 74, 77])).toBe(picker);
+      expect(play(picker, [60, 64, 68])).toBe(picker);
+    });
+
+    test("notes sans accord reconnu : ignorées", () => {
+      expect(play(EMPTY_KEY_PICKER, [60, 61])).toBe(EMPTY_KEY_PICKER);
+    });
+  });
+});
+
+describe("historique", () => {
+  const G = { rootPc: 7, suffix: "" };
+  test("deux accords identiques de suite ne comptent qu'une fois", () => {
+    const history = pushHistory([], G);
+    expect(pushHistory(history, { ...G })).toBe(history);
+    expect(pushHistory(history, { rootPc: 7, suffix: "7" })).toHaveLength(2);
+  });
+
+  test(`${HISTORY_MAX} accords au plus, les plus récents gardés`, () => {
+    let history = [];
+    for (let i = 0; i < 12; i++) history = pushHistory(history, { rootPc: i, suffix: "" });
+    expect(history).toHaveLength(HISTORY_MAX);
+    expect(history.at(-1).rootPc).toBe(11);
+  });
+});
+
+describe("cadences", () => {
+  const C = makeKey(0, "major");
+  const Am = makeKey(0, "minor");
+  /** Degrés écrits à la main en Do majeur : [intervalle, suffixe]. */
+  const seq = (key, ...chords) => chords.map(([i, suffix]) => ({ rootPc: (key.tonicPc + i) % 12, suffix }));
+
+  test.each([
+    ["V → I", [[7, ""], [0, ""]], "perfect"],
+    ["V7 → I", [[7, "7"], [0, "maj7"]], "perfect"],
+    ["vii° → I", [[11, "dim"], [0, ""]], "perfect"],
+    ["Vsus4 → V → I : une seule cadence parfaite", [[7, "sus4"], [7, ""], [0, ""]], "perfect"],
+    ["ii → V → I", [[2, "m"], [7, ""], [0, ""]], "iiVI"],
+    ["ii7 → V7 → Imaj7", [[2, "m7"], [7, "7"], [0, "maj7"]], "iiVI"],
+    ["ii7 → V7sus4 → V7 → I", [[2, "m7"], [7, "7sus4"], [7, "7"], [0, ""]], "iiVI"],
+    ["IV → I", [[5, ""], [0, ""]], "plagal"],
+    ["iv → I", [[5, "m"], [0, ""]], "plagal"],
+    ["V → vi", [[7, ""], [9, "m"]], "deceptive"],
+    ["I → IV", [[0, ""], [5, ""]], null],
+    ["v → I (pas une dominante)", [[7, "m"], [0, ""]], null],
+    ["I seul", [[0, ""]], null],
+  ])("Do majeur : %s", (_, chords, expected) => {
+    expect(detectCadence(seq(C, ...chords), C)).toBe(expected);
+  });
+
+  test("la mineur : V → i parfaite, V → VI rompue, ii° → V → i", () => {
+    expect(detectCadence(seq(Am, [7, ""], [0, "m"]), Am)).toBe("perfect");
+    expect(detectCadence(seq(Am, [7, "7"], [8, ""]), Am)).toBe("deceptive");
+    expect(detectCadence(seq(Am, [2, "m7♭5"], [7, "7"], [0, "m"]), Am)).toBe("iiVI");
+  });
+
+  test("demi-cadence : seulement au repos, sur V", () => {
+    const history = seq(C, [0, ""], [7, ""]);
+    expect(detectCadence(history, C)).toBe(null);
+    expect(detectCadence(history, C, { atRest: true })).toBe("half");
+    expect(detectCadence(seq(C, [0, ""], [5, ""]), C, { atRest: true })).toBe(null);
+    expect(detectCadence(seq(C, [11, "dim"]), C, { atRest: true })).toBe(null);
+  });
+
+  test("sans tonalité ni historique : rien", () => {
+    expect(detectCadence([], C)).toBe(null);
+    expect(detectCadence(seq(C, [7, ""], [0, ""]), null)).toBe(null);
+  });
+});
+
+describe("progression (historique + dernière cadence)", () => {
+  const C = makeKey(0, "major");
+  test("accords ajoutés, cadence reconnue, doublon et renversement sans effet", () => {
+    let p = EMPTY_PROGRESSION;
+    p = addToProgression(p, { rootPc: 7, suffix: "7" }, C);
+    expect(p.cadence).toBe(null);
+    const same = addToProgression(p, { rootPc: 7, suffix: "7" }, C);
+    expect(same).toBe(p);
+    p = addToProgression(p, { rootPc: 0, suffix: "" }, C);
+    expect(p.cadence).toEqual({ type: "perfect", seq: 1 });
+    // Un accord suivant sans cadence garde l'affichage de la dernière
+    p = addToProgression(p, { rootPc: 5, suffix: "" }, C);
+    expect(p.cadence.type).toBe("perfect");
+    expect(p.history.map((e) => e.rootPc)).toEqual([7, 0, 5]);
+  });
+
+  test("silence après V : demi-cadence ; la même cadence deux fois change de numéro", () => {
+    let p = addToProgression(EMPTY_PROGRESSION, { rootPc: 7, suffix: "" }, C);
+    expect(restProgression(addToProgression(p, { rootPc: 0, suffix: "" }, C), C).cadence.type).toBe("perfect");
+    p = restProgression(p, C);
+    expect(p.cadence).toEqual({ type: "half", seq: 1 });
+    expect(restProgression(p, C).cadence).toEqual({ type: "half", seq: 2 });
+  });
+});
