@@ -111,7 +111,6 @@ Sur le vrai piano droit, avec le téléphone et avec l'ordinateur :
 **Statut :** développé (tonalité, degrés en chiffres romains, historique, cadences ; voir `CHANGELOG.md`). Reste à essayer au piano :
 1. **Délais** (`App.jsx`) : `HISTORY_MIN_MS` (300 ms : durée d'affichage d'un accord pour entrer dans l'historique), `REST_MS` (600 ms : silence qui marque une demi-cadence) et `CADENCE_SHOW_MS` (4 s : nom de la cadence affiché).
 2. **Micro** : vérifier que le suivi (`micTracker.js`) ne crée pas de doublons ni d'accords parasites dans l'historique avec les relâchements et réattaques (deux accords identiques de suite ne comptent déjà qu'une fois).
-3. **« Effacer » en deux temps** : un premier toucher efface les touches du clavier à l'écran, un second l'historique (sinon, sur le clavier à l'écran, où l'on change d'accord avec « Effacer », l'historique serait vidé à chaque accord). À confirmer à l'usage.
 
 ### Plus tard (pas décidé)
 

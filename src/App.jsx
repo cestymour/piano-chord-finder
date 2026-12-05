@@ -2510,13 +2510,11 @@ export default function ChordIdentifier() {
     return () => clearTimeout(id);
   }, [cadence]);
 
-  // « Effacer » : d'abord les touches du clavier à l'écran, puis, touches déjà
-  // relâchées, l'historique des accords. (Sur le clavier à l'écran, on passe d'un
-  // accord à l'autre avec « Effacer » : tout vider d'un coup effacerait
-  // l'historique à chaque accord.)
+  // « Effacer » vide d'un coup les touches du clavier à l'écran et l'historique
+  // des accords (la cadence affichée part avec lui).
   const clearAll = () => {
-    if (virtualNotesRef.current.size > 0) clearVirtualNotes();
-    else setProgression(EMPTY_PROGRESSION);
+    clearVirtualNotes();
+    setProgression(EMPTY_PROGRESSION);
   };
 
   // Noms des touches enfoncées du clavier virtuel, orthographiés selon l'accord affiché
