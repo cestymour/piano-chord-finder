@@ -6,6 +6,7 @@ import {
   EMPTY_SEEN,
   HISTORY_MAX,
   addToProgression,
+  buildsOn,
   chooseTonic,
   chordKey,
   defaultSignature,
@@ -253,6 +254,34 @@ describe("progression (historique + dernière cadence)", () => {
     p = restProgression(p, C);
     expect(p.cadence).toEqual({ type: "half", seq: 1 });
     expect(restProgression(p, C).cadence).toEqual({ type: "half", seq: 2 });
+  });
+
+  test("accord complété (buildsOn) : il remplace le dernier, la cadence est relue", () => {
+    const G5 = { rootPc: 7, suffix: "5", pcs: [7, 2] };
+    const G = { rootPc: 7, suffix: "", pcs: [7, 11, 2] };
+    const G7 = { rootPc: 7, suffix: "7", pcs: [7, 11, 2, 5] };
+    const Cmaj = { rootPc: 0, suffix: "", pcs: [0, 4, 7] };
+    expect(buildsOn(G5, G)).toBe(true);
+    expect(buildsOn(G, G7)).toBe(true);
+    expect(buildsOn(G7, G)).toBe(false); // des notes en moins
+    expect(buildsOn(G, { ...G })).toBe(false); // le même accord
+    expect(buildsOn(G, Cmaj)).toBe(false);
+    expect(buildsOn(undefined, G)).toBe(false);
+
+    let p = addToProgression(EMPTY_PROGRESSION, G5, C);
+    p = addToProgression(p, G, C, { replaceLast: true });
+    p = addToProgression(p, G7, C, { replaceLast: true });
+    expect(p.history.map((e) => e.suffix)).toEqual(["7"]);
+    // Sans remplacement (enrichissement voulu) : V puis V7
+    const both = addToProgression(addToProgression(EMPTY_PROGRESSION, G, C), G7, C);
+    expect(both.history.map((e) => e.suffix)).toEqual(["", "7"]);
+    // C5 entré puis complété en C : la cadence parfaite est reconnue
+    let q = addToProgression(EMPTY_PROGRESSION, G7, C);
+    q = addToProgression(q, { rootPc: 0, suffix: "5", pcs: [0, 7] }, C);
+    expect(q.cadence).toBe(null);
+    q = addToProgression(q, Cmaj, C, { replaceLast: true });
+    expect(q.history.map((e) => e.rootPc)).toEqual([7, 0]);
+    expect(q.cadence.type).toBe("perfect");
   });
 });
 

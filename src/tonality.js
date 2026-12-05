@@ -95,8 +95,9 @@ export const notesKey = (midiNotes) => [...midiNotes].sort((a, b) => a - b).join
 export const EMPTY_SEEN = { pcs: "", virtual: "" };
 
 /**
- * Fenêtre de choix ouverte, les notes jouées changent : faut-il relancer le
- * choix de la tonique (tonicFromPlayed) ? Renvoie { seen, choose } (`seen` :
+ * Les notes jouées changent : ont-elles été jouées (`choose` : relancer le
+ * choix de la tonique, tonicFromPlayed, fenêtre ouverte ; l'accord peut entrer
+ * dans l'historique) ou seulement relâchées ? Renvoie { seen, choose } (`seen` :
  * le même objet si rien n'a changé).
  * - une nouvelle classe de hauteur relance toujours le choix ;
  * - relâcher des touches du piano ne change rien : elles ne se relèvent pas
@@ -239,10 +240,24 @@ const withCadence = (progression, history, type) => ({
   cadence: type ? { type, seq: (progression.cadence?.seq ?? 0) + 1 } : progression.cadence,
 });
 
-/** Un accord est resté affiché assez longtemps : il entre dans l'historique. */
-export function addToProgression(progression, chord, key) {
-  const history = pushHistory(progression.history, chord);
-  if (history === progression.history) return progression;
+/**
+ * `chord` complète le dernier accord de l'historique `last` : toutes les notes
+ * de `last` y sont, et ce n'est pas le même accord (G5 → G → G7).
+ */
+export function buildsOn(last, chord) {
+  if (!last?.pcs || !chord.pcs || chordKey(last) === chordKey(chord)) return false;
+  return last.pcs.every((pc) => chord.pcs.includes(pc));
+}
+
+/**
+ * Un accord est resté joué assez longtemps : il entre dans l'historique.
+ * `replaceLast` : il remplace le dernier (accord encore en train de se poser,
+ * voir buildsOn) au lieu de s'ajouter après.
+ */
+export function addToProgression(progression, chord, key, { replaceLast = false } = {}) {
+  const base = replaceLast ? progression.history.slice(0, -1) : progression.history;
+  const history = pushHistory(base, chord);
+  if (!replaceLast && history === progression.history) return progression;
   return withCadence(progression, history, detectCadence(history, key));
 }
 

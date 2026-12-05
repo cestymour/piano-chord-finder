@@ -457,10 +457,94 @@
      animation: fade-in 0.6s ease;
    }
    
+   /* Main qui joue Do-Mi-Sol : plaqué, puis arpégé Do Mi Sol Mi (cycle de 4 s).
+      --press (0 → 1) pilote à la fois le doigt (qui se replie : il raccourcit vu de dessus)
+      et sa touche (allumée). */
+   @property --press {
+     syntax: "<number>";
+     inherits: true;
+     initial-value: 0;
+   }
+
    .idle-icon {
-     font-size: 3.5rem;
-     opacity: 0.25;
-     filter: grayscale(1);
+     width: 96px;
+     height: auto;
+     opacity: 0.8;
+   }
+
+   .idle-icon__white {
+     fill: var(--bg-card);
+     stroke: var(--border-accent);
+     stroke-width: 1;
+   }
+
+   .idle-icon__black,
+   .idle-icon__rail { fill: var(--border-accent); }
+
+   .idle-icon__lit {
+     fill: var(--accent);
+     opacity: calc(var(--press) * 0.55);
+   }
+
+   /* Silhouette : contour épais dessous, remplissage dessus, il ne reste que le bord extérieur */
+   .idle-icon__outline * {
+     fill: var(--txt-dim);
+     stroke: var(--txt-dim);
+     stroke-width: 2.4;
+     stroke-linejoin: round;
+   }
+
+   .idle-icon__skin * { fill: color-mix(in srgb, var(--txt-dim) 14%, var(--bg-card)); }
+
+   .idle-icon__nail,
+   .idle-icon__crease {
+     fill: none;
+     stroke: var(--txt-dim);
+     stroke-width: 0.7;
+     stroke-linecap: round;
+   }
+   .idle-icon__nail { opacity: 0.6; }
+   .idle-icon__crease { opacity: 0.45; }
+
+   /* Repère du doigt : base en (0, 0), le doigt raccourcit vers sa base */
+   .idle-icon__finger {
+     transform-box: view-box;
+     transform-origin: 0 0;
+     transform: scaleY(calc(1 - var(--press) * 0.12));
+   }
+
+   .idle-press--c { animation: idle-press-c 4s ease-in-out infinite; }
+   .idle-press--e { animation: idle-press-e 4s ease-in-out infinite; }
+   .idle-press--g { animation: idle-press-g 4s ease-in-out infinite; }
+
+   @keyframes idle-press-c {
+     0%, 8% { --press: 0; }
+     11%, 26% { --press: 1; }
+     30%, 40% { --press: 0; }
+     43%, 49% { --press: 1; }
+     53%, 100% { --press: 0; }
+   }
+   @keyframes idle-press-e {
+     0%, 8% { --press: 0; }
+     11%, 26% { --press: 1; }
+     30%, 53% { --press: 0; }
+     56%, 62% { --press: 1; }
+     66%, 79% { --press: 0; }
+     82%, 88% { --press: 1; }
+     92%, 100% { --press: 0; }
+   }
+   @keyframes idle-press-g {
+     0%, 8% { --press: 0; }
+     11%, 26% { --press: 1; }
+     30%, 66% { --press: 0; }
+     69%, 75% { --press: 1; }
+     79%, 100% { --press: 0; }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+     .idle-press--c,
+     .idle-press--e,
+     .idle-press--g { animation: none; }
    }
    
    .idle-text {
@@ -752,22 +836,34 @@
      color: var(--txt-dim);
      font-style: italic;
      letter-spacing: 0.05em;
+     /* Libellé à gauche, degré à droite */
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 8px;
+   }
+
+   .chord-type__name {
+     min-width: 0;
    }
 
    /* ─────────────────────────────────────────────
-      DEGRÉ (tonalité active) : en grand à côté du nom sur la carte principale,
-      en petit devant le type d'accord ailleurs ; ambre s'il est hors gamme
+      DEGRÉ (tonalité active) : sur la ligne du type d'accord, aligné à droite
+      (loin du nom : « F VI » se lisait « F6 ») ; encadré sur la carte
+      principale ; ambre s'il est hors gamme
       ───────────────────────────────────────────── */
    .chord-degree {
-     align-self: center;
+     flex-shrink: 0;
      font-family: var(--font-roman);
-     font-size: clamp(1.6rem, 8vw, 2.4rem);
+     font-size: 1.3rem;
+     font-style: normal;
      font-weight: 500;
+     letter-spacing: 0;
      line-height: 1;
      color: var(--accent);
      border: 1px solid var(--accent-line);
      border-radius: var(--radius-sm);
-     padding: 4px 10px 5px;
+     padding: 2px 8px 3px;
      white-space: nowrap;
    }
 
@@ -777,13 +873,15 @@
    }
 
    .chord-type__degree {
+     flex-shrink: 0;
      font-family: var(--font-roman);
      font-size: 0.85rem;
      font-style: normal;
      font-weight: 500;
      letter-spacing: 0;
+     line-height: 1;
+     white-space: nowrap;
      color: var(--accent);
-     margin-right: 8px;
    }
 
    .chord-type__degree--out {
@@ -1035,10 +1133,10 @@
        padding-bottom: 4px;
      }
 
-     /* Degré : sur la ligne du nom, à la taille du suffixe (pas de hauteur en plus) */
+     /* Degré : sur la ligne du type, petit (la hauteur de la carte est comptée) */
      .chord-degree {
-       font-size: clamp(0.8rem, 11cqh, 1.8rem);
-       padding: 2px 8px 3px;
+       font-size: clamp(0.7rem, 7cqh, 1.1rem);
+       padding: 1px 6px 2px;
      }
 
      .chord-card--primary .chord-table {
@@ -2345,9 +2443,9 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--amber);
+  color: var(--txt-secondary);
   background: transparent;
-  border: 1px solid var(--amber-dim);
+  border: 1px solid var(--border-mid);
   border-radius: var(--radius-sm);
   padding: 4px 10px;
   cursor: pointer;
@@ -2580,17 +2678,18 @@
   min-height: 32px;
 }
 
-/* Croix en haut à droite, comme dans les paramètres, dans la hauteur de l'en-tête */
-.key-picker__close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
+/* Annuler à gauche, Valider (une fois une tonique choisie) à droite */
+.key-picker__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
 }
 
 /* Valider : style « sélectionné » */
 .key-picker__validate {
   min-height: 40px;
-  min-width: 160px;
+  min-width: 120px;
   padding: 0 20px;
   font-family: var(--font-display);
   font-size: 1rem;
@@ -2603,7 +2702,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Annuler (aucune tonique choisie) : bouton neutre */
+/* Annuler : bouton neutre */
 .key-picker__validate--cancel {
   color: var(--txt-secondary);
   background: transparent;
@@ -2700,13 +2799,6 @@
 
   .key-picker__header {
     min-height: 28px;
-  }
-
-  .key-picker__close {
-    top: 8px;
-    right: 12px;
-    width: 28px;
-    height: 28px;
   }
 
   .key-picker__validate {

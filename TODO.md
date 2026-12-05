@@ -100,11 +100,9 @@ Sur le vrai piano droit, avec le téléphone et avec l'ordinateur :
 2. Pour chaque moteur, noter : **taux d'accords justes**, **latence** ressentie entre l'attaque et l'affichage, **stabilité** (pas de clignotement entre deux accords), comportement avec la pédale, avec du bruit de fond (voix, pièce qui résonne), et charge sur le téléphone (fluidité, chauffe, batterie).
 3. Décider : garder A, garder B, ou garder les deux (par exemple A par défaut et B en option « précis mais plus lourd »). Supprimer ce qui ne marche pas.
 
-## Renommage en « Piano Chord Finder » : il reste deux étapes à la main
+## Renommage en « Piano Chord Finder » : il reste une étape à la main
 
-**Statut :** le code, la PWA, les textes, les clés `localStorage` (avec migration) et la doc sont renommés. Reste :
-1. **Renommer le dépôt GitHub** en `piano-chord-finder` (Settings → General → Repository name), **avant de fusionner dans `main`** : le `base` de production vaut déjà `/piano-chord-finder/`, donc un déploiement avant le renommage casserait l'URL de Pages. Pas de redirection à prévoir, l'appli n'a pas encore d'utilisateurs. Mettre ensuite à jour le `remote` local (`git remote set-url origin …`).
-2. **Vérifier** la disponibilité du nom (autres applis, stores, domaine) avant de publier.
+**Statut :** le code, la PWA, les textes, les clés `localStorage` (avec migration), la doc et le dépôt GitHub sont renommés. Reste à **vérifier** la disponibilité du nom (autres applis, stores, domaine) avant de publier.
 
 ## Degrés et cadences : à régler au piano
 

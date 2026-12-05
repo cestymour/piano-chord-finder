@@ -38,6 +38,7 @@ import {
   EMPTY_PROGRESSION,
   EMPTY_SEEN,
   addToProgression,
+  buildsOn,
   chordKey,
   defaultSignature,
   historyEntry,
@@ -527,6 +528,86 @@ function UsbIcon({ className }) {
       <circle cx="6.5" cy="7.6" r="1.6" fill="currentColor" />
       <polyline points="12,13 17.5,9.6 17.5,7.4" />
       <rect x="16" y="4.4" width="3" height="3" fill="currentColor" />
+    </svg>
+  );
+}
+
+// Main de l'écran d'attente, vue de la place du pianiste (poignet en bas, doigts vers
+// les touches noires) : main droite, pouce sur Do, majeur sur Mi, auriculaire sur Sol.
+// Chaque doigt est dessiné dans son propre repère : base en (0, 0), doigt vers le haut.
+const IDLE_KEY_WIDTH = 16;
+const IDLE_WHITE_KEYS = [0, 1, 2, 3, 4, 5, 6];
+const IDLE_BLACK_KEYS = [0, 1, 3, 4, 5];
+const IDLE_LIT_KEYS = [["c", 0], ["e", 2], ["g", 4]];
+const IDLE_FINGERS = [
+  { press: "c", x: 28, y: 120, angle: -22, length: 43, base: 13.5, tip: 11.5, thumb: true }, // pouce (Do)
+  { press: null, x: 37, y: 96, angle: -12.7, length: 41, base: 13, tip: 10.5 }, // index (Ré)
+  { press: "e", x: 49, y: 93, angle: -7, length: 41.3, base: 13.5, tip: 11 }, // majeur (Mi)
+  { press: null, x: 61, y: 94, angle: -1.5, length: 39, base: 12.5, tip: 10 }, // annulaire (Fa)
+  { press: "g", x: 72, y: 98, angle: 6.5, length: 35, base: 11, tip: 9 }, // auriculaire (Sol)
+];
+// Paume ; à gauche, le creux entre le pouce et l’index
+const IDLE_PALM =
+  "M32 100 C32 93 37 90 44 89 L67 89 C75 89 80 94 79 102 L77 118 C76 124 74 130 74 142 " +
+  "L40 142 C40 132 35 127 30 123 C26 119 26 113 31 108 Z";
+
+/** Contour d'un doigt : bout arrondi, base prolongée sous la paume. */
+function idleFingerPath({ length, base, tip, thumb }) {
+  const r = tip / 2;
+  const under = thumb ? 2 : 8;
+  return `M${-base / 2} ${under} L${-base / 2} 0 L${-r} ${r - length} ` +
+    `A${r} ${r} 0 0 1 ${r} ${r - length} L${base / 2} 0 L${base / 2} ${under} Z`;
+}
+
+const idleFingerClass = (f) => (f.press ? `idle-icon__finger idle-press--${f.press}` : "idle-icon__finger");
+
+/** Silhouette de la main ; dessinée deux fois (contour épais, puis remplissage) pour n'en garder que le bord extérieur. */
+function IdleHandShape({ className }) {
+  return (
+    <g className={className}>
+      {IDLE_FINGERS.map((f, i) => (
+        <g key={i} transform={`translate(${f.x} ${f.y}) rotate(${f.angle})`}>
+          <path className={idleFingerClass(f)} d={idleFingerPath(f)} />
+        </g>
+      ))}
+      <path d={IDLE_PALM} />
+      {/* Gras du pouce : arrondit la jonction pouce / paume */}
+      <ellipse cx="31" cy="124" rx="9.5" ry="15" transform="rotate(-24 31 124)" />
+    </g>
+  );
+}
+
+/**
+ * Écran d'attente : une main qui joue Do-Mi-Sol (plaqué puis arpégé) sur un petit
+ * clavier. SVG animé en CSS (variable --press par doigt, partagée par le doigt et sa touche).
+ */
+function IdleHandIcon() {
+  return (
+    <svg className="idle-icon" viewBox="0 0 120 134" aria-hidden="true">
+      {IDLE_WHITE_KEYS.map((i) => (
+        <rect key={i} className="idle-icon__white" x={4.5 + i * IDLE_KEY_WIDTH} y="6" width="15" height="84" rx="2" />
+      ))}
+      {IDLE_LIT_KEYS.map(([press, i]) => (
+        <rect key={press} className={`idle-icon__lit idle-press--${press}`} x={4.5 + i * IDLE_KEY_WIDTH} y="6" width="15" height="84" rx="2" />
+      ))}
+      {IDLE_BLACK_KEYS.map((i) => (
+        <rect key={i} className="idle-icon__black" x={15 + i * IDLE_KEY_WIDTH} y="6.5" width="10" height="41.5" rx="1.5" />
+      ))}
+      {/* Rebord du fond du clavier : relie toutes les touches (sinon Do–Mi et Fa–Si semblent deux blocs) */}
+      <rect className="idle-icon__rail" x="3.5" y="4.5" width="113" height="2.5" rx="1" />
+      <IdleHandShape className="idle-icon__outline" />
+      <IdleHandShape className="idle-icon__skin" />
+      {IDLE_FINGERS.map((f, i) => {
+        const r = f.tip / 2;
+        return (
+          <g key={i} transform={`translate(${f.x} ${f.y}) rotate(${f.angle})`}>
+            <g className={idleFingerClass(f)}>
+              <rect className="idle-icon__nail" x={-r * 0.62} y={1.2 - f.length} width={r * 1.24} height={r * 1.5} rx={r * 0.55} />
+              {!f.thumb && <path className="idle-icon__crease" d={`M${-r * 0.55} ${-f.length * 0.55} q${r * 0.55} 1.2 ${r * 1.1} 0`} />}
+            </g>
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -1230,8 +1311,6 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
         <p className="popup__title">{t("key.title")}</p>
         <InfoButton open={helpOpen} onToggle={() => setHelpOpen((o) => !o)} bubbleId={helpId} />
       </div>
-      {/* Croix : ferme en gardant le choix, comme Échap ou un toucher à côté */}
-      <button type="button" className="settings__close key-picker__close" onClick={onValidate} aria-label={t("settings.close")}>✕</button>
       {helpOpen && (
         <div id={helpId} className="key-picker__help">
           <HelpText text={t("key.help")} />
@@ -1300,21 +1379,23 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
 
       <p className="key-picker__play">{t("key.play")}</p>
 
-      {/* Sans tonique : « Annuler » (ferme) ; avec une tonique : « ✓ Fa♯ majeur » (valide) */}
-      {tonality ? (
-        <button
-          type="button"
-          className="key-picker__validate"
-          onClick={onValidate}
-          aria-label={`${t("key.validate")} : ${keyName(tonality)}`}
-        >
-          ✓ {withAccidentals(keyName(tonality))}
-        </button>
-      ) : (
+      {/* « Annuler » toujours (sans tonalité), et une fois une tonique choisie,
+          « ✓ Fa♯ majeur » de l'autre côté (valide) */}
+      <div className="key-picker__actions">
         <button type="button" className="key-picker__validate key-picker__validate--cancel" onClick={onCancel}>
           {t("key.cancel")}
         </button>
-      )}
+        {tonality && (
+          <button
+            type="button"
+            className="key-picker__validate"
+            onClick={onValidate}
+            aria-label={`${t("key.validate")} : ${keyName(tonality)}`}
+          >
+            ✓ {withAccidentals(keyName(tonality))}
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -1468,17 +1549,23 @@ function useKeyPicker({ midiArray, virtualNotes, pressedNotes, allowIncomplete, 
 
 /**
  * Suite des accords joués dans la tonalité : { history, cadence }.
- * - Un accord affiché (`shownChord`) entre dans l'historique quand il reste
- *   affiché HISTORY_MIN_MS (les accords de passage sont ignorés), seulement
- *   pendant le suivi (`tracking`). Un changement de renversement seul ne
- *   relance pas le délai ; c'est le renversement au moment où il entre qui
- *   compte pour la cadence.
- * - L'accord affiché à la fermeture de la fenêtre de choix (joué pour choisir
- *   la tonique) n'y entre pas tant qu'il reste affiché (releaseBlocked).
+ * - L'accord joué (`chord`, la lecture en direct, sans le maintien d'affichage)
+ *   entre dans l'historique quand il reste HISTORY_MIN_MS (les accords de
+ *   passage sont ignorés), seulement pendant le suivi (`tracking`), et
+ *   seulement s'il a été atteint en enfonçant une touche (`played`, seeNotes) :
+ *   en relâchant un accord, les touches ne se relèvent pas toutes au même
+ *   instant (V relâché tierce en premier passerait par V5). Un changement de
+ *   renversement seul ne relance pas le délai ; c'est le renversement au
+ *   moment où il entre qui compte pour la cadence.
+ * - Un accord complété (notes ajoutées sans en relâcher aucune) moins de
+ *   BUILD_UP_MS après l'entrée précédente la remplace (buildsOn) : l'accord
+ *   était encore en train de se poser.
+ * - L'accord joué à la fermeture de la fenêtre de choix (pour choisir la
+ *   tonique) n'y entre pas tant qu'il reste joué (releaseBlocked).
  * - Silence (`silent`) pendant REST_MS : demi-cadence si le dernier accord est V.
  * - Le nom d'une cadence s'efface après CADENCE_SHOW_MS.
  */
-function useProgression({ tonality, tracking, pickerOpen, shownChord, silent }) {
+function useProgression({ tonality, tracking, pickerOpen, chord, played, silent }) {
   const [progression, setProgression] = useState(EMPTY_PROGRESSION);
 
   // (ajusté pendant le rendu plutôt que dans un effet)
@@ -1486,23 +1573,49 @@ function useProgression({ tonality, tracking, pickerOpen, shownChord, silent }) 
   const [blocked, setBlocked] = useState(null);
   if (pickerOpen !== pickerWasOpen) {
     setPickerWasOpen(pickerOpen);
-    if (!pickerOpen) setBlocked(shownChord ? chordKey(shownChord) : null);
+    if (!pickerOpen) setBlocked(chord ? chordKey(chord) : null);
   }
-  const unblocked = releaseBlocked(blocked, shownChord);
+  const unblocked = releaseBlocked(blocked, chord);
   if (unblocked !== blocked) setBlocked(unblocked);
 
-  const tracked = tracking && shownChord && chordKey(shownChord) !== blocked ? historyEntry(shownChord) : null;
+  // Dernier changement des notes : une touche enfoncée (true) ou relâchée
+  // (false) ; `released` : une touche relâchée depuis la dernière entrée
+  const [seen, setSeen] = useState(EMPTY_SEEN);
+  const [pressed, setPressed] = useState(false);
+  const [released, setReleased] = useState(false);
+  const next = seeNotes(seen, played);
+  if (next.seen !== seen) {
+    setSeen(next.seen);
+    setPressed(next.choose);
+    if (!next.choose && !released) setReleased(true);
+  }
+
+  const tracked = tracking && pressed && chord && chordKey(chord) !== blocked ? historyEntry(chord) : null;
   // Le délai ne repart que si l'accord ou ses notes changent, pas son renversement
   const trackedId = tracked ? `${chordKey(tracked)}|${tracked.pcs.join(",")}` : null;
   const trackedRef = useRef(tracked);
+  const releasedRef = useRef(released);
+  const lastEntryAt = useRef(-Infinity);
   useEffect(() => {
     trackedRef.current = tracked;
+    releasedRef.current = released;
   });
   useEffect(() => {
     if (trackedId === null) return;
+    const startedAt = performance.now();
     const id = setTimeout(() => {
       const entry = trackedRef.current;
-      if (entry) setProgression((p) => addToProgression(p, entry, tonality));
+      if (!entry) return;
+      // Accord complété (notes ajoutées, aucune relâchée) moins de BUILD_UP_MS
+      // après l'entrée précédente : il était encore en train de se poser, il la
+      // remplace (G5 → G → G7 posé lentement : V7 seul). Plus tard, c'est un
+      // enrichissement voulu (V → V7) : il s'ajoute.
+      const buildingUp = !releasedRef.current && startedAt - lastEntryAt.current < BUILD_UP_MS;
+      setProgression((p) =>
+        addToProgression(p, entry, tonality, { replaceLast: buildingUp && buildsOn(p.history.at(-1), entry) })
+      );
+      lastEntryAt.current = performance.now();
+      setReleased(false);
     }, HISTORY_MIN_MS);
     return () => clearTimeout(id);
   }, [trackedId, tonality]);
@@ -2698,7 +2811,8 @@ export default function ChordIdentifier() {
     tonality,
     tracking: Boolean(tonality) && !keyPickerOpen && mode === "midi",
     pickerOpen: keyPickerOpen,
-    shownChord,
+    chord: primaryChord,
+    played: { pcs: pcsKey(midiArray), virtual: notesKey(virtualNotes) },
     silent: shown.notes.length === 0,
   });
 
@@ -2832,7 +2946,7 @@ export default function ChordIdentifier() {
           ) : keyPickerOpen ? null : shown.notes.length === 0 ? (
             !showBluetoothButton && (
               <div className="idle-state">
-                <span className="idle-icon">🎹</span>
+                <IdleHandIcon />
                 <span className="idle-text">
                   {pianoLinked ? t("idle.play") : t("idle.touch")}
                 </span>
@@ -2951,8 +3065,10 @@ const ANNOUNCE_DELAY_MS = 400;
 
 // Historique des degrés : durée d'affichage minimale d'un accord pour y entrer
 // (les accords de passage sont ignorés), silence qui marque une demi-cadence,
+// délai sous lequel un accord complété remplace le précédent (voir useProgression),
 // et durée d'affichage du nom d'une cadence.
-const HISTORY_MIN_MS = 200;
+const HISTORY_MIN_MS = 300;
+const BUILD_UP_MS = 600;
 const REST_MS = 400;
 const CADENCE_SHOW_MS = 4000;
 
@@ -2995,8 +3111,8 @@ function withAccidentals(text) {
 
 /**
  * Carte d'un accord. `degree` (tonalité active) : son degré en chiffres romains,
- * en grand à côté du nom sur la carte principale, en petit devant le type
- * d'accord sur les autres.
+ * sur la ligne du type d'accord, aligné à droite (encadré sur la carte
+ * principale).
  */
 function ChordCard({ chord, size, isPending = false, className = "", scoreNotes = null, degree = null }) {
   const { t, noteName, rootName, chordTypeName } = useI18n();
@@ -3018,7 +3134,6 @@ function ChordCard({ chord, size, isPending = false, className = "", scoreNotes 
           {suffixPart && <span className="chord-suffix">{withAccidentals(suffixPart)}</span>}
           {inversionPart && <span className="chord-inversion">{withAccidentals(inversionPart)}</span>}
         </div>
-        {degree && !isPending && size === "primary" && <Degree degree={degree} className="chord-degree" />}
         {scoreNotes && <ChordScore midiNotes={scoreNotes} chord={chord} />}
       </div>
 
@@ -3061,9 +3176,12 @@ function ChordCard({ chord, size, isPending = false, className = "", scoreNotes 
       </div>
 
       {/* Human-readable label */}
+      {/* Libellé du type, et à droite le degré (loin du nom : « F VI » se lisait « F6 ») */}
       <div className="chord-type">
-        {degree && !isPending && size !== "primary" && <Degree degree={degree} className="chord-type__degree" />}
-        {isPending ? t("chord.unknown") : chordTypeName(chord.suffix)}
+        <span className="chord-type__name">{isPending ? t("chord.unknown") : chordTypeName(chord.suffix)}</span>
+        {degree && !isPending && (
+          <Degree degree={degree} className={size === "primary" ? "chord-degree" : "chord-type__degree"} />
+        )}
       </div>
     </div>
   );
