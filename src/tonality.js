@@ -68,6 +68,8 @@ export function stepSignature(picker, delta) {
 /**
  * Notes jouées pendant que la fenêtre est ouverte : elles règlent la tonique.
  * - une note seule (ou ses octaves) : la tonique, le mode ne change pas ;
+ * - une note et sa tierce (deux classes de hauteur, quelle que soit l'octave) :
+ *   la tonique et le mode (Do-Mi : Do majeur, Do-Mi♭ : Do mineur) ;
  * - un accord avec une tierce majeure ou mineure (7e et couleurs comprises) :
  *   la tonique et le mode ;
  * - un accord sans tierce (sus, quinte) : la tonique seulement ;
@@ -77,6 +79,15 @@ export function stepSignature(picker, delta) {
 export function tonicFromPlayed(picker, midiNotes, chord) {
   const pcs = new Set(midiNotes.map((n) => n % 12));
   if (pcs.size === 1) return chooseTonic(picker, [...pcs][0]);
+  if (pcs.size === 2) {
+    // Une seule des deux distances (de a à b, de b à a) peut valoir 3 ou 4
+    const [a, b] = [...pcs];
+    for (const [low, high] of [[a, b], [b, a]]) {
+      const third = (high - low + 12) % 12;
+      if (third === 4) return chooseTonic(picker, low, "major");
+      if (third === 3) return chooseTonic(picker, low, "minor");
+    }
+  }
   if (!chord) return picker;
   const degrees = suffixDegrees(chord.suffix);
   if (degrees.includes("♭5") || degrees.includes("♯5")) return picker;

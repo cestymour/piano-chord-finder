@@ -937,7 +937,7 @@
    }
    
    .chord-card--secondary::before {
-     background: linear-gradient(to bottom, transparent, var(--amber), transparent);
+     background: linear-gradient(to bottom, transparent, var(--accent), transparent);
      opacity: 0.5;
    }
    
@@ -963,7 +963,7 @@
      font-family: var(--font-display);
      font-size: 1.1rem;
      font-weight: 300;
-     color: var(--amber);
+     color: var(--accent);
      align-self: flex-end;
      padding-bottom: 1px;
    }
@@ -973,7 +973,6 @@
      font-size: 0.85rem;
      font-weight: 300;
      color: var(--txt-secondary);
-     opacity: 0.7;
      align-self: flex-end;
      padding-bottom: 2px;
      margin-left: 2px;
@@ -1875,6 +1874,10 @@
   transform: translateY(-0.12em);
 }
 
+.settings__flat {
+  font-size: 1.15em;
+}
+
 .settings__choice--active {
   color: var(--sel-fg);
   border-color: var(--sel-border);
@@ -2438,6 +2441,9 @@
 }
 
 .virtual-kb__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-family: var(--font-mono);
   font-size: 0.6rem;
   font-weight: 600;
@@ -2449,6 +2455,26 @@
   border-radius: var(--radius-sm);
   padding: 4px 10px;
   cursor: pointer;
+}
+
+.virtual-kb__clear-icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
+/* Téléphone en portrait : l'icône seule (le nom reste dans aria-label et title) */
+@media (orientation: portrait) and (max-width: 599px) {
+  .virtual-kb__clear {
+    padding: 4px 8px;
+  }
+  .virtual-kb__clear-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .virtual-kb__clear-label {
+    display: none;
+  }
 }
 
 .virtual-kb__clear:disabled {
@@ -2702,6 +2728,34 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Valider : prend toute la place jusqu'à Annuler. Il « appelle » le toucher
+   (petit rebond à chaque tonalité choisie, puis une onde qui part du bouton
+   toutes les 2 s), car on oublie vite que la fenêtre est ouverte. */
+.key-picker__validate--go {
+  flex: 1;
+  animation:
+    key-validate-pop 0.35s ease-out,
+    key-validate-ring 2s ease-out 0.4s infinite;
+}
+
+@keyframes key-validate-pop {
+  0%   { transform: scale(0.94); }
+  60%  { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+@keyframes key-validate-ring {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 50%, transparent); }
+  70%  { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 0%, transparent); }
+  100% { box-shadow: 0 0 0 7px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key-picker__validate--go {
+    animation: none;
+  }
+}
+
 /* Annuler : bouton neutre */
 .key-picker__validate--cancel {
   color: var(--txt-secondary);
@@ -2763,7 +2817,8 @@
 }
 
 .key-picker__count {
-  min-width: 2.2em;
+  /* Assez large pour « 0♯/♭ » : la ligne ne bouge pas d'une armure à l'autre */
+  min-width: 3.2em;
   font-family: var(--font-display);
   font-size: 1.1rem;
   color: var(--txt-primary);

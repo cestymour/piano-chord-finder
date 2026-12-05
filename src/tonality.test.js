@@ -108,6 +108,15 @@ describe("fenêtre de choix de la tonalité", () => {
       expect(keyName(play(setKeyMode(EMPTY_KEY_PICKER, "minor"), [57, 69]))).toBe("A minor");
     });
 
+    test("une note et sa tierce : tonique et mode, quelle que soit l'octave", () => {
+      expect(keyName(play(setKeyMode(EMPTY_KEY_PICKER, "minor"), [60, 64]))).toBe("C major");
+      expect(keyName(play(EMPTY_KEY_PICKER, [60, 63]))).toBe("C minor");
+      // tierce sous la tonique (Mi3 Do4) : toujours Do majeur
+      expect(keyName(play(setKeyMode(EMPTY_KEY_PICKER, "minor"), [52, 60]))).toBe("C major");
+      expect(keyName(play(EMPTY_KEY_PICKER, [57, 72]))).toBe("A minor");
+      expect(keyName(play(EMPTY_KEY_PICKER, [66, 70]))).toBe("F♯ major");
+    });
+
     test("accord majeur ou mineur (7e comprise) : tonique et mode", () => {
       expect(keyName(play(EMPTY_KEY_PICKER, [57, 60, 64]))).toBe("A minor");
       expect(keyName(play(setKeyMode(EMPTY_KEY_PICKER, "minor"), [60, 64, 67, 71]))).toBe("C major");

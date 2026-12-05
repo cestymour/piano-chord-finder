@@ -613,6 +613,18 @@ function IdleHandIcon() {
 }
 
 /** Petit clavier dessiné (une octave), pour le bouton « Piano virtuel ». */
+/** Gomme : bouton « Effacer » (touches de l'écran et historique). */
+function ClearIcon() {
+  return (
+    <svg className="virtual-kb__clear-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L11 21z" />
+      <path d="M22 21H7" />
+      <path d="m5 11 9 9" />
+    </svg>
+  );
+}
+
 function MiniKeysIcon({ className }) {
   const whites = 7;
   const w = 20;
@@ -1231,7 +1243,8 @@ const KEY_PICKER_ID = "key-picker";
 const KEY_BUTTON_ID = "key-button";
 
 /** Armure en clair : « 2♯ », « 3♭ », « 0 ». */
-const signatureText = (s) => (s > 0 ? `${s}♯` : s < 0 ? `${-s}♭` : "0");
+// Sans altération : « 0♯/♭ », un « 0 » seul ne dit pas ce qu'il compte
+const signatureText = (s) => (s > 0 ? `${s}♯` : s < 0 ? `${-s}♭` : "0♯/♭");
 
 /** VexFlow, chargé à la première portée affichée (null d'ici là). */
 function useVexFlow() {
@@ -1308,7 +1321,8 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
   return (
     <div id={KEY_PICKER_ID} ref={rootRef} className="popup key-picker" role="group" aria-label={t("key.title")}>
       <div className="key-picker__header">
-        <p className="popup__title">{t("key.title")}</p>
+        {/* Même titre que celui des paramètres */}
+        <p className="settings__title">{t("key.title")}</p>
         <InfoButton open={helpOpen} onToggle={() => setHelpOpen((o) => !o)} bubbleId={helpId} />
       </div>
       {helpOpen && (
@@ -1387,8 +1401,10 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
         </button>
         {tonality && (
           <button
+            // Nouvelle clé à chaque tonalité : l'animation d'apparition repart
+            key={`${tonality.signature}${tonality.mode}`}
             type="button"
-            className="key-picker__validate"
+            className="key-picker__validate key-picker__validate--go"
             onClick={onValidate}
             aria-label={`${t("key.validate")} : ${keyName(tonality)}`}
           >
@@ -2255,7 +2271,12 @@ function SettingsDialog({
                   aria-label={t(opt.labelKey)}
                   title={t(opt.labelKey)}
                 >
-                  <span className="settings__symbol" aria-hidden="true">{opt.symbol}</span>
+                  <span className="settings__symbol" aria-hidden="true">
+                    {/* Le ♭ de la police de secours est dessiné plus petit que le ♯ : agrandi */}
+                    {opt.symbol.split(/(♭)/).map((part, i) =>
+                      part === "♭" ? <span key={i} className="settings__flat">♭</span> : part
+                    )}
+                  </span>
                 </button>
               ))}
             </div>
@@ -3004,8 +3025,11 @@ export default function ChordIdentifier() {
                   className="virtual-kb__clear"
                   onClick={clearAll}
                   disabled={virtualNotes.size === 0 && progression.history.length === 0}
+                  aria-label={t("keyboard.clear")}
+                  title={t("keyboard.clear")}
                 >
-                  {t("keyboard.clear")}
+                  <ClearIcon />
+                  <span className="virtual-kb__clear-label">{t("keyboard.clear")}</span>
                 </button>
               </>
             }
