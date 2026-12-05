@@ -1260,7 +1260,7 @@
 .bt-connect-btn--ready .bt-connect-icon { color: inherit; }
 
 /* Recherche / connexion en cours : le rond prend la couleur du thème et pulse
-   (contour et icône en couleur franche, halo qui respire, icône qui bat).
+   (contour et icône en couleur franche, halo qui respire, icône qui tourne en battant).
    :disabled est repris pour passer devant le gris des boutons désactivés. */
 .bt-connect-btn--loading,
 .bt-connect-btn--loading:disabled {
@@ -1275,8 +1275,15 @@
   animation: bt-glow 1.4s ease-in-out infinite;
 }
 
+/* Rotation et battement sur deux propriétés distinctes (rotate, scale), pour
+   qu'ils s'ajoutent au lieu de se remplacer */
 .bt-connect-btn--loading .bt-connect-icon {
-  animation: bt-beat 1.4s ease-in-out infinite;
+  animation: bt-spin 2s linear infinite, bt-beat 1.4s ease-in-out infinite;
+}
+
+@keyframes bt-spin {
+  from { rotate: 0deg; }
+  to   { rotate: 360deg; }
 }
 
 @keyframes bt-pulse {
@@ -1290,8 +1297,8 @@
 }
 
 @keyframes bt-beat {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.12); }
+  0%, 100% { scale: 1; }
+  50%      { scale: 1.12; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2519,11 +2526,14 @@
    VIRTUAL KEYBOARD
    ───────────────────────────────────────────── */
 .virtual-kb {
+  /* Hauteur des boutons de la barre (Tonalité, Effacer) : la marge du haut
+     est réduite d'autant, la barre garde sa hauteur */
+  --vk-bar-btn: 32px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 10px max(12px, env(safe-area-inset-right))
+  padding: 4px max(12px, env(safe-area-inset-right))
     max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   border-top: 1px solid var(--border-subtle);
   background: var(--vk-frame);
@@ -2558,7 +2568,8 @@
   background: transparent;
   border: 1px solid var(--border-mid);
   border-radius: var(--radius-sm);
-  padding: 4px 10px;
+  height: var(--vk-bar-btn);
+  padding: 0 10px;
   cursor: pointer;
 }
 
@@ -2571,7 +2582,7 @@
 /* Téléphone en portrait : l'icône seule (le nom reste dans aria-label et title) */
 @media (orientation: portrait) and (max-width: 599px) {
   .virtual-kb__clear {
-    padding: 4px 8px;
+    padding: 0 8px;
   }
   .virtual-kb__clear-icon {
     width: 16px;
@@ -2623,7 +2634,8 @@
   background: transparent;
   border: 1px solid var(--border-mid);
   border-radius: var(--radius-sm);
-  padding: 4px 10px;
+  height: var(--vk-bar-btn);
+  padding: 0 10px;
   cursor: pointer;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
@@ -3073,7 +3085,8 @@
 
 @media (orientation: landscape) and (max-height: 560px) {
   .virtual-kb {
-    padding-top: 6px;
+    --vk-bar-btn: 28px;
+    padding-top: 4px;
     gap: 4px;
   }
 
