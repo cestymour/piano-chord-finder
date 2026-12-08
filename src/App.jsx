@@ -931,9 +931,14 @@ const LOGO_DOT_AT = LOGO_LINES[2].at + LOGO_LINES[2].duration;
  * sont blanches, puis Do, Mi et Sol s'enfoncent et s'allument l'un après l'autre comme
  * un arpège, un trait partant de chacun (voir LOGO_LINES), le dernier montant au point.
  */
-function AppTitle() {
+// TEMPORAIRE : trois mises en page du titre à comparer sur la page de test
+// (bouton « Titre » en bas de l'accueil). À retirer une fois le choix fait.
+const APP_TITLE_VARIANTS = ["lockup", "emblem", "type"];
+
+function AppTitle({ variant = "lockup" }) {
   return (
-    <h1 className="app-title">
+    <h1 className={`app-title app-title--${variant}`} aria-label={APP_NAME}
+      style={{ "--dot-at": LOGO_DOT_AT }}>
       <svg className="app-title__logo" viewBox="96 82 316 320" aria-hidden="true">
         <defs>
           <linearGradient id="app-title-lit" x1="0" y1="0" x2="0" y2="1">
@@ -970,7 +975,15 @@ function AppTitle() {
           {LOGO_BLACK_X.map((x) => <path key={x} className="app-title__black" d={LOGO_BLACK_KEY(x)} />)}
         </g>
       </svg>
-      <span className="app-title__name">{APP_NAME}</span>
+      {/* Le nom en trois mots, chacun avec son style : « Chord », au centre de
+          l'appli, prend la couleur des touches du logo et s'allume avec son point */}
+      <span className="app-title__name" aria-hidden="true">
+        <span className="app-title__piano">Piano</span>
+        <span className="app-title__line">
+          <span className="app-title__chord">Chord</span>
+          <span className="app-title__finder">Finder</span>
+        </span>
+      </span>
     </h1>
   );
 }
@@ -981,6 +994,15 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
   const usbId = useId();
   // Lu une seule fois au montage : le premier accueil du lancement se dévoile
   const [intro, setIntro] = useState(() => !connectIntroPlayed);
+  // TEMPORAIRE : variante du titre et rejeu de l'apparition à chaque changement
+  const [titleVariant, setTitleVariant] = useState(APP_TITLE_VARIANTS[0]);
+  const [introRun, setIntroRun] = useState(0);
+  const nextTitleVariant = () => {
+    const i = APP_TITLE_VARIANTS.indexOf(titleVariant);
+    setTitleVariant(APP_TITLE_VARIANTS[(i + 1) % APP_TITLE_VARIANTS.length]);
+    setIntro(true);
+    setIntroRun((n) => n + 1);
+  };
   useEffect(() => { connectIntroPlayed = true; }, []);
   // Un toucher pendant l'apparition montre tout de suite l'écran entier (pour qui
   // connaît déjà l'appli), sans empêcher ce toucher d'agir.
@@ -1008,12 +1030,16 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
   return (
     <PopupContext.Provider value={popup}>
       <div
+        key={introRun}
         className={`connect-screen${intro ? " connect-screen--intro" : ""}${intro && !fontsReady ? " connect-screen--waiting" : ""}`}
         onPointerDownCapture={intro ? endIntro : undefined}
       >
         <div className="popup-zone" ref={slotRef} />
 
-        <AppTitle />
+        <AppTitle variant={titleVariant} />
+        <button type="button" className="title-variant-btn" onClick={nextTitleVariant}>
+          Titre {APP_TITLE_VARIANTS.indexOf(titleVariant) + 1}/{APP_TITLE_VARIANTS.length}
+        </button>
 
         <section className="connect-section" style={{ "--beat": 0 }}>
           <h2 className="connect-screen__title">{t("connect.title")}</h2>

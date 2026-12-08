@@ -1775,7 +1775,12 @@
   font-size: 0.95rem;
 }
 
-/* Titre de l'accueil : logo et nom de l'appli */
+/* Titre de l'accueil : logo et nom de l'appli, en trois mises en page à comparer
+   (TEMPORAIRE, APP_TITLE_VARIANTS) :
+   - lockup : logo sur la hauteur de deux lignes, « PIANO » petit et espacé,
+     « Chord Finder » grand et gras ;
+   - emblem : logo seul en grand, le nom en petites capitales dessous ;
+   - type : une ligne, « Piano » et « Finder » fins, « Chord » gras. */
 .app-title {
   display: flex;
   align-items: center;
@@ -1785,14 +1790,91 @@
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 5.5vw, 1.6rem);
   font-weight: 400;
-  letter-spacing: 0.06em;
-  line-height: 1.1;
+  line-height: 1;
   color: var(--txt-primary);
   white-space: nowrap;
 }
 
+.app-title__name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25em;
+}
+
+.app-title__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25em;
+}
+
+/* « Chord » dans le dégradé des touches allumées du logo */
+.app-title__chord {
+  font-weight: 700;
+  color: var(--accent);
+  background: linear-gradient(var(--accent), color-mix(in oklch, var(--accent) 80%, var(--mini-black)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* lockup */
+.app-title--lockup { gap: 12px; }
+.app-title--lockup .app-title__logo { height: 2.5em; }
+.app-title--lockup .app-title__name {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2em;
+}
+.app-title--lockup .app-title__piano {
+  font-size: 0.55em;
+  font-weight: 300;
+  letter-spacing: 0.55em;
+  text-transform: uppercase;
+  color: var(--txt-secondary);
+}
+.app-title--lockup .app-title__line { font-size: 1.3em; letter-spacing: 0.02em; }
+.app-title--lockup .app-title__finder { font-weight: 600; }
+
+/* emblem */
+.app-title--emblem {
+  flex-direction: column;
+  gap: 10px;
+}
+.app-title--emblem .app-title__logo { height: 3.4em; }
+.app-title--emblem .app-title__name {
+  font-size: 0.8em;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  gap: 0.3em;
+}
+.app-title--emblem .app-title__line { gap: 0.3em; }
+.app-title--emblem .app-title__piano,
+.app-title--emblem .app-title__finder { font-weight: 300; }
+
+/* type */
+.app-title--type .app-title__logo { height: 1.9em; }
+.app-title--type .app-title__name { font-size: 1.15em; letter-spacing: 0.03em; }
+.app-title--type .app-title__piano,
+.app-title--type .app-title__finder { font-weight: 300; }
+
+/* TEMPORAIRE : change la mise en page du titre (page de test) */
+.title-variant-btn {
+  position: fixed;
+  left: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 50;
+  padding: 8px 14px;
+  font: 600 0.85rem var(--font-ui);
+  color: var(--txt-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
 .app-title__logo {
   height: 1.9em;
+  flex-shrink: 0;
   width: auto;
   overflow: visible;
 }
@@ -1863,10 +1945,15 @@
   animation-delay: calc(var(--at) * 1s);
 }
 
-/* Le nom se resserre d'abord : le logo, centré avec lui, glisse pendant ce temps,
-   et ne s'anime qu'une fois immobile (LOGO_LIT_AT, App.jsx) */
+/* Le nom apparaît d'abord ; « Chord » reste éteint et s'allume avec le point du
+   logo (--dot-at, LOGO_DOT_AT), comme une quatrième touche */
 .connect-screen--intro .app-title__name {
-  animation: intro-name 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: intro-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.connect-screen--intro .app-title__chord {
+  animation: intro-chord 0.35s ease-out both;
+  animation-delay: calc(var(--dot-at) * 1s);
 }
 
 /* En attendant la police du titre : tout reste à sa première image */
@@ -1917,9 +2004,9 @@
   to   { opacity: 1; scale: 1; }
 }
 
-@keyframes intro-name {
-  from { opacity: 0; letter-spacing: 0.3em; }
-  to   { opacity: 1; letter-spacing: 0.06em; }
+@keyframes intro-chord {
+  from { opacity: 0.3; }
+  to   { opacity: 1; }
 }
 
 @keyframes intro-rise {
