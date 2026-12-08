@@ -1857,7 +1857,9 @@
 .app-title--type .app-title__piano,
 .app-title--type .app-title__finder { font-weight: 300; }
 
-/* TEMPORAIRE : change la mise en page du titre (page de test) */
+/* TEMPORAIRE : change la mise en page du titre et le mode d'apparition (page de test) */
+.title-variant-btn.title-variant-btn--mode { left: auto; right: 12px; }
+
 .title-variant-btn {
   position: fixed;
   left: 12px;
@@ -1945,15 +1947,29 @@
   animation-delay: calc(var(--at) * 1s);
 }
 
-/* Le nom apparaît d'abord ; « Chord » reste éteint et s'allume avec le point du
-   logo (--dot-at, LOGO_DOT_AT), comme une quatrième touche */
-.connect-screen--intro .app-title__name {
-  animation: intro-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* Chaque mot du nom apparaît avec sa touche (--at, logoLitAt) : Piano avec le Do,
+   Chord avec le Mi, Finder avec le Sol */
+.connect-screen--intro .app-title__piano,
+.connect-screen--intro .app-title__chord,
+.connect-screen--intro .app-title__finder {
+  animation: intro-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--at) * 1s);
 }
 
-.connect-screen--intro .app-title__chord {
-  animation: intro-chord 0.35s ease-out both;
-  animation-delay: calc(var(--dot-at) * 1s);
+/* TEMPORAIRE, mode B : chaque partie arrive d'un bloc (titre et boutons ensemble) */
+.connect-screen--intro {
+  --intro-block: 0.7s;   /* écart entre deux parties, mode B */
+}
+
+.connect-screen.connect-screen--intro.connect-screen--blocks .connect-section > *,
+.connect-screen.connect-screen--intro.connect-screen--blocks .bt-connect-row > *,
+.connect-screen.connect-screen--intro.connect-screen--blocks .bt-connect-container > * {
+  animation: none;
+}
+
+.connect-screen.connect-screen--intro.connect-screen--blocks .connect-section {
+  animation: intro-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--intro-start) + var(--block) * var(--intro-block));
 }
 
 /* En attendant la police du titre : tout reste à sa première image */
@@ -2002,11 +2018,6 @@
 @keyframes intro-pop {
   from { opacity: 0; scale: 0.85; }
   to   { opacity: 1; scale: 1; }
-}
-
-@keyframes intro-chord {
-  from { opacity: 0.3; }
-  to   { opacity: 1; }
 }
 
 @keyframes intro-rise {

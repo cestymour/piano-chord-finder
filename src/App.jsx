@@ -937,8 +937,7 @@ const APP_TITLE_VARIANTS = ["lockup", "emblem", "type"];
 
 function AppTitle({ variant = "lockup" }) {
   return (
-    <h1 className={`app-title app-title--${variant}`} aria-label={APP_NAME}
-      style={{ "--dot-at": LOGO_DOT_AT }}>
+    <h1 className={`app-title app-title--${variant}`} aria-label={APP_NAME}>
       <svg className="app-title__logo" viewBox="96 82 316 320" aria-hidden="true">
         <defs>
           <linearGradient id="app-title-lit" x1="0" y1="0" x2="0" y2="1">
@@ -975,13 +974,13 @@ function AppTitle({ variant = "lockup" }) {
           {LOGO_BLACK_X.map((x) => <path key={x} className="app-title__black" d={LOGO_BLACK_KEY(x)} />)}
         </g>
       </svg>
-      {/* Le nom en trois mots, chacun avec son style : « Chord », au centre de
-          l'appli, prend la couleur des touches du logo et s'allume avec son point */}
+      {/* Le nom en trois mots, chacun avec son style, et qui apparaît avec sa touche :
+          Piano avec le Do, Chord (couleur des touches du logo) avec le Mi, Finder avec le Sol */}
       <span className="app-title__name" aria-hidden="true">
-        <span className="app-title__piano">Piano</span>
+        <span className="app-title__piano" style={{ "--at": logoLitAt(0) }}>Piano</span>
         <span className="app-title__line">
-          <span className="app-title__chord">Chord</span>
-          <span className="app-title__finder">Finder</span>
+          <span className="app-title__chord" style={{ "--at": logoLitAt(1) }}>Chord</span>
+          <span className="app-title__finder" style={{ "--at": logoLitAt(2) }}>Finder</span>
         </span>
       </span>
     </h1>
@@ -997,6 +996,13 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
   // TEMPORAIRE : variante du titre et rejeu de l'apparition à chaque changement
   const [titleVariant, setTitleVariant] = useState(APP_TITLE_VARIANTS[0]);
   const [introRun, setIntroRun] = useState(0);
+  // TEMPORAIRE : apparition élément par élément (A) ou partie par partie (B)
+  const [introMode, setIntroMode] = useState("A");
+  const nextIntroMode = () => {
+    setIntroMode((m) => (m === "A" ? "B" : "A"));
+    setIntro(true);
+    setIntroRun((n) => n + 1);
+  };
   const nextTitleVariant = () => {
     const i = APP_TITLE_VARIANTS.indexOf(titleVariant);
     setTitleVariant(APP_TITLE_VARIANTS[(i + 1) % APP_TITLE_VARIANTS.length]);
@@ -1031,7 +1037,7 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
     <PopupContext.Provider value={popup}>
       <div
         key={introRun}
-        className={`connect-screen${intro ? " connect-screen--intro" : ""}${intro && !fontsReady ? " connect-screen--waiting" : ""}`}
+        className={`connect-screen${intro ? " connect-screen--intro" : ""}${introMode === "B" ? " connect-screen--blocks" : ""}${intro && !fontsReady ? " connect-screen--waiting" : ""}`}
         onPointerDownCapture={intro ? endIntro : undefined}
       >
         <div className="popup-zone" ref={slotRef} />
@@ -1040,8 +1046,11 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
         <button type="button" className="title-variant-btn" onClick={nextTitleVariant}>
           Titre {APP_TITLE_VARIANTS.indexOf(titleVariant) + 1}/{APP_TITLE_VARIANTS.length}
         </button>
+        <button type="button" className="title-variant-btn title-variant-btn--mode" onClick={nextIntroMode}>
+          Mode {introMode}
+        </button>
 
-        <section className="connect-section" style={{ "--beat": 0 }}>
+        <section className="connect-section" style={{ "--beat": 0, "--block": 0 }}>
           <h2 className="connect-screen__title">{t("connect.title")}</h2>
           <BluetoothMIDIButton
             {...btProps}
@@ -1059,7 +1068,7 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
           {usbOpen && popup.render(<UsbPopup id={usbId} midi={midi} />)}
         </section>
 
-        <section className="connect-section" style={{ "--beat": 3 }}>
+        <section className="connect-section" style={{ "--beat": 3, "--block": 1 }}>
           <h2 className="connect-screen__title">{t("connect.listen")}</h2>
           <div className="bt-connect-row">
             <MicButton mic={mic} onStart={onStartMic} onUsePiano={onUseKeyboard} />
@@ -1069,7 +1078,7 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
           )}
         </section>
 
-        <section className="connect-section" style={{ "--beat": 5 }}>
+        <section className="connect-section" style={{ "--beat": 5, "--block": 2 }}>
           <h2 className="connect-screen__title">{t("connect.keyboard")}</h2>
           <VirtualPianoButton onClick={onUseKeyboard} />
         </section>
