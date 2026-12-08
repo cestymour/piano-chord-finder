@@ -1116,22 +1116,53 @@
        gap: 8px;
      }
 
+     /* Nom en grand à gauche, sur toute la hauteur ; tableau et type empilés à
+        droite (comme les cartes des autres possibilités) */
+     .chord-card--primary {
+       display: grid;
+       grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+       grid-template-rows: 1fr auto auto 1fr;
+       column-gap: 16px;
+       row-gap: 8px;
+       align-items: center;
+     }
+
+     .chord-card--primary .chord-card__head {
+       grid-column: 1;
+       grid-row: 1 / -1;
+       max-width: 46cqw;
+     }
+
+     .chord-card--primary .chord-table,
+     .chord-card--primary .chord-type {
+       grid-column: 2;
+     }
+
+     .chord-card--primary .chord-table {
+       grid-row: 2;
+     }
+
+     .chord-card--primary .chord-type {
+       grid-row: 3;
+     }
+
      .chord-card--primary .chord-name {
        margin-bottom: 0;
+       flex-wrap: wrap;
      }
 
      .chord-card--primary .chord-root {
-       font-size: clamp(1.5rem, 26cqh, 4rem);
+       font-size: clamp(1.5rem, min(48cqh, 22cqw), 5.5rem);
        letter-spacing: -1px;
      }
-   
+
      .chord-card--primary .chord-suffix {
-       font-size: clamp(0.8rem, 11cqh, 2rem);
+       font-size: clamp(0.8rem, min(20cqh, 9cqw), 2.4rem);
        padding-bottom: 2px;
      }
-   
+
      .chord-card--primary .chord-inversion {
-       font-size: clamp(0.7rem, 7cqh, 1.35rem);
+       font-size: clamp(0.7rem, min(13cqh, 6cqw), 1.6rem);
        padding-bottom: 4px;
      }
 
