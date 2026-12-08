@@ -989,8 +989,6 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
   const usbId = useId();
   // Lu une seule fois au montage : le premier accueil du lancement se dévoile
   const [intro, setIntro] = useState(() => !connectIntroPlayed);
-  // TEMPORAIRE : espace autour du titre, à comparer sur la page de test
-  const [titleSpace, setTitleSpace] = useState(1);
   useEffect(() => { connectIntroPlayed = true; }, []);
   // Un toucher pendant l'apparition montre tout de suite l'écran entier (pour qui
   // connaît déjà l'appli), sans empêcher ce toucher d'agir.
@@ -1018,15 +1016,12 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
   return (
     <PopupContext.Provider value={popup}>
       <div
-        className={`connect-screen connect-screen--space-${titleSpace}${intro ? " connect-screen--intro" : ""}${intro && !fontsReady ? " connect-screen--waiting" : ""}`}
+        className={`connect-screen${intro ? " connect-screen--intro" : ""}${intro && !fontsReady ? " connect-screen--waiting" : ""}`}
         onPointerDownCapture={intro ? endIntro : undefined}
       >
         <div className="popup-zone" ref={slotRef} />
 
         <AppTitle />
-        <button type="button" className="title-variant-btn" onClick={() => setTitleSpace((n) => (n % 4) + 1)}>
-          Espace {titleSpace}
-        </button>
 
         <section className="connect-section" style={{ "--block": 0 }}>
           <h2 className="connect-screen__title">{t("connect.title")}</h2>

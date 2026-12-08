@@ -1965,42 +1965,22 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* TEMPORAIRE : espace au-dessus du titre de l'accueil, à comparer (bouton « Espace ») :
-   1 : le tout centré, sous les 24 px de .display-area ;
-   2 : 12 px de moins en haut, le tout centré ;
-   3 : 12 px de moins en haut, la place libre au tiers au-dessus, deux tiers en dessous ;
-   4 : 4 px sous la barre, la place libre tout en bas.
-   Les cales ::before et ::after se partagent la place libre ; leur marge négative
-   annule l'écart (gap) qu'elles ajoutent. */
-.title-variant-btn {
-  position: fixed;
-  left: 12px;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  z-index: 50;
-  padding: 8px 14px;
-  font: 600 0.85rem var(--font-ui);
-  color: var(--txt-primary);
-  background: var(--bg-card);
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  cursor: pointer;
-}
-
+/* Hors paysage court : l'accueil remonte de 12 px dans la marge de .display-area,
+   et la place libre se partage un tiers au-dessus, deux tiers en dessous, pour
+   rapprocher le titre du haut. Les cales ::before et ::after prennent cette place ;
+   leur marge négative annule l'écart (gap) qu'elles ajoutent. */
 @media (orientation: portrait), (min-height: 561px) {
-  .connect-screen--space-2,
-  .connect-screen--space-3 { margin-top: -12px; }
-  .connect-screen--space-3 { justify-content: flex-start; }
-  .connect-screen--space-3::before,
-  .connect-screen--space-3::after {
+  .connect-screen {
+    margin-top: -12px;
+    justify-content: flex-start;
+  }
+  .connect-screen::before,
+  .connect-screen::after {
     content: "";
     flex: 1 1 0;
   }
-  .connect-screen--space-3::before { margin-bottom: calc(-1 * var(--screen-gap)); }
-  .connect-screen--space-3::after { margin-top: calc(-1 * var(--screen-gap)); flex-grow: 2; }
-  .connect-screen--space-4 {
-    justify-content: flex-start;
-    margin-top: -20px;
-  }
+  .connect-screen::before { margin-bottom: calc(-1 * var(--screen-gap)); }
+  .connect-screen::after { margin-top: calc(-1 * var(--screen-gap)); flex-grow: 2; }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {
