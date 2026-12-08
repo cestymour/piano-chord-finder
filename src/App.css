@@ -1743,7 +1743,8 @@
   align-items: center;
   justify-content: safe center;
   /* Espace au-dessus de chaque titre (entre les parties) */
-  gap: clamp(10px, 2vh, 20px);
+  --screen-gap: clamp(10px, 2vh, 20px);
+  gap: var(--screen-gap);
   padding-bottom: max(16px, env(safe-area-inset-bottom));
   /* Petit écran avec un message d'erreur : on fait défiler plutôt que de couper */
   overflow-y: auto;
@@ -1784,7 +1785,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  margin: 0 0 clamp(6px, calc(9vh - 40px), 44px);
+  margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 5.5vw, 1.6rem);
   font-weight: 400;
@@ -1964,9 +1965,13 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* TEMPORAIRE : espace autour du titre de l'accueil, à comparer (bouton « Espace ») :
-   1 : actuel ; 2 : rien sous le titre, le tout centré ; 3 : titre collé en haut,
-   les parties juste dessous ; 4 : titre collé en haut, les parties centrées dessous. */
+/* TEMPORAIRE : espace au-dessus du titre de l'accueil, à comparer (bouton « Espace ») :
+   1 : le tout centré, sous les 24 px de .display-area ;
+   2 : 12 px de moins en haut, le tout centré ;
+   3 : 12 px de moins en haut, la place libre au tiers au-dessus, deux tiers en dessous ;
+   4 : 4 px sous la barre, la place libre tout en bas.
+   Les cales ::before et ::after se partagent la place libre ; leur marge négative
+   annule l'écart (gap) qu'elles ajoutent. */
 .title-variant-btn {
   position: fixed;
   left: 12px;
@@ -1982,16 +1987,20 @@
 }
 
 @media (orientation: portrait), (min-height: 561px) {
-  .connect-screen--space-2 .app-title { margin-bottom: 0; }
-  .connect-screen--space-3,
+  .connect-screen--space-2,
+  .connect-screen--space-3 { margin-top: -12px; }
+  .connect-screen--space-3 { justify-content: flex-start; }
+  .connect-screen--space-3::before,
+  .connect-screen--space-3::after {
+    content: "";
+    flex: 1 1 0;
+  }
+  .connect-screen--space-3::before { margin-bottom: calc(-1 * var(--screen-gap)); }
+  .connect-screen--space-3::after { margin-top: calc(-1 * var(--screen-gap)); flex-grow: 2; }
   .connect-screen--space-4 {
     justify-content: flex-start;
-    padding-top: 4px;
+    margin-top: -20px;
   }
-  .connect-screen--space-3 .app-title,
-  .connect-screen--space-4 .app-title { margin-bottom: 0; }
-  .connect-screen--space-4 .connect-section:first-of-type { margin-top: auto; }
-  .connect-screen--space-4 .connect-section:last-of-type { margin-bottom: auto; }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {
