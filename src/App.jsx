@@ -900,8 +900,9 @@ const LOGO_BLACK_X = [148.7, 207.9, 326.3];
 
 /**
  * Titre de l'accueil : le logo et le nom de l'appli. Le logo reprend le dessin de
- * public/logo.svg, dans la couleur d'accent choisie. À l'ouverture, Do, Mi et Sol
- * s'allument l'un après l'autre comme un arpège, puis la barre se trace vers le point.
+ * public/logo.svg, dans la couleur d'accent choisie. À l'ouverture, les cinq touches
+ * sont blanches, puis Do, Mi et Sol s'enfoncent et s'allument l'un après l'autre comme
+ * un arpège, puis la barre se trace vers le point.
  */
 function AppTitle() {
   return (
@@ -914,12 +915,18 @@ function AppTitle() {
           </linearGradient>
         </defs>
         <g className="app-title__board">
-          {LOGO_WHITE_X.map((x) => <path key={x} className="app-title__white" d={LOGO_KEY(x)} />)}
-        </g>
-        <g className="app-title__glow">
-          {LOGO_LIT_X.map((x, k) => (
-            <path key={x} className="app-title__key" style={{ "--k": k }} d={LOGO_KEY(x)} />
+          {LOGO_WHITE_X.filter((x) => !LOGO_LIT_X.includes(x)).map((x) => (
+            <path key={x} className="app-title__white" d={LOGO_KEY(x)} />
           ))}
+        </g>
+        {/* Do, Mi, Sol : une touche blanche qui s'enfonce et s'allume */}
+        {LOGO_LIT_X.map((x, k) => (
+          <g key={x} className="app-title__press" style={{ "--k": k }}>
+            <path className="app-title__white" d={LOGO_KEY(x)} />
+            <path className="app-title__key" d={LOGO_KEY(x)} />
+          </g>
+        ))}
+        <g className="app-title__glow">
           <path className="app-title__bar" pathLength="1" d="M136 240V182H376V240M256 240V142" />
           <circle className="app-title__dot" cx="256" cy="120" r="26" />
         </g>

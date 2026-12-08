@@ -1806,7 +1806,8 @@
 .app-title__black { fill: var(--mini-black); }
 .app-title__lit-top { stop-color: var(--accent-bright); }
 .app-title__lit-bottom { stop-color: color-mix(in oklch, var(--accent-bright) 78%, var(--mini-black)); }
-.app-title__glow { filter: var(--logo-glow); }
+.app-title__glow,
+.app-title__key { filter: var(--logo-glow); }
 .app-title__key,
 .app-title__dot { fill: url(#app-title-lit); }
 
@@ -1824,28 +1825,35 @@
    le point), puis un « temps » (--beat) par élément : chaque titre de partie,
    puis chacun de ses boutons. */
 .connect-screen--intro {
-  --intro-start: 1.6s;   /* premier titre de partie, après le logo */
-  --intro-beat: 0.5s;    /* écart entre deux éléments */
+  --intro-start: 2s;     /* premier titre de partie, après le logo */
+  --intro-beat: 0.4s;    /* écart entre deux éléments */
 }
 
-.connect-screen--intro .app-title__board {
+.connect-screen--intro .app-title__board,
+.connect-screen--intro .app-title__press .app-title__white {
   animation: fade-in 0.4s ease both;
 }
 
+/* La touche s'enfonce (translate, en unités du dessin) puis remonte, allumée */
+.connect-screen--intro .app-title__press {
+  animation: intro-press 0.45s ease-in-out both;
+  animation-delay: calc(0.55s + var(--k) * 0.28s);
+}
+
 .connect-screen--intro .app-title__key {
-  animation: intro-key 0.35s ease-out both;
-  animation-delay: calc(0.35s + var(--k) * 0.22s);
+  animation: intro-key 0.18s ease-out both;
+  animation-delay: calc(0.6s + var(--k) * 0.28s);
 }
 
 .connect-screen--intro .app-title__bar {
   stroke-dasharray: 1;
-  animation: intro-draw 0.5s ease-in-out 1.05s both;
+  animation: intro-draw 0.5s ease-in-out 1.45s both;
 }
 
 .connect-screen--intro .app-title__dot {
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: intro-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1.45s both;
+  animation: intro-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1.85s both;
 }
 
 .connect-screen--intro .app-title__name {
@@ -1871,6 +1879,11 @@
 .connect-screen--intro .bt-connect-container > :not(.bt-connect-row) {
   animation: intro-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--intro-start) + (var(--beat) + 2) * var(--intro-beat));
+}
+
+@keyframes intro-press {
+  0%, 100% { translate: 0 0; }
+  35%      { translate: 0 12px; }
 }
 
 /* Une touche s'allume : sa couleur arrive par-dessus la touche blanche */
