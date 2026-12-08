@@ -1909,13 +1909,13 @@
    le point), puis un « temps » (--beat) par élément : chaque titre de partie,
    puis chacun de ses boutons. */
 .connect-screen--intro {
-  --intro-start: 1.7s;   /* premier titre de partie, après le logo */
+  --intro-start: 1.3s;   /* premier titre de partie, après le logo */
   --intro-beat: 0.4s;    /* écart entre deux éléments */
 }
 
 .connect-screen--intro .app-title__board,
 .connect-screen--intro .app-title__press .app-title__white {
-  animation: fade-in 0.25s ease both;
+  animation: fade-in 0.2s ease both;
 }
 
 /* La touche s'enfonce (translate, en unités du dessin) puis remonte, allumée : elle

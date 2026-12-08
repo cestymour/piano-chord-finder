@@ -911,9 +911,9 @@ const LOGO_BLACK_X = [148.7, 207.9, 326.3];
 // Le pas est choisi pour que le logo s'anime en 0,65 s, de la première touche au point,
 // comme dans la première version de l'animation : 0,65 / 3,82 ≈ 0,17 s, soit
 // v ≈ 706 unités par seconde.
-// Le logo ne commence qu'une fois immobile : le nom à côté de lui se resserre pendant
-// les 0,6 premières secondes (intro-name), ce qui le fait glisser (le titre est centré).
-const LOGO_LIT_AT = 0.7;
+// Le Do s'allume dès que les touches blanches sont apparues (fondu de 0,2 s) : le
+// clavier éteint ne reste qu'un instant à l'écran.
+const LOGO_LIT_AT = 0.25;
 const LOGO_KEY_STEP = 0.17;
 const LOGO_SPEED = 120 / LOGO_KEY_STEP;
 const logoLitAt = (k) => LOGO_LIT_AT + k * LOGO_KEY_STEP;
