@@ -1964,6 +1964,36 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* TEMPORAIRE : espace autour du titre de l'accueil, à comparer (bouton « Espace ») :
+   1 : actuel ; 2 : rien sous le titre, le tout centré ; 3 : titre collé en haut,
+   les parties juste dessous ; 4 : titre collé en haut, les parties centrées dessous. */
+.title-variant-btn {
+  position: fixed;
+  left: 12px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 50;
+  padding: 8px 14px;
+  font: 600 0.85rem var(--font-ui);
+  color: var(--txt-primary);
+  background: var(--bg-card);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+@media (orientation: portrait), (min-height: 561px) {
+  .connect-screen--space-2 .app-title { margin-bottom: 0; }
+  .connect-screen--space-3,
+  .connect-screen--space-4 {
+    justify-content: flex-start;
+    padding-top: 4px;
+  }
+  .connect-screen--space-3 .app-title,
+  .connect-screen--space-4 .app-title { margin-bottom: 0; }
+  .connect-screen--space-4 .connect-section:first-of-type { margin-top: auto; }
+  .connect-screen--space-4 .connect-section:last-of-type { margin-bottom: auto; }
+}
+
 @media (orientation: landscape) and (max-height: 560px) {
   /* Peu de hauteur : les trois parties côte à côte */
   .connect-screen {
