@@ -33,6 +33,7 @@ import {
   rankForKey,
   romanNumeral,
   romanText,
+  scaleDegrees,
 } from "./chords";
 import {
   EMPTY_KEY_PICKER,
@@ -1356,8 +1357,10 @@ function useScrollIntoView(scrollerRef, lowNote, highNote) {
  * - noteLabels : Map classe de hauteur → note orthographiée (noms des touches
  *   enfoncées selon l'accord : Si♯ et non Do dans Mi augmenté)
  */
-function VirtualKeyboard({ activeNotes, onKeyClick, scrollToNotes, noteLabels, toolbar }) {
+function VirtualKeyboard({ activeNotes, onKeyClick, scrollToNotes, noteLabels, toolbar, scaleKey }) {
   const { keyLabel, noteName, pcName } = useI18n();
+  // Touches de la gamme de la tonalité choisie (pc → degré), tonique à part
+  const degrees = useMemo(() => (scaleKey ? scaleDegrees(scaleKey) : null), [scaleKey]);
   const scrollerRef = useRef(null);
   const interactive = Boolean(onKeyClick);
   const KeyTag = interactive ? "button" : "div";
@@ -1400,11 +1403,14 @@ function VirtualKeyboard({ activeNotes, onKeyClick, scrollToNotes, noteLabels, t
 
   const keyProps = (n, color) => {
     const isDown = activeNotes.has(n);
+    const degree = degrees?.get(n % 12);
+    const scaleClass = degree ? ` vk-key--scale${degree === 1 ? " vk-key--tonic" : ""}` : "";
     return {
       isDown,
       props: {
         "data-midi": n,
-        className: `vk-key vk-key--${color}${isDown ? " vk-key--down" : ""}${interactive ? "" : " vk-key--static"}`,
+        ...(degree ? { "data-degree": degree } : {}),
+        className: `vk-key vk-key--${color}${isDown ? " vk-key--down" : ""}${interactive ? "" : " vk-key--static"}${scaleClass}`,
         ...(interactive
           ? { onClick: () => onKeyClick(n), "aria-pressed": isDown, "aria-label": keyLabel(n) }
           : {}),
@@ -3322,6 +3328,7 @@ export default function ChordIdentifier() {
             onKeyClick={toggleVirtualNote}
             scrollToNotes={[...pressedNotes]}
             noteLabels={virtualNoteLabels}
+            scaleKey={tonality}
             toolbar={
               <>
                 <KeyButton tonality={tonality} open={keyPickerOpen} onClick={onKeyButton} />

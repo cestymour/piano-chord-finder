@@ -1966,21 +1966,24 @@
 }
 
 /* Hors paysage court : l'accueil remonte de 12 px dans la marge de .display-area,
-   et la place libre se partage un tiers au-dessus, deux tiers en dessous, pour
-   rapprocher le titre du haut. Les cales ::before et ::after prennent cette place ;
-   leur marge négative annule l'écart (gap) qu'elles ajoutent. */
+   et la place libre se partage en trois : le titre prend les deux premiers tiers et
+   s'y centre (autant d'espace au-dessus de lui qu'entre lui et « Connectez votre
+   piano »), la cale ::after le dernier, sous les parties. Les marges négatives
+   annulent l'écart (gap) que le titre et la cale ajoutent. */
 @media (orientation: portrait), (min-height: 561px) {
   .connect-screen {
     margin-top: -12px;
     justify-content: flex-start;
   }
-  .connect-screen::before,
+  .connect-screen > .app-title {
+    flex: 2 0 auto;
+    margin-bottom: calc(-1 * var(--screen-gap));
+  }
   .connect-screen::after {
     content: "";
     flex: 1 1 0;
+    margin-top: calc(-1 * var(--screen-gap));
   }
-  .connect-screen::before { margin-bottom: calc(-1 * var(--screen-gap)); }
-  .connect-screen::after { margin-top: calc(-1 * var(--screen-gap)); flex-grow: 2; }
 }
 
 @media (orientation: landscape) and (max-height: 560px) {
@@ -3336,6 +3339,66 @@
 
 .vk-key--down .vk-key__label {
   color: var(--vk-label-down);
+}
+
+/* Gamme de la tonalité choisie (écran Piano) : une pastille numérotée par le
+   degré sur chaque touche de la gamme (vk-key--scale, data-degree), teinte
+   claire de l'accent bordée d'accent foncé, identique sur touche blanche et
+   noire ; la tonique (vk-key--tonic) est pleine, même taille. Une touche
+   enfoncée garde sa pastille, bordée et chiffrée en sombre. */
+.virtual-kb__keys {
+  /* Accent assombri : lisible sur touche blanche (claire dans les deux thèmes)
+     comme sur la pastille claire */
+  --vk-mark: color-mix(in oklab, var(--accent-bright) 60%, black);
+}
+.vk-key--white { position: relative; }
+.vk-key--scale::after {
+  content: attr(data-degree);
+  position: absolute;
+  pointer-events: none;
+  box-sizing: border-box;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 20px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid var(--vk-mark);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vk-mark);
+  background: color-mix(in oklab, var(--accent-bright) 30%, var(--vk-white-bottom));
+}
+.vk-key--black.vk-key--scale::after {
+  bottom: 4px;
+  width: 13px;
+  height: 13px;
+  font-size: 0.52rem;
+}
+.vk-key--down.vk-key--scale::after { --vk-mark: var(--vk-label-down); }
+.vk-key--scale.vk-key--tonic::after {
+  /* À peine plus grande (1 px de chaque côté), descendue de 1 px : même centre
+     que les autres pastilles, chiffre de même taille, donc sur la même ligne */
+  width: 17px;
+  height: 17px;
+  bottom: 19px;
+  border: none;
+  color: var(--vk-white-bottom);
+  background: var(--vk-mark);
+}
+/* Sur touche noire, un liseré clair détache la tonique pleine : une bordure,
+   comptée dans la taille comme le contour des autres pastilles (une ombre
+   l'aurait grossie) */
+.vk-key--black.vk-key--scale.vk-key--tonic::after {
+  width: 15px;
+  height: 15px;
+  bottom: 3px;
+  border: 1.5px solid var(--vk-white-bottom);
 }
 
 @media (orientation: landscape) and (max-height: 560px) {

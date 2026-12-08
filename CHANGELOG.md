@@ -6,6 +6,10 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+### Ajouté
+
+- **Gamme de la tonalité sur le clavier** : quand une tonalité est choisie, chaque touche de sa gamme porte une petite pastille numérotée par son degré (1 à 7), sur les touches blanches comme noires ; la tonique, « 1 », a une pastille pleine dans la couleur d’accent. En mineur, c’est la gamme mineure naturelle qui est marquée.
+
 ### Modifié
 
 - **Accueil plus accueillant** : le nom de l’application, « Piano Chord Finder », s’affiche en haut avec son logo (le même dessin que l’icône de l’application, dans la couleur d’accent choisie), « PIANO » en petit au-dessus de « Chord Finder ». Au lancement, l’écran se dévoile progressivement, dans l’ordre de lecture : les cinq touches du logo apparaissent blanches, puis Do, Mi et Sol s’enfoncent et s’allument l’un après l’autre comme un arpège, un trait partant de chaque touche au moment où elle s’allume, tous à la même vitesse : ceux du Do et du Mi se rejoignent au croisement au-dessus du Mi, puis celui du Sol les rejoint et monte jusqu’au point, qui apparaît à son arrivée ; chaque mot du nom apparaît avec sa touche (« Piano » avec le Do, « Chord » avec le Mi, « Finder » avec le Sol), puis chaque partie arrive d’un bloc, son titre avec ses boutons, à 0,7 seconde d’écart (connecter, écouter, puis le clavier à l’écran en dernier), pour qu’on lise les choix avant de toucher. Un toucher pendant l’animation affiche tout de suite l’écran entier. Elle ne se joue qu’une fois par lancement (pas au retour par le bouton retour), et pas du tout quand le système demande de réduire les animations.
