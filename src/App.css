@@ -1776,30 +1776,21 @@
   font-size: 0.95rem;
 }
 
-/* Titre de l'accueil : logo et nom de l'appli, en trois mises en page à comparer
-   (TEMPORAIRE, APP_TITLE_VARIANTS) :
-   - lockup : logo sur la hauteur de deux lignes, « PIANO » petit et espacé,
-     « Chord Finder » grand et gras ;
-   - type : une ligne, « Piano » et « Finder » fins, « Chord » gras ;
-   - inline : une ligne, avec les polices du lockup. */
+/* Titre de l'accueil : le logo sur la hauteur de deux lignes, « PIANO » petit et
+   espacé, « Chord Finder » grand et gras. Plus d'espace sous lui qu'au-dessus des
+   parties : l'écran étant centré, il remonte d'autant vers le haut. */
 .app-title {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin: 0;
+  gap: 12px;
+  margin: 0 0 clamp(6px, calc(9vh - 40px), 44px);
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 5.5vw, 1.6rem);
   font-weight: 400;
   line-height: 1;
   color: var(--txt-primary);
   white-space: nowrap;
-}
-
-.app-title__name {
-  display: flex;
-  align-items: baseline;
-  gap: 0.25em;
 }
 
 .app-title__line {
@@ -1818,61 +1809,25 @@
   -webkit-text-fill-color: transparent;
 }
 
-/* lockup */
-.app-title--lockup { gap: 12px; }
-.app-title--lockup .app-title__logo { height: 2.5em; }
-.app-title--lockup .app-title__name {
+/* Le nom sur deux lignes, à droite du logo */
+.app-title__name {
+  display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.2em;
 }
-.app-title--lockup .app-title__piano {
+.app-title__piano {
   font-size: 0.55em;
   font-weight: 300;
   letter-spacing: 0.55em;
   text-transform: uppercase;
   color: var(--txt-secondary);
 }
-.app-title--lockup .app-title__line { font-size: 1.3em; letter-spacing: 0.02em; }
-.app-title--lockup .app-title__finder { font-weight: 600; }
-
-/* inline : les polices du lockup sur une seule ligne */
-.app-title--inline { gap: 10px; }
-.app-title--inline .app-title__logo { height: 2.1em; }
-.app-title--inline .app-title__name { align-items: center; gap: 0.45em; }
-.app-title--inline .app-title__piano {
-  font-size: 0.6em;
-  font-weight: 300;
-  letter-spacing: 0.4em;
-  text-transform: uppercase;
-  color: var(--txt-secondary);
-}
-.app-title--inline .app-title__line { font-size: 1.15em; letter-spacing: 0.02em; }
-.app-title--inline .app-title__finder { font-weight: 600; }
-
-/* type */
-.app-title--type .app-title__logo { height: 1.9em; }
-.app-title--type .app-title__name { font-size: 1.15em; letter-spacing: 0.03em; }
-.app-title--type .app-title__piano,
-.app-title--type .app-title__finder { font-weight: 300; }
-
-/* TEMPORAIRE : change la mise en page du titre (page de test) */
-.title-variant-btn {
-  position: fixed;
-  left: 12px;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  z-index: 50;
-  padding: 8px 14px;
-  font: 600 0.85rem var(--font-ui);
-  color: var(--txt-primary);
-  background: var(--bg-card);
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  cursor: pointer;
-}
+.app-title__line { font-size: 1.3em; letter-spacing: 0.02em; }
+.app-title__finder { font-weight: 600; }
 
 .app-title__logo {
-  height: 1.9em;
+  height: 2.5em;
   flex-shrink: 0;
   width: auto;
   overflow: visible;
@@ -2029,6 +1984,7 @@
   .app-title {
     flex-basis: 100%;
     font-size: 1.15rem;
+    margin-bottom: 4px;
   }
 
   .connect-section {
