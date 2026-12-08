@@ -897,12 +897,23 @@ const LOGO_BLACK_KEY = (x) => `M${x} 246h33v82q0 6 -6 6h-21q-6 0 -6 -6z`;
 const LOGO_WHITE_X = [108, 167.2, 226.4, 285.6, 344.8];
 const LOGO_LIT_X = [108, 226.4, 344.8]; // Do, Mi, Sol
 const LOGO_BLACK_X = [148.7, 207.9, 326.3];
+// La barre du logo (M136 240V182H376V240M256 240V142) en morceaux, chacun tracé à
+// son tour (`at` : début, en s) : un trait monte de chaque touche quand elle
+// s'allume, puis la barre les relie depuis le milieu, puis la tige monte au point.
+const LOGO_LINES = [
+  { d: "M136 240V182", at: 0.62 },
+  { d: "M256 240V182", at: 0.9 },
+  { d: "M376 240V182", at: 1.18 },
+  { d: "M256 182H136", at: 1.45 },
+  { d: "M256 182H376", at: 1.45 },
+  { d: "M256 182V142", at: 1.7 },
+];
 
 /**
  * Titre de l'accueil : le logo et le nom de l'appli. Le logo reprend le dessin de
  * public/logo.svg, dans la couleur d'accent choisie. À l'ouverture, les cinq touches
  * sont blanches, puis Do, Mi et Sol s'enfoncent et s'allument l'un après l'autre comme
- * un arpège, puis la barre se trace vers le point.
+ * un arpège, un trait montant de chacun ; la barre les relie, puis monte au point.
  */
 function AppTitle() {
   return (
@@ -910,6 +921,12 @@ function AppTitle() {
       <svg className="app-title__logo" viewBox="96 82 316 320" aria-hidden="true">
         <defs>
           <linearGradient id="app-title-lit" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className="app-title__lit-top" />
+            <stop offset="1" className="app-title__lit-bottom" />
+          </linearGradient>
+          {/* La barre en morceaux droits : un trait sans hauteur ou sans largeur n'a pas de
+              boîte pour un dégradé relatif, d'où ce dégradé sur la hauteur de toute la barre */}
+          <linearGradient id="app-title-bar" gradientUnits="userSpaceOnUse" x1="0" y1="137" x2="0" y2="246">
             <stop offset="0" className="app-title__lit-top" />
             <stop offset="1" className="app-title__lit-bottom" />
           </linearGradient>
@@ -927,7 +944,9 @@ function AppTitle() {
           </g>
         ))}
         <g className="app-title__glow">
-          <path className="app-title__bar" pathLength="1" d="M136 240V182H376V240M256 240V142" />
+          {LOGO_LINES.map(({ d, at }) => (
+            <path key={d} className="app-title__bar" pathLength="1" d={d} style={{ "--at": at }} />
+          ))}
           <circle className="app-title__dot" cx="256" cy="120" r="26" />
         </g>
         <g className="app-title__board">
