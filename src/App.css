@@ -1834,28 +1834,33 @@
   animation: fade-in 0.4s ease both;
 }
 
-/* La touche s'enfonce (translate, en unités du dessin) puis remonte, allumée */
+/* La touche s'enfonce (translate, en unités du dessin) puis remonte, allumée : elle
+   s'allume à --at (logoLitAt, App.jsx), au fond de sa course */
 .connect-screen--intro .app-title__press {
   animation: intro-press 0.45s ease-in-out both;
-  animation-delay: calc(0.55s + var(--k) * 0.28s);
+  animation-delay: calc(var(--at) * 1s - 0.05s);
 }
 
 .connect-screen--intro .app-title__key {
   animation: intro-key 0.18s ease-out both;
-  animation-delay: calc(0.6s + var(--k) * 0.28s);
-}
-
-/* Chaque morceau de la barre part à son instant (--at, LOGO_LINES) */
-.connect-screen--intro .app-title__bar {
-  stroke-dasharray: 1;
-  animation: intro-draw 0.28s ease-out both;
   animation-delay: calc(var(--at) * 1s);
 }
 
+/* Chaque trait part à --at et dure --duration, tous à la même vitesse (LOGO_LINES) :
+   d'où le tracé linéaire */
+.connect-screen--intro .app-title__bar {
+  stroke-dasharray: 1;
+  animation: intro-draw linear both;
+  animation-duration: calc(var(--duration) * 1s);
+  animation-delay: calc(var(--at) * 1s);
+}
+
+/* Le point apparaît quand le trait du Sol l'atteint */
 .connect-screen--intro .app-title__dot {
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: intro-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1.9s both;
+  animation: intro-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--at) * 1s);
 }
 
 .connect-screen--intro .app-title__name {

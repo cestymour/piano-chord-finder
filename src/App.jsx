@@ -897,23 +897,32 @@ const LOGO_BLACK_KEY = (x) => `M${x} 246h33v82q0 6 -6 6h-21q-6 0 -6 -6z`;
 const LOGO_WHITE_X = [108, 167.2, 226.4, 285.6, 344.8];
 const LOGO_LIT_X = [108, 226.4, 344.8]; // Do, Mi, Sol
 const LOGO_BLACK_X = [148.7, 207.9, 326.3];
-// La barre du logo (M136 240V182H376V240M256 240V142) en morceaux, chacun tracé à
-// son tour (`at` : début, en s) : un trait monte de chaque touche quand elle
-// s'allume, puis la barre les relie depuis le milieu, puis la tige monte au point.
+// Animation du logo, en secondes. Do, Mi et Sol s'allument à LOGO_KEY_STEP d'écart ;
+// au même instant un trait part de la touche, et tous les traits vont à la même
+// vitesse. Le trait du Do (monte de 58, puis 120 vers la droite) et celui du Mi
+// (monte de 58) s'arrêtent au croisement au-dessus du Mi (256, 182) ; celui du Sol
+// (58 vers le haut, 120 vers la gauche) y continue et monte de 40 jusqu'au point,
+// qui apparaît à son arrivée. La vitesse est choisie pour que le Do et le Mi
+// arrivent ensemble au croisement : 178 / v = LOGO_KEY_STEP + 58 / v, d'où
+// v = 120 / LOGO_KEY_STEP (≈ 429 unités par seconde). Ils y arrivent à 1,48 pas,
+// avant que le Sol ne s'allume (2 pas) ; le Sol arrive au point à 3,82 pas.
+const LOGO_LIT_AT = 0.6;
+const LOGO_KEY_STEP = 0.28;
+const LOGO_SPEED = 120 / LOGO_KEY_STEP;
+const logoLitAt = (k) => LOGO_LIT_AT + k * LOGO_KEY_STEP;
+// La barre du logo (M136 240V182H376V240M256 240V142) en trois traits, un par touche
 const LOGO_LINES = [
-  { d: "M136 240V182", at: 0.62 },
-  { d: "M256 240V182", at: 0.9 },
-  { d: "M376 240V182", at: 1.18 },
-  { d: "M256 182H136", at: 1.45 },
-  { d: "M256 182H376", at: 1.45 },
-  { d: "M256 182V142", at: 1.7 },
-];
+  { d: "M136 240V182H256", length: 178, at: logoLitAt(0) },
+  { d: "M256 240V182", length: 58, at: logoLitAt(1) },
+  { d: "M376 240V182H256V142", length: 218, at: logoLitAt(2) },
+].map((line) => ({ ...line, duration: line.length / LOGO_SPEED }));
+const LOGO_DOT_AT = LOGO_LINES[2].at + LOGO_LINES[2].duration;
 
 /**
  * Titre de l'accueil : le logo et le nom de l'appli. Le logo reprend le dessin de
  * public/logo.svg, dans la couleur d'accent choisie. À l'ouverture, les cinq touches
  * sont blanches, puis Do, Mi et Sol s'enfoncent et s'allument l'un après l'autre comme
- * un arpège, un trait montant de chacun ; la barre les relie, puis monte au point.
+ * un arpège, un trait partant de chacun (voir LOGO_LINES), le dernier montant au point.
  */
 function AppTitle() {
   return (
@@ -938,16 +947,17 @@ function AppTitle() {
         </g>
         {/* Do, Mi, Sol : une touche blanche qui s'enfonce et s'allume */}
         {LOGO_LIT_X.map((x, k) => (
-          <g key={x} className="app-title__press" style={{ "--k": k }}>
+          <g key={x} className="app-title__press" style={{ "--at": logoLitAt(k) }}>
             <path className="app-title__white" d={LOGO_KEY(x)} />
             <path className="app-title__key" d={LOGO_KEY(x)} />
           </g>
         ))}
         <g className="app-title__glow">
-          {LOGO_LINES.map(({ d, at }) => (
-            <path key={d} className="app-title__bar" pathLength="1" d={d} style={{ "--at": at }} />
+          {LOGO_LINES.map(({ d, at, duration }) => (
+            <path key={d} className="app-title__bar" pathLength="1" d={d}
+              style={{ "--at": at, "--duration": duration }} />
           ))}
-          <circle className="app-title__dot" cx="256" cy="120" r="26" />
+          <circle className="app-title__dot" cx="256" cy="120" r="26" style={{ "--at": LOGO_DOT_AT }} />
         </g>
         <g className="app-title__board">
           {LOGO_BLACK_X.map((x) => <path key={x} className="app-title__black" d={LOGO_BLACK_KEY(x)} />)}
