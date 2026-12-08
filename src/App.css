@@ -1784,7 +1784,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.25rem, 5.5vw, 1.6rem);
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.06em;
   line-height: 1.1;
   color: var(--txt-primary);
@@ -1825,7 +1825,7 @@
    le point), puis un « temps » (--beat) par élément : chaque titre de partie,
    puis chacun de ses boutons. */
 .connect-screen--intro {
-  --intro-start: 1.3s;   /* premier titre de partie, après le logo */
+  --intro-start: 1.7s;   /* premier titre de partie, après le logo */
   --intro-beat: 0.4s;    /* écart entre deux éléments */
 }
 
@@ -1863,8 +1863,15 @@
   animation-delay: calc(var(--at) * 1s);
 }
 
+/* Le nom se resserre d'abord : le logo, centré avec lui, glisse pendant ce temps,
+   et ne s'anime qu'une fois immobile (LOGO_LIT_AT, App.jsx) */
 .connect-screen--intro .app-title__name {
-  animation: intro-name 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+  animation: intro-name 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* En attendant la police du titre : tout reste à sa première image */
+.connect-screen--waiting * {
+  animation-play-state: paused !important;
 }
 
 /* Titre de la partie, puis ses boutons, un temps chacun. La première partie a deux

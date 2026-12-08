@@ -885,6 +885,8 @@ function UsbPopup({ id, midi }) {
  */
 // Nom de l'appli, en anglais dans toutes les langues (c'est un nom propre)
 const APP_NAME = "Piano Chord Finder";
+// Police du titre (--font-display), attendue avant l'apparition de l'accueil
+const APP_TITLE_FONT = "Oswald";
 
 // L'accueil ne se dévoile progressivement qu'une fois par lancement : revenu par
 // le bouton retour, l'utilisateur connaît déjà l'écran.
@@ -906,9 +908,12 @@ const LOGO_BLACK_X = [148.7, 207.9, 326.3];
 // arrivent ensemble au croisement : 178 / v = LOGO_KEY_STEP + 58 / v, d'où
 // v = 120 / LOGO_KEY_STEP (≈ 429 unités par seconde). Ils y arrivent à 1,48 pas,
 // avant que le Sol ne s'allume (2 pas) ; le Sol arrive au point à 3,82 pas.
-// Le pas est choisi pour que le point apparaisse à 0,95 s, comme dans la première
-// version de l'animation : (0,95 − 0,3) / 3,82 ≈ 0,17 s, soit v ≈ 706 unités par seconde.
-const LOGO_LIT_AT = 0.3;
+// Le pas est choisi pour que le logo s'anime en 0,65 s, de la première touche au point,
+// comme dans la première version de l'animation : 0,65 / 3,82 ≈ 0,17 s, soit
+// v ≈ 706 unités par seconde.
+// Le logo ne commence qu'une fois immobile : le nom à côté de lui se resserre pendant
+// les 0,6 premières secondes (intro-name), ce qui le fait glisser (le titre est centré).
+const LOGO_LIT_AT = 0.7;
 const LOGO_KEY_STEP = 0.17;
 const LOGO_SPEED = 120 / LOGO_KEY_STEP;
 const logoLitAt = (k) => LOGO_LIT_AT + k * LOGO_KEY_STEP;
@@ -980,6 +985,18 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
   // Un toucher pendant l'apparition montre tout de suite l'écran entier (pour qui
   // connaît déjà l'appli), sans empêcher ce toucher d'agir.
   const endIntro = () => setIntro(false);
+  // L'apparition attend la police du titre (Oswald, chargée de Google Fonts) : sans
+  // elle, le titre change de largeur en cours de route et le logo saute de place.
+  // Au plus 1,5 s, pour ne pas laisser l'écran vide hors ligne ou sur un réseau lent.
+  const [fontsReady, setFontsReady] = useState(() => !intro || document.fonts?.status === "loaded");
+  useEffect(() => {
+    if (fontsReady) return undefined;
+    let done = false;
+    const ready = () => { if (!done) { done = true; setFontsReady(true); } };
+    const timer = setTimeout(ready, 1500);
+    (document.fonts?.load(`400 1rem ${APP_TITLE_FONT}`) ?? Promise.resolve()).then(ready, ready);
+    return () => { done = true; clearTimeout(timer); };
+  }, [fontsReady]);
 
   const usbOpen = popup.openId === usbId;
 
@@ -991,7 +1008,7 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
   return (
     <PopupContext.Provider value={popup}>
       <div
-        className={`connect-screen${intro ? " connect-screen--intro" : ""}`}
+        className={`connect-screen${intro ? " connect-screen--intro" : ""}${intro && !fontsReady ? " connect-screen--waiting" : ""}`}
         onPointerDownCapture={intro ? endIntro : undefined}
       >
         <div className="popup-zone" ref={slotRef} />
