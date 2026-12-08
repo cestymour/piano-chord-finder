@@ -933,7 +933,12 @@ const LOGO_DOT_AT = LOGO_LINES[2].at + LOGO_LINES[2].duration;
  */
 // TEMPORAIRE : trois mises en page du titre à comparer sur la page de test
 // (bouton « Titre » en bas de l'accueil). À retirer une fois le choix fait.
-const APP_TITLE_VARIANTS = ["lockup", "emblem", "type"];
+// Numérotés comme sur la page de test (la 2, emblème, a été écartée)
+const APP_TITLE_VARIANTS = [
+  { id: "lockup", label: "1" },
+  { id: "type", label: "3" },
+  { id: "inline", label: "4" },
+];
 
 function AppTitle({ variant = "lockup" }) {
   return (
@@ -994,18 +999,10 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
   // Lu une seule fois au montage : le premier accueil du lancement se dévoile
   const [intro, setIntro] = useState(() => !connectIntroPlayed);
   // TEMPORAIRE : variante du titre et rejeu de l'apparition à chaque changement
-  const [titleVariant, setTitleVariant] = useState(APP_TITLE_VARIANTS[0]);
+  const [titleVariant, setTitleVariant] = useState(0);
   const [introRun, setIntroRun] = useState(0);
-  // TEMPORAIRE : apparition élément par élément (A) ou partie par partie (B)
-  const [introMode, setIntroMode] = useState("A");
-  const nextIntroMode = () => {
-    setIntroMode((m) => (m === "A" ? "B" : "A"));
-    setIntro(true);
-    setIntroRun((n) => n + 1);
-  };
   const nextTitleVariant = () => {
-    const i = APP_TITLE_VARIANTS.indexOf(titleVariant);
-    setTitleVariant(APP_TITLE_VARIANTS[(i + 1) % APP_TITLE_VARIANTS.length]);
+    setTitleVariant((i) => (i + 1) % APP_TITLE_VARIANTS.length);
     setIntro(true);
     setIntroRun((n) => n + 1);
   };
@@ -1037,20 +1034,17 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
     <PopupContext.Provider value={popup}>
       <div
         key={introRun}
-        className={`connect-screen${intro ? " connect-screen--intro" : ""}${introMode === "B" ? " connect-screen--blocks" : ""}${intro && !fontsReady ? " connect-screen--waiting" : ""}`}
+        className={`connect-screen${intro ? " connect-screen--intro" : ""}${intro && !fontsReady ? " connect-screen--waiting" : ""}`}
         onPointerDownCapture={intro ? endIntro : undefined}
       >
         <div className="popup-zone" ref={slotRef} />
 
-        <AppTitle variant={titleVariant} />
+        <AppTitle variant={APP_TITLE_VARIANTS[titleVariant].id} />
         <button type="button" className="title-variant-btn" onClick={nextTitleVariant}>
-          Titre {APP_TITLE_VARIANTS.indexOf(titleVariant) + 1}/{APP_TITLE_VARIANTS.length}
-        </button>
-        <button type="button" className="title-variant-btn title-variant-btn--mode" onClick={nextIntroMode}>
-          Mode {introMode}
+          Titre {APP_TITLE_VARIANTS[titleVariant].label}
         </button>
 
-        <section className="connect-section" style={{ "--beat": 0, "--block": 0 }}>
+        <section className="connect-section" style={{ "--block": 0 }}>
           <h2 className="connect-screen__title">{t("connect.title")}</h2>
           <BluetoothMIDIButton
             {...btProps}
@@ -1068,7 +1062,7 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
           {usbOpen && popup.render(<UsbPopup id={usbId} midi={midi} />)}
         </section>
 
-        <section className="connect-section" style={{ "--beat": 3, "--block": 1 }}>
+        <section className="connect-section" style={{ "--block": 1 }}>
           <h2 className="connect-screen__title">{t("connect.listen")}</h2>
           <div className="bt-connect-row">
             <MicButton mic={mic} onStart={onStartMic} onUsePiano={onUseKeyboard} />
@@ -1078,7 +1072,7 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
           )}
         </section>
 
-        <section className="connect-section" style={{ "--beat": 5, "--block": 2 }}>
+        <section className="connect-section" style={{ "--block": 2 }}>
           <h2 className="connect-screen__title">{t("connect.keyboard")}</h2>
           <VirtualPianoButton onClick={onUseKeyboard} />
         </section>

@@ -1779,8 +1779,8 @@
    (TEMPORAIRE, APP_TITLE_VARIANTS) :
    - lockup : logo sur la hauteur de deux lignes, « PIANO » petit et espacé,
      « Chord Finder » grand et gras ;
-   - emblem : logo seul en grand, le nom en petites capitales dessous ;
-   - type : une ligne, « Piano » et « Finder » fins, « Chord » gras. */
+   - type : une ligne, « Piano » et « Finder » fins, « Chord » gras ;
+   - inline : une ligne, avec les polices du lockup. */
 .app-title {
   display: flex;
   align-items: center;
@@ -1835,21 +1835,19 @@
 .app-title--lockup .app-title__line { font-size: 1.3em; letter-spacing: 0.02em; }
 .app-title--lockup .app-title__finder { font-weight: 600; }
 
-/* emblem */
-.app-title--emblem {
-  flex-direction: column;
-  gap: 10px;
-}
-.app-title--emblem .app-title__logo { height: 3.4em; }
-.app-title--emblem .app-title__name {
-  font-size: 0.8em;
-  letter-spacing: 0.3em;
+/* inline : les polices du lockup sur une seule ligne */
+.app-title--inline { gap: 10px; }
+.app-title--inline .app-title__logo { height: 2.1em; }
+.app-title--inline .app-title__name { align-items: center; gap: 0.45em; }
+.app-title--inline .app-title__piano {
+  font-size: 0.6em;
+  font-weight: 300;
+  letter-spacing: 0.4em;
   text-transform: uppercase;
-  gap: 0.3em;
+  color: var(--txt-secondary);
 }
-.app-title--emblem .app-title__line { gap: 0.3em; }
-.app-title--emblem .app-title__piano,
-.app-title--emblem .app-title__finder { font-weight: 300; }
+.app-title--inline .app-title__line { font-size: 1.15em; letter-spacing: 0.02em; }
+.app-title--inline .app-title__finder { font-weight: 600; }
 
 /* type */
 .app-title--type .app-title__logo { height: 1.9em; }
@@ -1857,9 +1855,7 @@
 .app-title--type .app-title__piano,
 .app-title--type .app-title__finder { font-weight: 300; }
 
-/* TEMPORAIRE : change la mise en page du titre et le mode d'apparition (page de test) */
-.title-variant-btn.title-variant-btn--mode { left: auto; right: 12px; }
-
+/* TEMPORAIRE : change la mise en page du titre (page de test) */
 .title-variant-btn {
   position: fixed;
   left: 12px;
@@ -1906,11 +1902,10 @@
 /* Premier accueil du lancement : tout se dévoile dans l'ordre de lecture, pour
    qu'on lise les choix avant de toucher au clavier (qui arrive en dernier).
    Le logo d'abord, joué comme un arpège (Do, Mi, Sol s'allument, puis la barre et
-   le point), puis un « temps » (--beat) par élément : chaque titre de partie,
-   puis chacun de ses boutons. */
+   le point), puis chaque partie d'un bloc (--block) : son titre et ses boutons. */
 .connect-screen--intro {
-  --intro-start: 1.3s;   /* premier titre de partie, après le logo */
-  --intro-beat: 0.4s;    /* écart entre deux éléments */
+  --intro-start: 1.3s;   /* première partie, après le logo */
+  --intro-block: 0.7s;   /* écart entre deux parties */
 }
 
 .connect-screen--intro .app-title__board,
@@ -1956,18 +1951,8 @@
   animation-delay: calc(var(--at) * 1s);
 }
 
-/* TEMPORAIRE, mode B : chaque partie arrive d'un bloc (titre et boutons ensemble) */
-.connect-screen--intro {
-  --intro-block: 0.7s;   /* écart entre deux parties, mode B */
-}
-
-.connect-screen.connect-screen--intro.connect-screen--blocks .connect-section > *,
-.connect-screen.connect-screen--intro.connect-screen--blocks .bt-connect-row > *,
-.connect-screen.connect-screen--intro.connect-screen--blocks .bt-connect-container > * {
-  animation: none;
-}
-
-.connect-screen.connect-screen--intro.connect-screen--blocks .connect-section {
+/* Chaque partie arrive d'un bloc, titre et boutons ensemble */
+.connect-screen--intro .connect-section {
   animation: intro-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   animation-delay: calc(var(--intro-start) + var(--block) * var(--intro-block));
 }
@@ -1975,27 +1960,6 @@
 /* En attendant la police du titre : tout reste à sa première image */
 .connect-screen--waiting * {
   animation-play-state: paused !important;
-}
-
-/* Titre de la partie, puis ses boutons, un temps chacun. La première partie a deux
-   ronds (Bluetooth, USB) qui arrivent l'un après l'autre, puis ses messages. */
-.connect-screen--intro .connect-section > .connect-screen__title {
-  animation: intro-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--intro-start) + var(--beat) * var(--intro-beat));
-}
-
-.connect-screen--intro .connect-section > :not(.connect-screen__title, .bt-connect-container),
-.connect-screen--intro .bt-connect-row > * {
-  --b: calc(var(--beat) + 1);
-  animation: intro-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  animation-delay: calc(var(--intro-start) + var(--b) * var(--intro-beat));
-}
-
-.connect-screen--intro .bt-connect-row > :nth-child(2) { --b: calc(var(--beat) + 2); }
-
-.connect-screen--intro .bt-connect-container > :not(.bt-connect-row) {
-  animation: intro-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--intro-start) + (var(--beat) + 2) * var(--intro-beat));
 }
 
 @keyframes intro-press {
