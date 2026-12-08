@@ -1742,7 +1742,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: safe center;
-  gap: clamp(16px, 3.5vh, 32px);
+  /* Espace au-dessus de chaque titre (entre les parties) */
+  gap: clamp(10px, 2vh, 20px);
   padding-bottom: max(16px, env(safe-area-inset-bottom));
   /* Petit écran avec un message d'erreur : on fait défiler plutôt que de couper */
   overflow-y: auto;
@@ -1768,7 +1769,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 8px; /* sous le titre de la partie */
 }
 
 .connect-section .connect-screen__title {
@@ -2031,7 +2032,7 @@
   }
 
   .connect-section {
-    gap: 8px;
+    gap: 6px;
   }
 
   .connect-section .connect-screen__title {
