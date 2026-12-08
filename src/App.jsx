@@ -906,8 +906,10 @@ const LOGO_BLACK_X = [148.7, 207.9, 326.3];
 // arrivent ensemble au croisement : 178 / v = LOGO_KEY_STEP + 58 / v, d'où
 // v = 120 / LOGO_KEY_STEP (≈ 429 unités par seconde). Ils y arrivent à 1,48 pas,
 // avant que le Sol ne s'allume (2 pas) ; le Sol arrive au point à 3,82 pas.
-const LOGO_LIT_AT = 0.6;
-const LOGO_KEY_STEP = 0.28;
+// Le pas est choisi pour que le point apparaisse à 0,95 s, comme dans la première
+// version de l'animation : (0,95 − 0,3) / 3,82 ≈ 0,17 s, soit v ≈ 706 unités par seconde.
+const LOGO_LIT_AT = 0.3;
+const LOGO_KEY_STEP = 0.17;
 const LOGO_SPEED = 120 / LOGO_KEY_STEP;
 const logoLitAt = (k) => LOGO_LIT_AT + k * LOGO_KEY_STEP;
 // La barre du logo (M136 240V182H376V240M256 240V142) en trois traits, un par touche
