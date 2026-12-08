@@ -52,6 +52,8 @@
      --root-glow:      var(--accent-glow);
      /* Contour atténué : bouton proposé, pas sélectionné (écran d'accueil) */
      --accent-line:    color-mix(in srgb, var(--accent) 32%, transparent);
+     --logo-glow:      drop-shadow(0 0 6px color-mix(in srgb, var(--accent-bright) 55%, transparent));
+     --logo-key-edge:  transparent;
      /* Halo des petits éléments allumés (point « connecté », interrupteur) */
      --accent-halo:    color-mix(in srgb, var(--accent) 40%, transparent);
      /* Voile très léger (haut de l'écran et de la carte principale) */
@@ -155,6 +157,8 @@
      --accent-glow:    0 4px 16px color-mix(in srgb, var(--accent-bright) 45%, transparent),
                        0 0 32px color-mix(in srgb, var(--accent-bright) 22%, transparent);
      --accent-line:    color-mix(in srgb, var(--accent) 45%, transparent);
+     --logo-glow:      drop-shadow(0 2px 4px color-mix(in srgb, var(--accent-bright) 35%, transparent));
+     --logo-key-edge:  var(--accent-line);
      --accent-halo:    color-mix(in srgb, var(--accent-bright) 55%, transparent);
      --accent-wash:    color-mix(in srgb, var(--accent-bright) 10%, transparent);
      /* Un halo autour d'un texte foncé le rend flou : pas de halo en clair */
@@ -1771,6 +1775,136 @@
   font-size: 0.95rem;
 }
 
+/* Titre de l'accueil : logo et nom de l'appli */
+.app-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 5.5vw, 1.6rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+  color: var(--txt-primary);
+  white-space: nowrap;
+}
+
+.app-title__logo {
+  height: 1.9em;
+  width: auto;
+  overflow: visible;
+}
+
+/* Couleurs du logo (public/logo.svg), l'accent remplaçant son turquoise */
+.app-title__white {
+  fill: var(--mini-white);
+  stroke: var(--logo-key-edge);
+  stroke-width: 4;
+}
+.app-title__black { fill: var(--mini-black); }
+.app-title__lit-top { stop-color: var(--accent-bright); }
+.app-title__lit-bottom { stop-color: color-mix(in oklch, var(--accent-bright) 78%, var(--mini-black)); }
+.app-title__glow { filter: var(--logo-glow); }
+.app-title__key,
+.app-title__dot { fill: url(#app-title-lit); }
+
+.app-title__bar {
+  fill: none;
+  stroke: url(#app-title-lit);
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Premier accueil du lancement : tout se dévoile dans l'ordre de lecture, pour
+   qu'on lise les choix avant de toucher au clavier (qui arrive en dernier).
+   Le logo d'abord, joué comme un arpège (Do, Mi, Sol s'allument, puis la barre et
+   le point), puis un « temps » (--beat) par élément : chaque titre de partie,
+   puis chacun de ses boutons. */
+.connect-screen--intro {
+  --intro-start: 1.6s;   /* premier titre de partie, après le logo */
+  --intro-beat: 0.5s;    /* écart entre deux éléments */
+}
+
+.connect-screen--intro .app-title__board {
+  animation: fade-in 0.4s ease both;
+}
+
+.connect-screen--intro .app-title__key {
+  animation: intro-key 0.35s ease-out both;
+  animation-delay: calc(0.35s + var(--k) * 0.22s);
+}
+
+.connect-screen--intro .app-title__bar {
+  stroke-dasharray: 1;
+  animation: intro-draw 0.5s ease-in-out 1.05s both;
+}
+
+.connect-screen--intro .app-title__dot {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: intro-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 1.45s both;
+}
+
+.connect-screen--intro .app-title__name {
+  animation: intro-name 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+
+/* Titre de la partie, puis ses boutons, un temps chacun. La première partie a deux
+   ronds (Bluetooth, USB) qui arrivent l'un après l'autre, puis ses messages. */
+.connect-screen--intro .connect-section > .connect-screen__title {
+  animation: intro-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--intro-start) + var(--beat) * var(--intro-beat));
+}
+
+.connect-screen--intro .connect-section > :not(.connect-screen__title, .bt-connect-container),
+.connect-screen--intro .bt-connect-row > * {
+  --b: calc(var(--beat) + 1);
+  animation: intro-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: calc(var(--intro-start) + var(--b) * var(--intro-beat));
+}
+
+.connect-screen--intro .bt-connect-row > :nth-child(2) { --b: calc(var(--beat) + 2); }
+
+.connect-screen--intro .bt-connect-container > :not(.bt-connect-row) {
+  animation: intro-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--intro-start) + (var(--beat) + 2) * var(--intro-beat));
+}
+
+/* Une touche s'allume : sa couleur arrive par-dessus la touche blanche */
+@keyframes intro-key {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes intro-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* scale et translate (pas transform) : ne remplacent pas un transform des boutons */
+@keyframes intro-pop {
+  from { opacity: 0; scale: 0.85; }
+  to   { opacity: 1; scale: 1; }
+}
+
+@keyframes intro-name {
+  from { opacity: 0; letter-spacing: 0.3em; }
+  to   { opacity: 1; letter-spacing: 0.06em; }
+}
+
+@keyframes intro-rise {
+  from { opacity: 0; translate: 0 10px; }
+  to   { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* !important : les règles de l'apparition sont plus précises que celle-ci */
+  .connect-screen--intro * { animation: none !important; }
+}
+
 /* « Autoriser le câble USB » : ouvre la demande d'accès MIDI du navigateur */
 .usb-allow {
   font-family: var(--font-ui);
@@ -1793,10 +1927,18 @@
     --connect-row: calc(var(--connect-round) * 1.4);
     --connect-gap: 10px;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
+    align-content: safe center;
     justify-content: safe center;
-    gap: 24px;
+    gap: 12px 24px;
     padding-bottom: 0;
+  }
+
+  /* Le titre seul sur sa ligne, au-dessus des trois parties */
+  .app-title {
+    flex-basis: 100%;
+    font-size: 1.15rem;
   }
 
   .connect-section {

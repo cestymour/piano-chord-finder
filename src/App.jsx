@@ -883,10 +883,65 @@ function UsbPopup({ id, midi }) {
  * action (recherche, démarrage) ; un appareil connu ajoute son nom dessous. Toutes les explications (ⓘ, USB) s'ouvrent dans
  * une zone fixe en haut de l'écran, par-dessus, sans rien décaler ; une seule à la fois.
  */
+// Nom de l'appli, en anglais dans toutes les langues (c'est un nom propre)
+const APP_NAME = "Piano Chord Finder";
+
+// L'accueil ne se dévoile progressivement qu'une fois par lancement : revenu par
+// le bouton retour, l'utilisateur connaît déjà l'écran.
+let connectIntroPlayed = false;
+
+// Tracés de public/logo.svg (sans son fond carré ni son agrandissement de 1,15),
+// pour que le titre de l'accueil montre exactement le logo de l'appli.
+const LOGO_KEY = (x) => `M${x} 246h55.2v134q0 10 -10 10h-35.2q-10 0 -10 -10z`;
+const LOGO_BLACK_KEY = (x) => `M${x} 246h33v82q0 6 -6 6h-21q-6 0 -6 -6z`;
+const LOGO_WHITE_X = [108, 167.2, 226.4, 285.6, 344.8];
+const LOGO_LIT_X = [108, 226.4, 344.8]; // Do, Mi, Sol
+const LOGO_BLACK_X = [148.7, 207.9, 326.3];
+
+/**
+ * Titre de l'accueil : le logo et le nom de l'appli. Le logo reprend le dessin de
+ * public/logo.svg, dans la couleur d'accent choisie. À l'ouverture, Do, Mi et Sol
+ * s'allument l'un après l'autre comme un arpège, puis la barre se trace vers le point.
+ */
+function AppTitle() {
+  return (
+    <h1 className="app-title">
+      <svg className="app-title__logo" viewBox="96 82 316 320" aria-hidden="true">
+        <defs>
+          <linearGradient id="app-title-lit" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" className="app-title__lit-top" />
+            <stop offset="1" className="app-title__lit-bottom" />
+          </linearGradient>
+        </defs>
+        <g className="app-title__board">
+          {LOGO_WHITE_X.map((x) => <path key={x} className="app-title__white" d={LOGO_KEY(x)} />)}
+        </g>
+        <g className="app-title__glow">
+          {LOGO_LIT_X.map((x, k) => (
+            <path key={x} className="app-title__key" style={{ "--k": k }} d={LOGO_KEY(x)} />
+          ))}
+          <path className="app-title__bar" pathLength="1" d="M136 240V182H376V240M256 240V142" />
+          <circle className="app-title__dot" cx="256" cy="120" r="26" />
+        </g>
+        <g className="app-title__board">
+          {LOGO_BLACK_X.map((x) => <path key={x} className="app-title__black" d={LOGO_BLACK_KEY(x)} />)}
+        </g>
+      </svg>
+      <span className="app-title__name">{APP_NAME}</span>
+    </h1>
+  );
+}
+
 function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
   const { t } = useI18n();
   const { popup, slotRef } = usePopupZone();
   const usbId = useId();
+  // Lu une seule fois au montage : le premier accueil du lancement se dévoile
+  const [intro, setIntro] = useState(() => !connectIntroPlayed);
+  useEffect(() => { connectIntroPlayed = true; }, []);
+  // Un toucher pendant l'apparition montre tout de suite l'écran entier (pour qui
+  // connaît déjà l'appli), sans empêcher ce toucher d'agir.
+  const endIntro = () => setIntro(false);
 
   const usbOpen = popup.openId === usbId;
 
@@ -897,10 +952,15 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
 
   return (
     <PopupContext.Provider value={popup}>
-      <div className="connect-screen">
+      <div
+        className={`connect-screen${intro ? " connect-screen--intro" : ""}`}
+        onPointerDownCapture={intro ? endIntro : undefined}
+      >
         <div className="popup-zone" ref={slotRef} />
 
-        <section className="connect-section">
+        <AppTitle />
+
+        <section className="connect-section" style={{ "--beat": 0 }}>
           <h2 className="connect-screen__title">{t("connect.title")}</h2>
           <BluetoothMIDIButton
             {...btProps}
@@ -918,7 +978,7 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
           {usbOpen && popup.render(<UsbPopup id={usbId} midi={midi} />)}
         </section>
 
-        <section className="connect-section">
+        <section className="connect-section" style={{ "--beat": 3 }}>
           <h2 className="connect-screen__title">{t("connect.listen")}</h2>
           <div className="bt-connect-row">
             <MicButton mic={mic} onStart={onStartMic} onUsePiano={onUseKeyboard} />
@@ -928,7 +988,7 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
           )}
         </section>
 
-        <section className="connect-section">
+        <section className="connect-section" style={{ "--beat": 5 }}>
           <h2 className="connect-screen__title">{t("connect.keyboard")}</h2>
           <VirtualPianoButton onClick={onUseKeyboard} />
         </section>

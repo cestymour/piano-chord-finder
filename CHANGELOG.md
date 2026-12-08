@@ -6,6 +6,10 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+### Modifié
+
+- **Accueil plus accueillant** : le nom de l’application, « Piano Chord Finder », s’affiche en haut avec son logo (le même dessin que l’icône de l’application, dans la couleur d’accent choisie). Au lancement, l’écran se dévoile progressivement, dans l’ordre de lecture : Do, Mi et Sol s’allument sur le logo l’un après l’autre comme un arpège, la barre se trace jusqu’au point, le nom apparaît, puis chaque titre de partie et chacun de ses boutons arrivent à leur tour, une demi-seconde d’écart (Bluetooth, USB, micro, puis le clavier à l’écran en dernier), pour qu’on lise les choix avant de toucher. Un toucher pendant l’animation affiche tout de suite l’écran entier. Elle ne se joue qu’une fois par lancement (pas au retour par le bouton retour), et pas du tout quand le système demande de réduire les animations.
+
 ## [1.5.1] — 2026-12-05
 
 ### Modifié
