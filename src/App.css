@@ -3344,12 +3344,14 @@
 /* Gamme de la tonalité choisie (écran Piano) : une pastille numérotée par le
    degré sur chaque touche de la gamme (vk-key--scale, data-degree), teinte
    claire de l'accent bordée d'accent foncé, identique sur touche blanche et
-   noire ; la tonique (vk-key--tonic) est pleine, même taille. Une touche
-   enfoncée garde sa pastille, bordée et chiffrée en sombre. */
+   noire ; la tonique (vk-key--tonic) est pleine, à peine plus grande. Une
+   touche enfoncée garde sa pastille, bordée et chiffrée en sombre (la tonique
+   reste en accent foncé). */
 .virtual-kb__keys {
   /* Accent assombri : lisible sur touche blanche (claire dans les deux thèmes)
      comme sur la pastille claire */
-  --vk-mark: color-mix(in oklab, var(--accent-bright) 60%, black);
+  --vk-mark-accent: color-mix(in oklab, var(--accent-bright) 60%, black);
+  --vk-mark: var(--vk-mark-accent);
 }
 .vk-key--white { position: relative; }
 .vk-key--scale::after {
@@ -3390,6 +3392,13 @@
   border: none;
   color: var(--vk-white-bottom);
   background: var(--vk-mark);
+}
+/* Tonique enfoncée : elle garde son accent foncé (le sombre des autres
+   pastilles enfoncées la rendrait noire), détachée du fond d'accent par un
+   liseré clair intérieur */
+.vk-key--down.vk-key--scale.vk-key--tonic::after {
+  --vk-mark: var(--vk-mark-accent);
+  border: 1.5px solid var(--vk-white-bottom);
 }
 /* Sur touche noire, un liseré clair détache la tonique pleine : une bordure,
    comptée dans la taille comme le contour des autres pastilles (une ombre
