@@ -1465,6 +1465,7 @@ const ROOT_PCS = Array.from({ length: 12 }, (_, pc) => pc);
 
 const KEY_PICKER_ID = "key-picker";
 const KEY_BUTTON_ID = "key-button";
+const KEY_CHIP_ID = "key-chip";
 
 /** Armure en clair : « 2♯ », « 3♭ », « 0 ». */
 // Sans altération : « 0♯/♭ », un « 0 » seul ne dit pas ce qu'il compte
@@ -1633,37 +1634,63 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
 }
 
 /**
- * Bouton « Tonalité » : éteint, il ouvre la fenêtre de choix (vide) ; actif
- * (une tonique est choisie), il affiche la tonalité et un toucher la désactive.
- * Fenêtre ouverte, il valide le choix (comme le bouton Valider).
+ * Bouton « Tonalité », sans tonalité active : un toucher ouvre la fenêtre de
+ * choix (vide) ; fenêtre ouverte (contour d'accent), un toucher la referme.
+ * Dès qu'une tonique est choisie, KeyChip prend sa place.
  */
-function KeyButton({ tonality, open, onClick }) {
-  const { t, keyName } = useI18n();
-  // Pas d'aria-pressed : l'état est dans le libellé (aria-label), et aria-expanded
-  // dit si la fenêtre est ouverte ; les deux ensemble se contredisaient à la lecture.
+function KeyButton({ on, onClick }) {
+  const { t } = useI18n();
   return (
     <button
       id={KEY_BUTTON_ID}
       type="button"
-      className={`key-btn${tonality ? " key-btn--active" : ""}${open ? " key-btn--open" : ""}`}
-      aria-expanded={open}
+      className={`key-btn${on ? " key-btn--on" : ""}`}
+      aria-pressed={on}
       aria-controls={KEY_PICKER_ID}
-      aria-label={
-        open
-          ? (tonality ? `${t("key.validate")} : ${keyName(tonality)}` : t("settings.close"))
-          : (tonality ? t("key.active").replace("{key}", keyName(tonality)) : t("key.choose"))
-      }
+      aria-label={on ? t("key.turnOff") : t("key.choose")}
       onClick={onClick}
     >
-      {tonality ? (
-        <>
-          <span className="key-btn__long">{withAccidentals(keyName(tonality))}</span>
-          <span className="key-btn__short">{withAccidentals(keyName(tonality, true))}</span>
-        </>
-      ) : (
-        t("key.title")
-      )}
+      {t("key.title")}
     </button>
+  );
+}
+
+/**
+ * Tonalité active, un seul bouton en deux parties « Do M | ✕ » (style
+ * sélectionné) : « Do M » rouvre la fenêtre sur cette tonalité pour en changer
+ * sans la désactiver (fenêtre ouverte, il valide le choix) ; ✕ désactive tout
+ * (tonalité, historique).
+ */
+function KeyChip({ tonality, open, onChange, onTurnOff }) {
+  const { t, keyName } = useI18n();
+  return (
+    <span className={`key-chip${open ? " key-chip--open" : ""}`} role="group" aria-label={t("key.title")}>
+      <button
+        id={KEY_CHIP_ID}
+        type="button"
+        className="key-chip__main"
+        aria-expanded={open}
+        aria-controls={KEY_PICKER_ID}
+        aria-label={
+          open
+            ? `${t("key.validate")} : ${keyName(tonality)}`
+            : t("key.change").replace("{key}", keyName(tonality))
+        }
+        onClick={onChange}
+      >
+        {withAccidentals(keyName(tonality, true))}
+      </button>
+      <button
+        type="button"
+        className="key-chip__close"
+        aria-controls={KEY_PICKER_ID}
+        aria-label={t("key.turnOff")}
+        title={t("key.turnOff")}
+        onClick={onTurnOff}
+      >
+        ✕
+      </button>
+    </span>
   );
 }
 
@@ -1718,14 +1745,16 @@ function Progression({ history, tonality, notation, cadence }) {
 }
 
 /**
- * Tonalité choisie (jamais gardée en mémoire : chaque ouverture repart de
- * EMPTY_KEY_PICKER) et sa fenêtre de choix, dans sa propre zone de fenêtres ;
+ * Tonalité choisie (jamais gardée en mémoire : une ouverture par le bouton
+ * Tonalité repart de EMPTY_KEY_PICKER, une par « Do M » de KeyChip garde la tonalité
+ * active) et sa fenêtre de choix, dans sa propre zone de fenêtres ;
  * un toucher sur le clavier à l'écran ne la referme pas (on peut y jouer la
  * tonique). Fenêtre ouverte, ce qu'on joue (piano, clavier à l'écran, micro)
  * règle la tonique (seeNotes, tonicFromPlayed), d'après une lecture des notes
  * qui ne dépend pas de la tonalité déjà choisie. À la fermeture, les touches de
- * l'écran se relèvent et le focus revient au bouton Tonalité (KEY_BUTTON_ID)
- * s'il était dans la fenêtre.
+ * l'écran se relèvent et le focus revient à KeyChip (KEY_CHIP_ID) ou au
+ * bouton Tonalité (KEY_BUTTON_ID) s'il était dans la fenêtre. « Annuler »
+ * (`cancel`) remet le choix d'avant l'ouverture.
  */
 function useKeyPicker({ midiArray, virtualNotes, pressedNotes, allowIncomplete, clearVirtualNotes }) {
   const [picker, setPicker] = useState(EMPTY_KEY_PICKER);
@@ -1750,11 +1779,16 @@ function useKeyPicker({ midiArray, virtualNotes, pressedNotes, allowIncomplete, 
     }
   }
 
-  // Ouverture : fenêtre vide ; les touches de l'écran sont relâchées (elles ne
+  // Choix d'avant l'ouverture, que « Annuler » remet
+  const beforeRef = useRef(EMPTY_KEY_PICKER);
+
+  // Ouverture : vide depuis le bouton Tonalité, sur la tonalité active depuis
+  // « Do M » de KeyChip (`keep`) ; les touches de l'écran sont relâchées (elles ne
   // choisiraient rien), et celles déjà enfoncées au piano ne choisissent rien non plus
-  const openPicker = () => {
+  const openPicker = (keep = false) => {
     clearVirtualNotes();
-    setPicker(EMPTY_KEY_PICKER);
+    beforeRef.current = keep ? picker : EMPTY_KEY_PICKER;
+    if (!keep) setPicker(EMPTY_KEY_PICKER);
     setSeen({ pcs: pcsKey([...pressedNotes]), virtual: "" });
     popup.open(KEY_PICKER_ID);
   };
@@ -1763,6 +1797,13 @@ function useKeyPicker({ midiArray, virtualNotes, pressedNotes, allowIncomplete, 
   const reset = () => {
     setPicker(EMPTY_KEY_PICKER);
     close();
+  };
+
+  /** Fenêtre fermée, choix d'avant l'ouverture remis ; rend la tonalité remise. */
+  const cancel = () => {
+    setPicker(beforeRef.current);
+    close();
+    return pickerKey(beforeRef.current);
   };
 
   const wasOpenRef = useRef(false);
@@ -1774,13 +1815,16 @@ function useKeyPicker({ midiArray, virtualNotes, pressedNotes, allowIncomplete, 
     if (!wasOpenRef.current) return;
     wasOpenRef.current = false;
     clearVirtualNotes();
-    // Le focus était dans la fenêtre disparue : il est alors sur <body>
+    // Le focus était dans la fenêtre disparue : il est alors sur <body> ; il va à
+    // KeyChip s'il y a une tonalité, sinon au bouton Tonalité
     const active = document.activeElement;
-    if (!active || active === document.body) document.getElementById(KEY_BUTTON_ID)?.focus({ preventScroll: true });
+    if (!active || active === document.body) {
+      (document.getElementById(KEY_CHIP_ID) ?? document.getElementById(KEY_BUTTON_ID))?.focus({ preventScroll: true });
+    }
   }, [isOpen, clearVirtualNotes]);
 
   // `attachSlot` : à poser en `ref` sur l'élément `.popup-zone` de la fenêtre
-  return { picker, update: setPicker, tonality, isOpen, openPicker, close, reset, popup, attachSlot: zone.slotRef };
+  return { picker, update: setPicker, tonality, isOpen, openPicker, close, reset, cancel, popup, attachSlot: zone.slotRef };
 }
 
 /**
@@ -3056,6 +3100,7 @@ export default function ChordIdentifier() {
   const {
     tonality, isOpen: keyPickerOpen, picker: keyPicker, update: updateKeyPicker, popup: keyPopup,
     attachSlot: keySlotRef, openPicker: openKeyPicker, close: closeKeyPicker, reset: resetKeyPicker,
+    cancel: cancelKeyPicker,
   } = useKeyPicker({ midiArray, virtualNotes, pressedNotes, allowIncomplete, clearVirtualNotes });
 
   const changeMode = (target) => {
@@ -3154,12 +3199,22 @@ export default function ChordIdentifier() {
     clearProgression();
   };
 
-  // Bouton Tonalité : fenêtre ouverte, il valide le choix ; tonalité active, il
-  // la désactive ; sinon il ouvre la fenêtre, vide
+  // Bouton Tonalité (sans tonalité active) : fenêtre ouverte, il la referme
+  // sans tonalité ; sinon il l'ouvre, vide
   const onKeyButton = () => {
-    if (keyPickerOpen) closeKeyPicker();
-    else if (tonality) turnKeyOff();
+    if (keyPickerOpen) turnKeyOff();
     else openKeyPicker();
+  };
+
+  // « Do M » de KeyChip : fenêtre ouverte, il valide ; sinon il la rouvre sur la tonalité active
+  const onKeyChip = () => {
+    if (keyPickerOpen) closeKeyPicker();
+    else openKeyPicker(true);
+  };
+
+  // « Annuler » remet la tonalité d'avant l'ouverture ; sans elle, l'historique part aussi
+  const cancelKey = () => {
+    if (!cancelKeyPicker()) clearProgression();
   };
 
   // « Effacer » vide d'un coup les touches du clavier à l'écran et l'historique
@@ -3230,7 +3285,7 @@ export default function ChordIdentifier() {
             onMode={(m) => updateKeyPicker((p) => setKeyMode(p, m))}
             onSignature={(delta) => updateKeyPicker((p) => stepSignature(p, delta))}
             onValidate={closeKeyPicker}
-            onCancel={turnKeyOff}
+            onCancel={cancelKey}
           />
         )}
 
@@ -3331,7 +3386,12 @@ export default function ChordIdentifier() {
             scaleKey={tonality}
             toolbar={
               <>
-                <KeyButton tonality={tonality} open={keyPickerOpen} onClick={onKeyButton} />
+                {/* Sans tonalité, le bouton « Tonalité » ; avec, « Do M | ✕ » */}
+                {tonality ? (
+                  <KeyChip tonality={tonality} open={keyPickerOpen} onChange={onKeyChip} onTurnOff={turnKeyOff} />
+                ) : (
+                  <KeyButton on={keyPickerOpen} onClick={onKeyButton} />
+                )}
                 <Progression
                   history={progression.history}
                   tonality={tonality}

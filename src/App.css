@@ -2882,7 +2882,8 @@
    nom de la cadence
    ───────────────────────────────────────────── */
 
-/* Éteint : gris, comme les autres boutons inactifs ; actif : style sélectionné */
+/* Sans tonalité : bouton « Tonalité », gris comme les autres boutons inactifs,
+   contour en couleur d'accent quand sa fenêtre est ouverte */
 .key-btn {
   flex-shrink: 0;
   font-family: var(--font-ui);
@@ -2899,23 +2900,53 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.key-btn--open {
+.key-btn--on {
   border-color: var(--accent);
   color: var(--txt-primary);
 }
 
-.key-btn--active {
+/* Tonalité active : un seul bouton « Do M | ✕ » au style sélectionné, aux coins
+   des autres boutons de la barre */
+.key-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--vk-bar-btn);
   color: var(--sel-fg);
   background: var(--sel-bg);
-  border-color: var(--sel-border);
+  border: 1px solid var(--sel-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
 }
 
-.key-btn__short { display: none; }
+/* Fenêtre ouverte depuis « Do M » : contour plein en couleur d'accent */
+.key-chip--open {
+  border-color: var(--accent);
+}
 
-/* Écran très étroit : forme courte (« Do », « la ») */
-@media (max-width: 360px) {
-  .key-btn__long { display: none; }
-  .key-btn__short { display: inline; }
+.key-chip__main,
+.key-chip__close {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key-chip__main {
+  padding: 0 8px 0 12px;
+}
+
+/* ✕ : zone d'au moins 28 px, séparée de « Do M » par un fin trait */
+.key-chip__close {
+  min-width: 30px;
+  padding: 0 10px 0 8px;
+  font-size: 0.75rem;
+  border-left: 1px solid color-mix(in srgb, var(--sel-fg) 35%, transparent);
 }
 
 /* Historique : collé à gauche, juste après le bouton Tonalité, les plus récents
@@ -2988,19 +3019,25 @@
   align-items: center;
 }
 
+/* Nom de la cadence : une étiquette, pas un bouton (sans fond, texte en couleur
+   d'accent, fin contour), à la hauteur des boutons de la barre */
 .cadence-badge {
   flex-shrink: 0;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  height: var(--vk-bar-btn);
   font-family: var(--font-mono);
   /* La plus grande taille qui tient dans la barre (police à chasse fixe, marges
-     de 8px), jamais moins qu'avant (0.62rem : « Unvollkommener Ganzschluss ») */
-  font-size: clamp(0.62rem, calc((100cqi - 18px) / (var(--len, 12) * 0.62)), 0.75rem);
+     de 10px), jamais moins qu'avant (0.62rem : « Unvollkommener Ganzschluss ») */
+  font-size: clamp(0.62rem, calc((100cqi - 22px) / (var(--len, 12) * 0.62)), 0.75rem);
   font-weight: 600;
   white-space: nowrap;
-  color: var(--sel-fg);
-  background: var(--sel-bg);
-  border: 1px solid var(--sel-border);
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent-line);
   border-radius: 999px;
-  padding: 3px 8px;
+  padding: 0 10px;
   animation: fade-in 0.3s ease;
 }
 
