@@ -1262,8 +1262,8 @@
 
 /* Icône Bluetooth SVG (plus petite dans un petit rond) */
 .bt-connect-icon {
-  width: clamp(28px, calc(var(--connect-round) * 0.3), 40px);
-  height: clamp(28px, calc(var(--connect-round) * 0.3), 40px);
+  width: clamp(28px, calc(var(--connect-round) * 0.3), 52px);
+  height: clamp(28px, calc(var(--connect-round) * 0.3), 52px);
   flex-shrink: 0;
   color: var(--accent);
   position: relative;
@@ -1275,10 +1275,10 @@
   font-family: var(--font-ui);
   /* Selon la taille du rond : « Conectando… » (11 caractères d'environ 0.58em,
      marges de 8px) doit tenir dedans */
-  font-size: clamp(0.65rem, calc((var(--connect-round) - 16px) / 6.6), 0.95rem);
+  font-size: clamp(0.65rem, calc((var(--connect-round) - 16px) / 6.6), 1.1rem);
   font-weight: 600;
   text-align: center;
-  line-height: 1.4;
+  line-height: 1.3;
   padding: 0 8px;
   position: relative;
   z-index: 1;
@@ -1476,17 +1476,6 @@
 @media (hover: hover) {
   .bt-connect-other:hover {
     color: var(--accent);
-  }
-}
-
-/* ─────────────────────────────────────────────
-   BLUETOOTH BUTTON — LANDSCAPE OVERRIDE
-   ───────────────────────────────────────────── */
-@media (orientation: landscape) and (max-height: 560px) {
-  .bt-connect-icon,
-  .usb-btn__icon {
-    width: 36px;
-    height: 36px;
   }
 }
 
@@ -1757,55 +1746,135 @@
 }
 
 /* ─────────────────────────────────────────────
-   ÉCRAN DE CONNEXION (piano non connecté)
+   ACCUEIL : l'écran Piano avant le choix d'une source (pas un écran à part).
+   Le titre en haut, puis « Choisissez votre piano » et les ronds, centrés dans la
+   place qui reste ; en bas, « ou jouez sur l'écran ↓ » au-dessus du clavier
+   (variante « clavier visible »).
    ───────────────────────────────────────────── */
-.connect-screen {
-  /* Diamètre des ronds (deux par ligne : Bluetooth et USB, Micro A et Micro B) et
-     écart entre eux ; le bouton Piano virtuel est aussi large qu'une ligne. Les
-     trois parties tiennent en hauteur sur un téléphone (19vh). */
-  --connect-round: clamp(96px, min(34vw, 19vh), 148px);
-  --connect-gap: 16px;
-  --connect-row: calc(var(--connect-round) * 2 + var(--connect-gap));
+.welcome {
+  --connect-gap: clamp(10px, 3vw, 20px);
+  /* Disposition des ronds (colonnes × lignes) et hauteur prise par le reste
+     (titre, consigne, écarts, « ou jouez sur l'écran »), pour leur diamètre */
+  --cols: 3;
+  --rows: 1;
+  --fixed: 146px;
+  --round-max: 150px;
   flex: 1;
   min-height: 0;
   position: relative;
+  /* Les ronds se règlent sur la place de l'accueil (unités cqw, cqh) */
+  container-type: size;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: safe center;
-  /* Espace au-dessus de chaque titre (entre les parties) */
-  --screen-gap: clamp(10px, 2vh, 20px);
-  gap: var(--screen-gap);
-  padding-bottom: max(16px, env(safe-area-inset-bottom));
-  /* Petit écran avec un message d'erreur : on fait défiler plutôt que de couper */
-  overflow-y: auto;
+  /* Place libre partagée par trois cales : au-dessus du titre (::before), entre
+     le titre et les choix (.welcome__spacer), sous les choix (::after). Les deux
+     premières sont égales : le titre est au milieu de la place au-dessus des choix */
+  justify-content: flex-start;
+  padding-bottom: 8px;
 }
 
-.connect-screen > * {
+/* Clavier caché : quatre ronds (avec « Écran »), sur deux lignes de deux */
+.welcome--four {
+  --cols: 2;
+  --rows: 2;
+  --fixed: 150px;
+  --round-max: 160px;
+  padding-bottom: 8px;
+}
+
+.welcome > * {
   flex-shrink: 0;
 }
 
-.connect-screen__title {
+.welcome::before,
+.welcome::after,
+.welcome > .welcome__spacer {
+  content: "";
+  flex: 1 1 0;
+  min-height: 8px;
+}
+
+/* Sous les choix, un peu moins : ils sont un peu sous le milieu */
+.welcome::after {
+  flex-grow: 0.8;
+}
+
+.welcome .app-title {
+  font-size: clamp(1.4rem, 6.5vw, 2rem);
+  view-transition-name: vt-title;
+}
+
+/* Les choix : la consigne, puis les ronds (et leurs messages), au milieu de la
+   place sous le titre. Diamètre des ronds : le plus grand qui tient en largeur
+   et en hauteur */
+.welcome__choices {
+  --connect-round: clamp(64px, min(
+    calc((100cqw - (var(--cols) - 1) * var(--connect-gap)) / var(--cols)),
+    calc((100cqh - var(--fixed) - (var(--rows) - 1) * var(--connect-gap)) / var(--rows))
+  ), var(--round-max));
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.welcome--four .bt-connect-row {
+  flex-wrap: wrap;
+  width: calc(2 * var(--connect-round) + var(--connect-gap));
+  row-gap: var(--connect-gap);
+}
+
+.welcome__prompt {
+  margin: 0;
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: clamp(1.05rem, 4.6vw, 1.3rem);
   font-weight: 400;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--txt-primary);
   text-align: center;
-  animation: fade-in 0.6s ease;
 }
 
-/* Une partie de l'accueil : titre, puis ses boutons */
-.connect-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px; /* sous le titre de la partie */
+/* Écran de démarrage (au lancement) : le titre seul, plus grand, au milieu ; à la
+   fin de l'animation du logo, il glisse en haut (transition de vue) et les choix
+   arrivent dessous */
+/* (sélecteur long : passe devant les tailles de titre du paysage) */
+.app--splash .welcome.welcome--splash .app-title {
+  font-size: clamp(1.7rem, 8vw, 2.4rem);
+  margin-block: auto;
 }
 
-.connect-section .connect-screen__title {
-  font-size: 0.95rem;
+/* Pendant l'écran de démarrage, le clavier (pas encore monté) sort du flux : le
+   titre se centre sur toute la hauteur sous les onglets */
+.app--splash .virtual-kb--welcome {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.welcome--splash .welcome__choices,
+.welcome--splash .welcome__spacer,
+.welcome--splash .welcome__variant {
+  display: none;
+}
+
+/* TEMPORAIRE : choix entre les deux variantes de l'accueil */
+.welcome__variant {
+  position: absolute;
+  right: 0;
+  top: -12px;
+  z-index: 3;
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  color: var(--txt-dim);
+  background: transparent;
+  border: 1px dashed var(--border-mid);
+  border-radius: var(--radius-sm);
+  padding: 3px 8px;
+  cursor: pointer;
 }
 
 /* Titre de l'accueil : le logo sur la hauteur de deux lignes, « PIANO » petit et
@@ -1890,32 +1959,40 @@
 /* Premier accueil du lancement : tout se dévoile dans l'ordre de lecture, pour
    qu'on lise les choix avant de toucher au clavier (qui arrive en dernier).
    Le logo d'abord, joué comme un arpège (Do, Mi, Sol s'allument, puis la barre et
-   le point), puis chaque partie d'un bloc (--block) : son titre et ses boutons. */
-.connect-screen--intro {
-  --intro-start: 1.3s;   /* première partie, après le logo */
-  --intro-block: 0.7s;   /* écart entre deux parties */
+   le point), puis les choix d'un bloc (--block), puis « ou jouez sur l'écran » et
+   le clavier qui monte du bas. */
+.app--intro {
+  --intro-start: 1.3s;   /* les choix, après le logo */
+  --intro-block: 0.5s;   /* écart entre deux blocs */
 }
 
-.connect-screen--intro .app-title__board,
-.connect-screen--intro .app-title__press .app-title__white {
+/* Les choix arrivent dès la fin de l'écran de démarrage (leur animation part à
+   leur apparition, quand le titre a glissé en haut) */
+.app--intro .welcome {
+  --intro-start: 0.05s;
+  --intro-block: 0.3s;
+}
+
+.welcome--intro .app-title__board,
+.welcome--intro .app-title__press .app-title__white {
   animation: fade-in 0.2s ease both;
 }
 
 /* La touche s'enfonce (translate, en unités du dessin) puis remonte, allumée : elle
    s'allume à --at (logoLitAt, App.jsx), au fond de sa course */
-.connect-screen--intro .app-title__press {
+.welcome--intro .app-title__press {
   animation: intro-press 0.3s ease-in-out both;
   animation-delay: calc(var(--at) * 1s - 0.05s);
 }
 
-.connect-screen--intro .app-title__key {
+.welcome--intro .app-title__key {
   animation: intro-key 0.18s ease-out both;
   animation-delay: calc(var(--at) * 1s);
 }
 
 /* Chaque trait part à --at et dure --duration, tous à la même vitesse (LOGO_LINES) :
    d'où le tracé linéaire */
-.connect-screen--intro .app-title__bar {
+.welcome--intro .app-title__bar {
   stroke-dasharray: 1;
   animation: intro-draw linear both;
   animation-duration: calc(var(--duration) * 1s);
@@ -1923,7 +2000,7 @@
 }
 
 /* Le point apparaît quand le trait du Sol l'atteint */
-.connect-screen--intro .app-title__dot {
+.welcome--intro .app-title__dot {
   transform-box: fill-box;
   transform-origin: 50% 50%;
   animation: intro-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -1932,21 +2009,37 @@
 
 /* Chaque mot du nom apparaît avec sa touche (--at, logoLitAt) : Piano avec le Do,
    Chord avec le Mi, Finder avec le Sol */
-.connect-screen--intro .app-title__piano,
-.connect-screen--intro .app-title__chord,
-.connect-screen--intro .app-title__finder {
+.welcome--intro .app-title__piano,
+.welcome--intro .app-title__chord,
+.welcome--intro .app-title__finder {
   animation: intro-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--at) * 1s);
 }
 
-/* Chaque partie arrive d'un bloc, titre et boutons ensemble */
-.connect-screen--intro .connect-section {
+/* Les choix arrivent d'un bloc, consigne et ronds ensemble */
+.welcome--intro .welcome__choices,
+.welcome--intro .welcome__variant {
   animation: intro-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   animation-delay: calc(var(--intro-start) + var(--block) * var(--intro-block));
 }
 
+/* Le clavier monte du bas en dernier, avec « ou jouez sur l'écran » */
+/* fade-in (l'animation de .virtual-kb) reste dans la liste : à la fin de
+   l'apparition, quand intro-kb part, une animation du même nom continue au lieu
+   de redémarrer, sinon le clavier clignoterait au premier toucher */
+.app--intro .virtual-kb--welcome {
+  animation: fade-in 0.3s ease, intro-kb 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 0s, calc(var(--intro-start) + var(--intro-block));
+}
+
+@keyframes intro-kb {
+  from { translate: 0 100%; }
+  to   { translate: 0 0; }
+}
+
 /* En attendant la police du titre : tout reste à sa première image */
-.connect-screen--waiting * {
+.app--intro-waiting .welcome *,
+.app--intro-waiting .virtual-kb--welcome {
   animation-play-state: paused !important;
 }
 
@@ -1979,7 +2072,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   /* !important : les règles de l'apparition sont plus précises que celle-ci */
-  .connect-screen--intro * { animation: none !important; }
+  .welcome--intro *,
+  .app--intro .virtual-kb--welcome { animation: fade-in 0s !important; }
 }
 
 /* « Autoriser le câble USB » : ouvre la demande d'accès MIDI du navigateur */
@@ -1996,60 +2090,65 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Hors paysage court : l'accueil remonte de 12 px dans la marge de .display-area,
-   et la place libre se partage en trois : le titre prend les deux premiers tiers et
-   s'y centre (autant d'espace au-dessus de lui qu'entre lui et « Connectez votre
-   piano »), la cale ::after le dernier, sous les parties. Les marges négatives
-   annulent l'écart (gap) que le titre et la cale ajoutent. */
-@media (orientation: portrait), (min-height: 561px) {
-  .connect-screen {
-    margin-top: -12px;
-    justify-content: flex-start;
-  }
-  .connect-screen > .app-title {
-    flex: 2 0 auto;
-    margin-bottom: calc(-1 * var(--screen-gap));
-  }
-  .connect-screen::after {
-    content: "";
-    flex: 1 1 0;
-    margin-top: calc(-1 * var(--screen-gap));
-  }
-}
-
 @media (orientation: landscape) and (max-height: 560px) {
-  /* Peu de hauteur : les trois parties côte à côte */
-  .connect-screen {
-    /* 4 ronds + le piano virtuel (1,4 rond) dans la largeur */
-    --connect-round: clamp(84px, min(26vmin, calc((100vw - 120px) / 5.4)), 120px);
-    --connect-row: calc(var(--connect-round) * 1.4);
-    --connect-gap: 10px;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    /* La hauteur libre en trois parts égales : au-dessus du titre, entre le titre
-       et les parties, sous les parties (comme en portrait) */
-    align-content: space-evenly;
-    justify-content: safe center;
-    gap: 12px 24px;
-    padding-bottom: 0;
+  /* Peu de hauteur : le titre en haut, plus petit, puis tous les ronds sur une
+     ligne, sur toute la largeur */
+  .welcome {
+    --cols: 3;
+    --rows: 1;
+    --fixed: 116px;
+    --round-max: 170px;
+    padding-bottom: 4px;
   }
 
-  /* Le titre seul sur sa ligne, au-dessus des trois parties ; sa marge négative
-     annule l'écart entre les lignes (gap), pour qu'il soit à mi-chemin du haut et
-     des parties */
-  .app-title {
-    flex-basis: 100%;
+  .welcome--four {
+    --cols: 4;
+    --fixed: 132px;
+    padding-bottom: 4px;
+  }
+
+  .welcome--four .bt-connect-row {
+    flex-wrap: nowrap;
+    width: auto;
+  }
+
+  .welcome .app-title {
     font-size: 1.15rem;
-    margin-bottom: -12px;
   }
 
-  .connect-section {
-    gap: 6px;
+  .app--splash .welcome.welcome--splash .app-title {
+    font-size: 2rem;
+    margin-block: auto;
   }
 
-  .connect-section .connect-screen__title {
-    font-size: 0.75rem;
+  .welcome__choices {
+    gap: 8px;
+  }
+
+  .welcome__prompt {
+    font-size: 1rem;
+  }
+
+  /* Clavier visible : peu de hauteur au-dessus de lui ; sans la consigne (les mots
+     des ronds suffisent), les ronds sont plus grands */
+  .welcome:not(.welcome--four) {
+    --fixed: 54px;
+  }
+
+  .welcome:not(.welcome--four) .welcome__prompt {
+    display: none;
+  }
+
+  .welcome:not(.welcome--four) .app-title {
+    font-size: 1.05rem;
+  }
+
+  .welcome__variant {
+    top: -4px;
+  }
+
+  .app--welcome .display-area {
+    padding-block: 8px;
   }
 }
 
@@ -2829,6 +2928,8 @@
   /* Hauteur des boutons de la barre (Tonalité, Effacer) : la marge du haut
      est réduite d'autant, la barre garde sa hauteur */
   --vk-bar-btn: 32px;
+  /* Hauteur des touches (le clavier qui dépasse sur l'accueil en montre une part) */
+  --vk-keys-h: clamp(95px, 18vh, 140px);
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -3351,7 +3452,7 @@
   position: relative;
   display: flex;
   width: calc(var(--vk-white-keys) / 14 * 100%);
-  height: clamp(95px, 18vh, 140px);
+  height: var(--vk-keys-h);
   user-select: none;
   touch-action: manipulation;
 }
@@ -3487,10 +3588,7 @@
     --vk-bar-btn: 28px;
     padding-top: 4px;
     gap: 4px;
-  }
-
-  .virtual-kb__keys {
-    height: clamp(70px, 25vh, 110px);
+    --vk-keys-h: clamp(70px, 25vh, 110px);
   }
 }
 
@@ -3529,7 +3627,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  /* Même écart icône-libellé que le rond Bluetooth : les libellés de tous les ronds
+     sont à la même hauteur (les icônes ont toutes la même boîte) */
+  gap: clamp(6px, calc(var(--connect-round) * 0.09), 14px);
   /* Même style que le rond Bluetooth : les deux moyens de connexion sont à égalité */
   color: var(--txt-primary);
   background: var(--bg-card);
@@ -3542,17 +3642,38 @@
 }
 
 .usb-btn__icon {
-  width: clamp(28px, calc(var(--connect-round) * 0.3), 40px);
-  height: clamp(28px, calc(var(--connect-round) * 0.3), 40px);
+  width: clamp(28px, calc(var(--connect-round) * 0.3), 52px);
+  height: clamp(28px, calc(var(--connect-round) * 0.3), 52px);
   flex-shrink: 0;
   color: var(--accent);
 }
 
+/* « MIDI » sous « Bluetooth » et « USB » : hors du flux, sous le libellé */
+.round-sub {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  font-family: var(--font-mono);
+  font-size: 0.68em;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--txt-dim);
+  line-height: 1.4;
+}
+
+.usb-btn--ready .round-sub,
+.bt-connect-btn--ready .round-sub {
+  color: inherit;
+  opacity: 0.75;
+}
+
 .usb-btn__label {
+  position: relative;
   font-family: var(--font-ui);
   /* Selon la taille du rond : « Conectando… » (11 caractères d'environ 0.58em,
      marges de 8px) doit tenir dedans */
-  font-size: clamp(0.65rem, calc((var(--connect-round) - 16px) / 6.6), 0.95rem);
+  font-size: clamp(0.65rem, calc((var(--connect-round) - 16px) / 6.6), 1.1rem);
   font-weight: 600;
   text-align: center;
   line-height: 1.3;
@@ -3701,47 +3822,53 @@
 }
 
 /* ─────────────────────────────────────────────
-   ÉCRAN DE CONNEXION : bouton « Piano virtuel »
+   ACCUEIL : rond « Écran » (variante clavier caché), un petit clavier dans le rond,
+   et le clavier de l'écran Piano déjà affiché (variante « clavier visible »)
    ───────────────────────────────────────────── */
-.vpiano-btn {
-  width: var(--connect-row);
+/* Boîte de la hauteur des autres icônes : le libellé « Écran » est à la même
+   hauteur que ceux des autres ronds, bien que le clavier soit moins haut */
+.screen-btn__icon {
+  flex-shrink: 0;
+  width: 100%;
+  height: clamp(28px, calc(var(--connect-round) * 0.3), 52px);
   display: flex;
-  flex-direction: column;
-  padding: 0;
-  overflow: hidden;
-  color: var(--txt-primary);
-  background: var(--mini-frame);
-  border: 2px solid var(--accent-line);
-  box-shadow: var(--round-shadow);
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-  transition: color 0.2s, border-color 0.2s, box-shadow 0.3s, transform 0.15s;
-  -webkit-tap-highlight-color: transparent;
-  animation: fade-in 0.6s ease;
+  align-items: center;
+  justify-content: center;
 }
 
-.vpiano-btn__keys {
-  display: block;
-  width: 100%;
-  /* Proportionnelle aux ronds au-dessus (taille déjà calculée pour tenir en hauteur) */
-  height: calc(var(--connect-round) * 0.8);
+.screen-btn__keys {
+  width: 52%;
+  height: auto;
+  aspect-ratio: 140 / 64;
+  border-radius: 3px;
+  overflow: hidden;
 }
 
 .mini-keys__white { fill: var(--mini-white); transition: fill 0.2s; }
 .mini-keys__black { fill: var(--mini-black); }
 /* Do, Mi, Sol allumés : même couleur que les touches enfoncées du clavier virtuel */
-.mini-keys__white--lit,
-.vpiano-btn:hover .mini-keys__white--lit { fill: var(--accent-bright); }
+.mini-keys__white--lit { fill: var(--accent-bright); }
 
-@media (hover: hover) {
-  .vpiano-btn:hover { color: var(--accent); border-color: var(--accent); box-shadow: var(--accent-glow); }
-  .vpiano-btn:hover .mini-keys__white { fill: var(--mini-white-hover); }
+/* Le clavier de l'écran Piano, sur l'accueil : entier, sa barre d'outils occupée
+   par « ou jouez sur l'écran ↓ » (même hauteur que les boutons, pour que le clavier
+   ne change pas de taille quand on le choisit) ; toucher une touche le choisit */
+.virtual-kb__welcome-hint {
+  flex: 1;
+  height: var(--vk-bar-btn);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  color: var(--txt-secondary);
 }
-.vpiano-btn:active { transform: scale(0.98); }
-.vpiano-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-@media (orientation: landscape) and (max-height: 560px) {
-  .vpiano-btn__keys { height: var(--connect-round); }
+.virtual-kb__welcome-hint svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
 }
 
 /* ─────────────────────────────────────────────
@@ -3829,6 +3956,62 @@
     max-height: calc(100dvh - 24px);
     overflow-y: auto;
   }
+}
+
+/* ─────────────────────────────────────────────
+   TRANSITIONS DE VUE (withViewTransition, App.jsx) : de l'accueil à l'écran Piano
+   et retour, et fin de l'écran de démarrage en paysage. Les éléments du même nom
+   avant et après glissent d'une place à l'autre : les gros ronds des sources se
+   rangent en rapetissant dans la ligne d'état (vt-src-*), le clavier grandit
+   (vt-keyboard), le titre s'efface vers le haut (vt-title).
+   ───────────────────────────────────────────── */
+.virtual-kb--piano {
+  view-transition-name: vt-keyboard;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.5s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+
+/* Un rond qui change de taille : l'ancien et le nouveau se fondent pendant le trajet */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.35s;
+}
+
+/* Titre de l'accueil : s'efface vers le haut en rapetissant, revient au retour */
+::view-transition-old(vt-title):only-child {
+  animation: vt-title-out 0.35s ease-in both;
+}
+::view-transition-new(vt-title):only-child {
+  animation: vt-title-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Clavier caché sur l'accueil : il monte du bas, et redescend au retour */
+::view-transition-new(vt-keyboard):only-child {
+  animation: vt-slide-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+::view-transition-old(vt-keyboard):only-child {
+  animation: vt-slide-down 0.4s ease-in both;
+}
+
+@keyframes vt-title-out {
+  to { opacity: 0; transform: translateY(-24px) scale(0.85); }
+}
+@keyframes vt-title-in {
+  from { opacity: 0; transform: translateY(-24px) scale(0.85); }
+}
+@keyframes vt-slide-up {
+  from { transform: translateY(100%); }
+}
+@keyframes vt-slide-down {
+  to { transform: translateY(100%); }
 }
 
 /* ═══════════════════════════════════════════════════════════

@@ -1,5 +1,14 @@
 # TODO — évolutions prévues
 
+## Accueil : trancher entre les deux variantes
+
+L'accueil fait partie de l'écran Piano (composant `Welcome`), avec deux variantes à l'essai, choisies par le bouton provisoire « Essai : clavier visible / caché » (`.welcome__variant`, texte en français seulement) et gardées dans `localStorage` (`pianochordfinder.welcomeVariant`) :
+
+- `visible` (par défaut) : le clavier de l'écran Piano est déjà affiché en bas (`virtual-kb--welcome`), « ou jouez sur l'écran ↓ » à la place de sa barre d'outils (`.virtual-kb__welcome-hint`) ; toucher une touche joue la note et choisit le clavier.
+- `hidden` : pas de clavier sur l'accueil, un 4ᵉ rond « Écran » (`ScreenRoundButton`, clé `welcome.screen`) le fait monter du bas.
+
+Une fois tranché : retirer le bouton, `WELCOME_VARIANT_STORAGE_KEY` et `usePersistentSetting` associé, les styles de la variante écartée (`.welcome--four`, `.screen-btn__keys`, ou `.virtual-kb--welcome`, `.virtual-kb__welcome-hint`, `.welcome:not(.welcome--four)`), ses clés (`welcome.screen` ou `welcome.orScreen`), et mettre à jour `CLAUDE.md` et `CHANGELOG.md`.
+
 ## Mode micro : reconnaître les accords d'un vrai piano acoustique
 
 **Statut :** publié en **1.1.0** (marqué « expérimental »), avec le moteur A5 seul en production. Les essais sur piano numérique (mode simulation, `npm run debug`, puis `node scripts/sim-analyze.mjs`) ont mené le moteur A jusqu'à la version 5, moteur par défaut : un seul rond « Micro » sur l'accueil ; en production, seul A5 est accessible. Le moteur B (pas meilleur que A sur ces enregistrements), les anciennes versions de A et la durée d'analyse ne sont visibles qu'avec `npm run debug`, dans la ligne d'état pendant l'écoute. Fait : le moteur A (`src/micChroma.js`), le moteur B (`src/micBasicPitch.js`, modèle chargé par `src/micBasicPitchModel.js`), la capture commune (`src/micCapture.js`), le suivi commun (`src/micTracker.js`), le hook `src/useMicrophone.js` et toute l'intégration (statut avec vumètre et durée de chaque analyse, son coupé pendant l'écoute, textes `mic.*` dans les 8 langues, tests sur signaux synthétiques, et le vrai modèle B exécuté dans les tests). Reste à faire :

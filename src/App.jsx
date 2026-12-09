@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, useId, createContext, useContext, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import './App.css';
 import useBluetoothMIDI from "./useBluetoothMIDI";
 import useMicrophone, { MIC_DEFAULT_ENGINE } from "./useMicrophone";
@@ -245,6 +245,16 @@ function BluetoothIcon({ className }) {
   );
 }
 
+/**
+ * « MIDI » en petit sous le libellé des ronds Bluetooth et USB : ce n'est pas le
+ * Bluetooth audio (jumeler le piano comme une enceinte ne marche pas), il faut un
+ * piano avec une sortie MIDI. Hors du flux, sous le libellé : les libellés de
+ * tous les ronds restent à la même hauteur. Le même mot dans toutes les langues.
+ */
+function RoundSub() {
+  return <span className="round-sub">MIDI</span>;
+}
+
 const BT_LOADING_LABELS = {
   scanning: "bt.scanning",
   connecting: "bt.connecting",
@@ -288,7 +298,7 @@ function BluetoothMIDIButton({ btStatus, btError, knownDevice, onConnect, onReco
   return (
     <div className="bt-connect-container">
       <div className="bt-connect-row">
-      <div className="bt-connect-btn-wrap">
+      <div className="bt-connect-btn-wrap" style={{ viewTransitionName: "vt-src-bt" }}>
       <button
         className={`bt-connect-btn${isLoading ? " bt-connect-btn--loading" : ""}${connected ? " bt-connect-btn--ready" : ""}`}
         onClick={connected ? onUsePiano : offerReconnect ? onReconnect : onConnect}
@@ -311,7 +321,10 @@ function BluetoothMIDIButton({ btStatus, btError, knownDevice, onConnect, onReco
               {knownDevice.name && <span className="bt-connect-device">{knownDevice.name}</span>}
             </>
           ) : (
-            t("bt.connect")
+            <>
+              {t("bt.connect")}
+              <RoundSub />
+            </>
           )}
         </span>
       </button>
@@ -737,12 +750,16 @@ function MiniKeysIcon({ className }) {
   );
 }
 
-/** Grand bouton « Piano virtuel » : des touches qui occupent tout le bouton (le titre est au-dessus). */
-function VirtualPianoButton({ onClick }) {
+/**
+ * Rond « Écran » de l'accueil (variante « clavier caché ») : un petit clavier dans le
+ * rond, qui fait monter le clavier à l'écran.
+ */
+function ScreenRoundButton({ onClick }) {
   const { t } = useI18n();
   return (
-    <button type="button" className="vpiano-btn" onClick={onClick} aria-label={t("fallback.keyboard")}>
-      <MiniKeysIcon className="vpiano-btn__keys" />
+    <button type="button" className="usb-btn screen-btn" onClick={onClick} aria-label={t("fallback.keyboard")}>
+      <span className="screen-btn__icon"><MiniKeysIcon className="screen-btn__keys" /></span>
+      <span className="usb-btn__label">{t("welcome.screen")}</span>
     </button>
   );
 }
@@ -773,7 +790,7 @@ function MicButton({ mic, onStart, onUsePiano }) {
   const listening = mic.micStatus === "listening";
   const warn = mic.micStatus === "unsupported" || mic.micStatus === "error";
   return (
-    <div className="bt-connect-btn-wrap">
+    <div className="bt-connect-btn-wrap" style={{ viewTransitionName: "vt-src-mic" }}>
       <button
         type="button"
         className={`usb-btn mic-btn${warn ? " usb-btn--warn" : ""}${starting ? " mic-btn--starting" : ""}${listening ? " usb-btn--ready" : ""}`}
@@ -830,9 +847,10 @@ function UsbButton({ midi, open, onToggle, detailsId, onUsePiano }) {
   if (midi.status === "connected") {
     return (
       <button type="button" className="usb-btn usb-btn--ready" onClick={onUsePiano}
+        style={{ viewTransitionName: "vt-src-usb" }}
         aria-label={`${t("usb.title")} : ${midi.devices.join(", ")}`}>
         <UsbIcon className="usb-btn__icon" />
-        <span className="usb-btn__label">{t("usb.label")}</span>
+        <span className="usb-btn__label">{t("usb.label")}<RoundSub /></span>
       </button>
     );
   }
@@ -840,13 +858,14 @@ function UsbButton({ midi, open, onToggle, detailsId, onUsePiano }) {
     <button
       type="button"
       className={`usb-btn${open ? " usb-btn--open" : ""}${warn ? " usb-btn--warn" : ""}`}
+      style={{ viewTransitionName: "vt-src-usb" }}
       aria-expanded={open}
       aria-controls={detailsId}
       aria-label={t("usb.title")}
       onClick={onToggle}
     >
       <UsbIcon className="usb-btn__icon" />
-      <span className="usb-btn__label">{t("usb.label")}</span>
+      <span className="usb-btn__label">{t("usb.label")}<RoundSub /></span>
     </button>
   );
 }
@@ -877,21 +896,10 @@ function UsbPopup({ id, midi }) {
   );
 }
 
-/**
- * Écran d'accueil, en trois parties : « Connectez votre piano » (ronds Bluetooth et USB),
- * « Écoutez votre piano » (rond Micro) et « Jouez sur l'écran » (piano virtuel).
- * Chaque rond porte un seul mot (Bluetooth, USB, Micro), remplacé par l'état pendant une
- * action (recherche, démarrage) ; un appareil connu ajoute son nom dessous. Toutes les explications (ⓘ, USB) s'ouvrent dans
- * une zone fixe en haut de l'écran, par-dessus, sans rien décaler ; une seule à la fois.
- */
 // Nom de l'appli, en anglais dans toutes les langues (c'est un nom propre)
 const APP_NAME = "Piano Chord Finder";
 // Police du titre (--font-display), attendue avant l'apparition de l'accueil
 const APP_TITLE_FONT = "Oswald";
-
-// L'accueil ne se dévoile progressivement qu'une fois par lancement : revenu par
-// le bouton retour, l'utilisateur connaît déjà l'écran.
-let connectIntroPlayed = false;
 
 // Tracés de public/logo.svg (sans son fond carré ni son agrandissement de 1,15),
 // pour que le titre de l'accueil montre exactement le logo de l'appli.
@@ -984,20 +992,39 @@ function AppTitle() {
   );
 }
 
-function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
-  const { t } = useI18n();
-  const { popup, slotRef } = usePopupZone();
-  const usbId = useId();
-  // Lu une seule fois au montage : le premier accueil du lancement se dévoile
-  const [intro, setIntro] = useState(() => !connectIntroPlayed);
-  useEffect(() => { connectIntroPlayed = true; }, []);
-  // Un toucher pendant l'apparition montre tout de suite l'écran entier (pour qui
-  // connaît déjà l'appli), sans empêcher ce toucher d'agir.
-  const endIntro = () => setIntro(false);
+// Fin de l'écran de démarrage : le logo a fini de s'animer
+// (point apparu, LOGO_DOT_AT, puis son rebond de 0,4 s)
+const SPLASH_END_MS = Math.round((LOGO_DOT_AT + 0.4) * 1000);
+
+/**
+ * Applique `update` (des changements d'état React) dans une transition de vue du
+ * navigateur : les éléments qui portent le même view-transition-name avant et après
+ * (les ronds des sources, le clavier, le titre) glissent d'une place à l'autre au lieu
+ * de sauter. Sans l'API, ou avec « animations réduites », le changement est immédiat.
+ */
+function withViewTransition(update) {
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (!document.startViewTransition || reduce) {
+    update();
+    return;
+  }
+  document.startViewTransition(() => flushSync(update));
+}
+
+/**
+ * Apparition de l'accueil, une seule fois par lancement : `intro` tant qu'elle se joue
+ * (classes CSS des délais), `waiting` tant que la police du titre n'est pas là (tout
+ * reste à sa première image), `splash` tant que le titre est seul au centre (écran de
+ * démarrage, puis il glisse en haut pour laisser la place aux ronds). `skip` montre
+ * tout de suite l'écran entier.
+ */
+function useWelcomeIntro() {
+  const [intro, setIntro] = useState(true);
+  const [splash, setSplash] = useState(true);
   // L'apparition attend la police du titre (Oswald, chargée de Google Fonts) : sans
   // elle, le titre change de largeur en cours de route et le logo saute de place.
   // Au plus 1,5 s, pour ne pas laisser l'écran vide hors ligne ou sur un réseau lent.
-  const [fontsReady, setFontsReady] = useState(() => !intro || document.fonts?.status === "loaded");
+  const [fontsReady, setFontsReady] = useState(() => document.fonts?.status === "loaded");
   useEffect(() => {
     if (fontsReady) return undefined;
     let done = false;
@@ -1007,7 +1034,63 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
     return () => { done = true; clearTimeout(timer); };
   }, [fontsReady]);
 
+  // Fin de l'écran de démarrage : le titre glisse en haut, à sa place
+  useEffect(() => {
+    if (!splash || !fontsReady) return undefined;
+    const timer = setTimeout(() => withViewTransition(() => setSplash(false)), SPLASH_END_MS);
+    return () => clearTimeout(timer);
+  }, [splash, fontsReady]);
+
+  const skip = useCallback(() => {
+    setIntro(false);
+    setSplash(false);
+  }, []);
+  return { intro, waiting: intro && !fontsReady, splash: intro && splash, skip };
+}
+
+/**
+ * Accueil de l'onglet « Notes → Accord » : pas un écran à part, mais l'écran Piano
+ * avant le choix d'une source. Le logo et le nom de l'appli, puis « Choisissez votre
+ * piano » et une rangée de ronds (Bluetooth, USB, Micro ; « Écran » en plus quand le
+ * clavier est caché). Dans la variante « clavier visible », le clavier dépasse déjà en
+ * bas de l'écran : en toucher une touche, c'est le choisir. Quand une source est
+ * choisie, les ronds se rangent dans la ligne d'état (même view-transition-name que les
+ * petits ronds), le titre s'efface et le clavier monte.
+ * Chaque rond porte un seul mot, remplacé par l'état pendant une action (recherche,
+ * démarrage) ; un appareil connu ajoute son nom dessous. Les explications (ⓘ, USB)
+ * s'ouvrent dans une zone fixe en haut de l'accueil, par-dessus, sans rien décaler.
+ */
+function Welcome({ btProps, midi, mic, onStartMic, onUseKeyboard, intro, variant, onVariantChange }) {
+  const { t } = useI18n();
+  const { popup, slotRef } = usePopupZone();
+  const usbId = useId();
   const usbOpen = popup.openId === usbId;
+  const keyboardHidden = variant === "hidden";
+
+  // Écran de démarrage : le titre au milieu de la hauteur totale de l'appli (onglets
+  // compris), pas seulement de la place de l'accueil. Décalé par translate, que la
+  // transition de fin d'écran de démarrage fait glisser jusqu'à sa place. Mesuré de
+  // nouveau quand la police du titre arrive et quand la fenêtre change de taille.
+  const rootRef = useRef(null);
+  const { splash, waiting } = intro;
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const title = root?.querySelector(".app-title");
+    if (!title) return undefined;
+    title.style.translate = "";
+    if (!splash) return undefined;
+    const place = () => {
+      title.style.translate = "";
+      const app = root.closest(".app")?.getBoundingClientRect();
+      const box = title.getBoundingClientRect();
+      if (!app) return;
+      const shift = app.top + app.height / 2 - (box.top + box.height / 2);
+      title.style.translate = `0 ${Math.round(shift)}px`;
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [splash, waiting]);
 
   // Micro refusé, absent ou indisponible : message court, détail derrière ⓘ
   const micNotice = mic.micStatus === "unsupported"
@@ -1017,45 +1100,49 @@ function ConnectScreen({ btProps, midi, mic, onStartMic, onUseKeyboard }) {
   return (
     <PopupContext.Provider value={popup}>
       <div
-        className={`connect-screen${intro ? " connect-screen--intro" : ""}${intro && !fontsReady ? " connect-screen--waiting" : ""}`}
-        onPointerDownCapture={intro ? endIntro : undefined}
+        ref={rootRef}
+        className={`welcome${keyboardHidden ? " welcome--four" : ""}${intro.intro ? " welcome--intro" : ""}${intro.waiting ? " welcome--waiting" : ""}${intro.splash ? " welcome--splash" : ""}`}
       >
         <div className="popup-zone" ref={slotRef} />
 
         <AppTitle />
+        {/* Autant de place au-dessus du titre qu'entre lui et les choix (::before) */}
+        <div className="welcome__spacer" aria-hidden="true" />
 
-        <section className="connect-section" style={{ "--block": 0 }}>
-          <h2 className="connect-screen__title">{t("connect.title")}</h2>
+        <section className="welcome__choices" style={{ "--block": 0 }}>
+          <h2 className="welcome__prompt">{t("welcome.choose")}</h2>
           <BluetoothMIDIButton
             {...btProps}
             onUsePiano={onUseKeyboard}
             aside={
-              <UsbButton
-                midi={midi}
-                open={usbOpen}
-                onToggle={() => popup.toggle(usbId)}
-                detailsId={usbId}
-                onUsePiano={onUseKeyboard}
-              />
+              <>
+                <UsbButton
+                  midi={midi}
+                  open={usbOpen}
+                  onToggle={() => popup.toggle(usbId)}
+                  detailsId={usbId}
+                  onUsePiano={onUseKeyboard}
+                />
+                <MicButton mic={mic} onStart={onStartMic} onUsePiano={onUseKeyboard} />
+                {keyboardHidden && <ScreenRoundButton onClick={onUseKeyboard} />}
+              </>
             }
           />
           {usbOpen && popup.render(<UsbPopup id={usbId} midi={midi} />)}
-        </section>
-
-        <section className="connect-section" style={{ "--block": 1 }}>
-          <h2 className="connect-screen__title">{t("connect.listen")}</h2>
-          <div className="bt-connect-row">
-            <MicButton mic={mic} onStart={onStartMic} onUsePiano={onUseKeyboard} />
-          </div>
           {micNotice && (
             <InfoTip key={micNotice} tone="warn" label={t(micNotice)}>{t(`${micNotice}.help`)}</InfoTip>
           )}
         </section>
 
-        <section className="connect-section" style={{ "--block": 2 }}>
-          <h2 className="connect-screen__title">{t("connect.keyboard")}</h2>
-          <VirtualPianoButton onClick={onUseKeyboard} />
-        </section>
+        {/* TEMPORAIRE : choix entre les deux variantes de l'accueil, à retirer une fois tranché */}
+        <button
+          type="button"
+          className="welcome__variant"
+          style={{ "--block": 1 }}
+          onClick={() => onVariantChange(keyboardHidden ? "visible" : "hidden")}
+        >
+          Essai : clavier {keyboardHidden ? "caché" : "visible"} ⇄
+        </button>
       </div>
     </PopupContext.Provider>
   );
@@ -1090,10 +1177,12 @@ function KeysTabIcon({ className }) {
 }
 
 /** Rond d'une source dans la ligne d'état : allumé quand elle est active. */
-function SourceButton({ icon, label, active, pending, warn, blocked, onClick, popupId }) {
+function SourceButton({ icon, label, active, pending, warn, blocked, onClick, popupId, vtName }) {
   return (
     <button
       type="button"
+      // Même nom de transition que le gros rond de l'accueil : il s'y range en rapetissant
+      style={{ viewTransitionName: vtName }}
       className={`source-btn${active ? " source-btn--active" : ""}${pending ? " source-btn--pending" : ""}${warn ? " source-btn--warn" : ""}${blocked ? " source-btn--blocked" : ""}`}
       aria-pressed={active}
       aria-disabled={blocked || undefined}
@@ -1185,6 +1274,7 @@ function SourceButtons({ btStatus, btError, btKnownDevice, midi, mic, onConnect,
           warn={(Boolean(btNotice) && !btHint) || btStatus === "unsupported"}
           onClick={onBluetooth}
           popupId={noticeId}
+          vtName="vt-src-bt"
         />
         <SourceButton
           icon={<UsbIcon />}
@@ -1193,6 +1283,7 @@ function SourceButtons({ btStatus, btError, btKnownDevice, midi, mic, onConnect,
           warn={midi.status === "denied" || midi.status === "unsupported"}
           onClick={() => popup.toggle(usbId)}
           popupId={usbId}
+          vtName="vt-src-usb"
         />
         <SourceButton
           icon={<MicIcon />}
@@ -1203,6 +1294,7 @@ function SourceButtons({ btStatus, btError, btKnownDevice, midi, mic, onConnect,
           blocked={micBlocked}
           onClick={onMic}
           popupId={noticeId}
+          vtName="vt-src-mic"
         />
       </span>
       <div className="popup-zone popup-zone--status" ref={slotRef} />
@@ -1357,7 +1449,7 @@ function useScrollIntoView(scrollerRef, lowNote, highNote) {
  * - noteLabels : Map classe de hauteur → note orthographiée (noms des touches
  *   enfoncées selon l'accord : Si♯ et non Do dans Mi augmenté)
  */
-function VirtualKeyboard({ activeNotes, onKeyClick, scrollToNotes, noteLabels, toolbar, scaleKey }) {
+function VirtualKeyboard({ activeNotes, onKeyClick, scrollToNotes, noteLabels, toolbar, scaleKey, className }) {
   const { keyLabel, noteName, pcName } = useI18n();
   // Touches de la gamme de la tonalité choisie (pc → degré), tonique à part
   const degrees = useMemo(() => (scaleKey ? scaleDegrees(scaleKey) : null), [scaleKey]);
@@ -1419,7 +1511,7 @@ function VirtualKeyboard({ activeNotes, onKeyClick, scrollToNotes, noteLabels, t
   };
 
   return (
-    <div className="virtual-kb">
+    <div className={`virtual-kb${className ? ` ${className}` : ""}`}>
       <div className="virtual-kb__toolbar">{toolbar}</div>
       {/* data-popup-keep : jouer la tonique ne referme pas le choix de la tonalité */}
       <div className="virtual-kb__scroller" ref={scrollerRef} data-popup-keep="">
@@ -2167,6 +2259,8 @@ const LANGUAGE_STORAGE_KEY = "pianochordfinder.language";
 const SOUND_STORAGE_KEY = "pianochordfinder.sound";
 const INCOMPLETE_STORAGE_KEY = "pianochordfinder.incomplete";
 const ROMAN_NOTATION_STORAGE_KEY = "pianochordfinder.romanNotation";
+// TEMPORAIRE : variante de l'accueil à l'essai (clavier qui dépasse en bas, ou caché)
+const WELCOME_VARIANT_STORAGE_KEY = "pianochordfinder.welcomeVariant";
 
 const ROMAN_NOTATION_OPTIONS = [
   { value: "classical", labelKey: "settings.romanClassical" },
@@ -2777,7 +2871,7 @@ export default function ChordIdentifier() {
     setVirtualNotes(virtualNotesRef.current);
   }, []);
 
-  // Accueil quitté (voir showKeyboard plus bas)
+  // Accueil quitté (voir pianoShown plus bas)
   const [keyboardChosen, setKeyboardChosen] = useState(false);
 
   const handleNoteOn = useCallback((source, note) => {
@@ -2975,13 +3069,46 @@ export default function ChordIdentifier() {
     setSourceWasChosen(sourceChosen);
     if (sourceChosen) setKeyboardChosen(true);
   }
-  const showKeyboard = mode === "midi" && keyboardChosen;
 
-  // Clavier masqué (piano déconnecté sans clavier choisi) : ses touches cliquées
-  // ne doivent ni rester sonores ni compter pour l'accord.
+  // L'accueil n'est pas un écran à part : c'est l'écran Piano avant le choix d'une
+  // source. pianoShown suit keyboardChosen dans une transition de vue (les ronds
+  // glissent dans la ligne d'état, le clavier monte, le titre s'efface ; l'inverse au
+  // retour). Sur le dictionnaire, rien à animer : il suit tout de suite.
+  const [pianoShown, setPianoShown] = useState(keyboardChosen);
+  if (mode !== "midi" && pianoShown !== keyboardChosen) setPianoShown(keyboardChosen);
+  const transitionRef = useRef(null); // état visé par la transition en cours
   useEffect(() => {
-    if (!showKeyboard && virtualNotesRef.current.size > 0) clearVirtualNotes();
-  }, [showKeyboard, clearVirtualNotes]);
+    if (pianoShown === keyboardChosen || transitionRef.current === keyboardChosen) return;
+    transitionRef.current = keyboardChosen;
+    withViewTransition(() => {
+      transitionRef.current = null;
+      setPianoShown(keyboardChosen);
+    });
+  }, [keyboardChosen, pianoShown]);
+
+  // TEMPORAIRE : variante de l'accueil (« visible » : le clavier est déjà là et
+  // toucher une touche le choisit ; « hidden » : clavier caché, un 4e rond « Écran »)
+  const [welcomeVariant, setWelcomeVariant] = usePersistentSetting(
+    WELCOME_VARIANT_STORAGE_KEY, ["visible", "hidden"], "visible"
+  );
+  const welcome = mode === "midi" && !pianoShown;
+  const showKeyboard = mode === "midi" && pianoShown;
+  // Clavier de l'écran Piano à l'écran : choisi, ou déjà là sur l'accueil
+  const keyboardVisible = showKeyboard || (welcome && welcomeVariant === "visible");
+
+  // Apparition de l'accueil au lancement ; quitté, il ne se rejoue plus
+  const welcomeIntro = useWelcomeIntro();
+  const { intro: introPlaying, skip: skipIntro } = welcomeIntro;
+  if (introPlaying && keyboardChosen) skipIntro();
+
+  // Clavier masqué (dictionnaire, ou accueil sans clavier) ou retour à l'accueil : ses
+  // touches cliquées ne doivent ni rester sonores ni compter pour l'accord. (Pas
+  // pianoShown : la touche qui choisit le clavier sur l'accueil doit rester enfoncée
+  // pendant sa transition.)
+  const keepVirtualNotes = keyboardVisible && keyboardChosen;
+  useEffect(() => {
+    if (!keepVirtualNotes && virtualNotesRef.current.size > 0) clearVirtualNotes();
+  }, [keepVirtualNotes, clearVirtualNotes]);
 
   // Une touche enfoncée joue sa note ; relâchée, elle est étouffée.
   // (Le son est déclenché hors du updater de setState, que StrictMode exécute deux fois.)
@@ -3001,6 +3128,13 @@ export default function ChordIdentifier() {
     virtualNotesRef.current = next;
     setVirtualNotes(next);
   }, [suppressMic]);
+
+  // Accueil : toucher une touche du clavier, c'est le choisir
+  // (la note sonne tout de suite, le clavier monte)
+  const playFromWelcome = useCallback((note) => {
+    toggleVirtualNote(note);
+    setKeyboardChosen(true);
+  }, [toggleVirtualNote]);
 
   // Ronds de la ligne d'état (chacun allume ou éteint sa source)
   const sourceActions = {
@@ -3082,13 +3216,6 @@ export default function ChordIdentifier() {
     setExploreInversion(inversion);
     playExploreChord(exploreRoot, exploreTemplate, inversion);
   };
-
-  // Écran de démarrage sans piano : toujours proposer la connexion (valeur ajoutée de l'appli),
-  // y compris quand Web MIDI est indisponible ; le clavier virtuel et le dictionnaire
-  // ne sont que des solutions de secours.
-  // (Aussi pendant que Web MIDI attend : la demande d'autorisation du navigateur
-  // peut rester sans réponse, et le Bluetooth ne doit pas en dépendre.)
-  const showBluetoothButton = mode === "midi" && !showKeyboard;
 
   // Accord calculé sur les touches du piano et celles cliquées à l'écran
   const playedNotes = useMemo(
@@ -3255,7 +3382,12 @@ export default function ChordIdentifier() {
       <ThemeContext.Provider value={resolvedTheme}>
       {/* En premier : son effet pose le thème avant ceux des composants qui le lisent */}
       <Appearance theme={resolvedTheme} accentHue={accentHue} />
-      <div className={`app${showKeyboard || exploreMode ? " app--keyboard" : ""}`}>
+      <div
+        className={`app${keyboardVisible || exploreMode ? " app--keyboard" : ""}${welcome ? " app--welcome" : ""}${introPlaying ? " app--intro" : ""}${welcome && welcomeIntro.splash ? " app--splash" : ""}${welcomeIntro.waiting ? " app--intro-waiting" : ""}`}
+        // Un toucher pendant l'apparition montre tout de suite l'écran entier (pour qui
+        // connaît déjà l'appli), sans empêcher ce toucher d'agir.
+        onPointerDownCapture={introPlaying ? skipIntro : undefined}
+      >
 
         {/* En-tête : onglets puis ligne d'état ; en paysage peu haut, sur une seule ligne */}
         <div className="app-header">
@@ -3266,14 +3398,14 @@ export default function ChordIdentifier() {
             settingsOpen={settingsOpen}
           />
 
-          {/* ── MIDI Status (écran Piano uniquement) ── */}
-          {mode === "midi" && (
+          {/* ── Ligne d'état (écran Piano, pas sur l'accueil : ses ronds y sont en grand) ── */}
+          {showKeyboard && (
             <ConnectionStatus
               btStatus={btStatus}
               btKnownDevice={btKnownDevice}
               midi={midi}
               mic={mic}
-              sources={showKeyboard ? sourceActions : undefined}
+              sources={sourceActions}
               sim={simActive || simState.recording || simState.message ? {
                 active: simActive,
                 ...simState,
@@ -3311,8 +3443,8 @@ export default function ChordIdentifier() {
         {/* ── Main display area ── */}
         <div className={`display-area${exploreMode ? " display-area--explore" : ""}`}>
 
-          {showBluetoothButton && (
-            <ConnectScreen
+          {welcome && (
+            <Welcome
               btProps={{
                 btStatus,
                 btError,
@@ -3328,6 +3460,9 @@ export default function ChordIdentifier() {
                 void mic.startMic(MIC_DEFAULT_ENGINE);
               }}
               onUseKeyboard={() => setKeyboardChosen(true)}
+              intro={welcomeIntro}
+              variant={welcomeVariant}
+              onVariantChange={setWelcomeVariant}
             />
           )}
 
@@ -3347,8 +3482,8 @@ export default function ChordIdentifier() {
                 onSuffixChange={changeExploreSuffix}
               />
             </>
-          ) : keyPickerOpen ? null : shown.notes.length === 0 ? (
-            !showBluetoothButton && (
+          ) : keyPickerOpen || welcome ? null : shown.notes.length === 0 ? (
+            (
               <div className="idle-state">
                 <IdleHandIcon />
                 <span className="idle-text">
@@ -3389,14 +3524,28 @@ export default function ChordIdentifier() {
           )}
         </div>
 
-        {showKeyboard && (
+        {/* Le même clavier sur l'accueil (sans sa barre d'outils) et sur l'écran Piano :
+            il garde sa place et son défilement */}
+        {keyboardVisible && (
           <VirtualKeyboard
+            className={`virtual-kb--piano${welcome ? " virtual-kb--welcome" : ""}`}
             activeNotes={playedNotes}
-            onKeyClick={toggleVirtualNote}
+            onKeyClick={welcome ? playFromWelcome : toggleVirtualNote}
             scrollToNotes={[...pressedNotes]}
             noteLabels={virtualNoteLabels}
             scaleKey={tonality}
-            toolbar={
+            // Sur l'accueil, la barre garde sa place, avec « ou jouez sur l'écran ↓ » :
+            // le clavier ne change pas de taille quand on le choisit (sa transition
+            // n'est qu'un fondu de la barre)
+            toolbar={welcome ? (
+              <p className="virtual-kb__welcome-hint">
+                {t("welcome.orScreen")}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 5v14M6 13l6 6 6-6" />
+                </svg>
+              </p>
+            ) : (
               <>
                 {/* Sans tonalité, le bouton « Tonalité » ; avec, « Do M | ✕ » */}
                 {tonality ? (
@@ -3421,7 +3570,7 @@ export default function ChordIdentifier() {
                   <span className="virtual-kb__clear-label">{t("keyboard.clear")}</span>
                 </button>
               </>
-            }
+            )}
           />
         )}
 

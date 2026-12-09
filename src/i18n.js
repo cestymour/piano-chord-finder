@@ -70,8 +70,6 @@ export const MESSAGES = {
     "midi.unsupported": "MIDI non disponible",
     "status.virtual": "Piano virtuel",
 
-    "connect.title": "Connectez votre piano",
-    "connect.listen": "Écoutez votre piano",
 
     "bt.connect": "Bluetooth",
     "bt.connectAria": "Connecter un instrument MIDI via Bluetooth",
@@ -128,7 +126,9 @@ export const MESSAGES = {
     "mic.error.model.help": "Le moteur B n'a pas pu se charger. La première fois, il faut une connexion internet pour le télécharger ; ensuite, il marche hors ligne. Réessayez, ou utilisez le moteur A.",
 
     "fallback.keyboard": "Piano virtuel",
-    "connect.keyboard": "Jouez sur l'écran",
+    "welcome.choose": "Choisissez votre piano",
+    "welcome.orScreen": "ou jouez sur l'écran",
+    "welcome.screen": "Écran",
 
     "idle.play": "Jouez un accord…",
     "idle.touch": "Jouez un accord au piano…",
@@ -216,8 +216,6 @@ export const MESSAGES = {
     "midi.unsupported": "MIDI unavailable",
     "status.virtual": "Virtual piano",
 
-    "connect.title": "Connect your piano",
-    "connect.listen": "Listen to your piano",
 
     "bt.connect": "Bluetooth",
     "bt.connectAria": "Connect a MIDI instrument over Bluetooth",
@@ -274,7 +272,9 @@ export const MESSAGES = {
     "mic.error.model.help": "Engine B couldn't be loaded. The first time, it needs an internet connection to download; after that, it works offline. Try again, or use engine A.",
 
     "fallback.keyboard": "Virtual piano",
-    "connect.keyboard": "Play on screen",
+    "welcome.choose": "Choose your piano",
+    "welcome.orScreen": "or play on screen",
+    "welcome.screen": "Screen",
 
     "idle.play": "Play a chord…",
     "idle.touch": "Play a chord on the piano…",
@@ -362,8 +362,6 @@ export const MESSAGES = {
     "midi.unsupported": "MIDI nicht verfügbar",
     "status.virtual": "Virtuelles Klavier",
 
-    "connect.title": "Verbinde dein Klavier",
-    "connect.listen": "Hör dein Klavier ab",
 
     "bt.connect": "Bluetooth",
     "bt.connectAria": "MIDI-Instrument über Bluetooth verbinden",
@@ -420,7 +418,9 @@ export const MESSAGES = {
     "mic.error.model.help": "Modus B konnte nicht geladen werden. Beim ersten Mal braucht er eine Internetverbindung zum Herunterladen, danach funktioniert er offline. Versuch es erneut oder nutze Modus A.",
 
     "fallback.keyboard": "Virtuelles Klavier",
-    "connect.keyboard": "Spiel auf dem Bildschirm",
+    "welcome.choose": "Wähl dein Klavier",
+    "welcome.orScreen": "oder spiel auf dem Bildschirm",
+    "welcome.screen": "Bildschirm",
 
     "idle.play": "Spiel einen Akkord…",
     "idle.touch": "Spiel einen Akkord auf dem Klavier…",
@@ -508,8 +508,6 @@ export const MESSAGES = {
     "midi.unsupported": "MIDI no disponible",
     "status.virtual": "Piano virtual",
 
-    "connect.title": "Conecta tu piano",
-    "connect.listen": "Escucha tu piano",
 
     "bt.connect": "Bluetooth",
     "bt.connectAria": "Conectar un instrumento MIDI por Bluetooth",
@@ -566,7 +564,9 @@ export const MESSAGES = {
     "mic.error.model.help": "No se pudo cargar el motor B. La primera vez necesita conexión a internet para descargarse; después funciona sin conexión. Vuelve a intentarlo o usa el motor A.",
 
     "fallback.keyboard": "Piano virtual",
-    "connect.keyboard": "Toca en la pantalla",
+    "welcome.choose": "Elige tu piano",
+    "welcome.orScreen": "o toca en la pantalla",
+    "welcome.screen": "Pantalla",
 
     "idle.play": "Toca un acorde…",
     "idle.touch": "Toca un acorde en el piano…",
@@ -654,8 +654,6 @@ export const MESSAGES = {
     "midi.unsupported": "MIDI indisponível",
     "status.virtual": "Piano virtual",
 
-    "connect.title": "Conecte o seu piano",
-    "connect.listen": "Ouça o seu piano",
 
     "bt.connect": "Bluetooth",
     "bt.connectAria": "Conectar um instrumento MIDI por Bluetooth",
@@ -712,7 +710,9 @@ export const MESSAGES = {
     "mic.error.model.help": "Não foi possível carregar o motor B. Na primeira vez, ele precisa de conexão com a internet para ser baixado; depois funciona offline. Tente de novo ou use o motor A.",
 
     "fallback.keyboard": "Piano virtual",
-    "connect.keyboard": "Toque na tela",
+    "welcome.choose": "Escolha o seu piano",
+    "welcome.orScreen": "ou toque na tela",
+    "welcome.screen": "Tela",
 
     "idle.play": "Toque um acorde…",
     "idle.touch": "Toque um acorde no piano…",
@@ -800,8 +800,6 @@ export const MESSAGES = {
     "midi.unsupported": "MIDI 不可用",
     "status.virtual": "虚拟钢琴",
 
-    "connect.title": "连接你的钢琴",
-    "connect.listen": "聆听你的钢琴",
 
     "bt.connect": "Bluetooth",
     "bt.connectAria": "通过蓝牙连接 MIDI 乐器",
@@ -858,7 +856,9 @@ export const MESSAGES = {
     "mic.error.model.help": "无法加载引擎 B。首次使用需要联网下载，之后可离线使用。请重试，或使用引擎 A。",
 
     "fallback.keyboard": "虚拟钢琴",
-    "connect.keyboard": "在屏幕上弹奏",
+    "welcome.choose": "选择你的钢琴",
+    "welcome.orScreen": "或在屏幕上弹奏",
+    "welcome.screen": "屏幕",
 
     "idle.play": "弹一个和弦…",
     "idle.touch": "在钢琴上弹一个和弦…",
@@ -946,8 +946,6 @@ export const MESSAGES = {
     "midi.unsupported": "MIDI は使用できません",
     "status.virtual": "バーチャルピアノ",
 
-    "connect.title": "ピアノを接続しましょう",
-    "connect.listen": "ピアノの音を聴きましょう",
 
     "bt.connect": "Bluetooth",
     "bt.connectAria": "Bluetooth で MIDI 楽器を接続",
@@ -1004,7 +1002,9 @@ export const MESSAGES = {
     "mic.error.model.help": "エンジン B を読み込めませんでした。初回はダウンロードのためにインターネット接続が必要です。その後はオフラインで使えます。もう一度試すか、エンジン A を使ってください。",
 
     "fallback.keyboard": "バーチャルピアノ",
-    "connect.keyboard": "画面で弾きましょう",
+    "welcome.choose": "ピアノを選びましょう",
+    "welcome.orScreen": "または画面で弾きましょう",
+    "welcome.screen": "画面",
 
     "idle.play": "コードを弾いてください…",
     "idle.touch": "ピアノでコードを弾いてください…",
@@ -1092,8 +1092,6 @@ export const MESSAGES = {
     "midi.unsupported": "MIDI 사용 불가",
     "status.virtual": "가상 피아노",
 
-    "connect.title": "피아노를 연결하세요",
-    "connect.listen": "피아노 소리를 들어 보세요",
 
     "bt.connect": "Bluetooth",
     "bt.connectAria": "블루투스로 MIDI 악기 연결",
@@ -1150,7 +1148,9 @@ export const MESSAGES = {
     "mic.error.model.help": "엔진 B를 불러올 수 없습니다. 처음에는 내려받기 위해 인터넷 연결이 필요하며, 그 후에는 오프라인으로 작동합니다. 다시 시도하거나 엔진 A를 사용하세요.",
 
     "fallback.keyboard": "가상 피아노",
-    "connect.keyboard": "화면에서 연주하세요",
+    "welcome.choose": "피아노를 선택하세요",
+    "welcome.orScreen": "또는 화면에서 연주하세요",
+    "welcome.screen": "화면",
 
     "idle.play": "코드를 연주하세요…",
     "idle.touch": "피아노로 코드를 연주하세요…",
