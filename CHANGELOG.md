@@ -6,6 +6,10 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+### Modifié
+
+- **Paramètres réorganisés** : sous les drapeaux, le son et le thème partagent une ligne, sans libellé (leurs icônes suffisent), puis vient la couleur d’accent, et enfin les réglages musicaux (altérations, notation des degrés, accords incomplets).
+
 ## [1.6.0] — 2026-12-09
 
 ### Ajouté

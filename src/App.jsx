@@ -2583,9 +2583,17 @@ function SettingsDialog({
           />
         </div>
 
+        {/* Son et thème sur une ligne, sans libellé : leurs icônes suffisent */}
         <div className="settings__row settings__row--inline">
           <span className="settings__label-group">
-            <span className="settings__label" id="settings-sound">{t("settings.sound")}</span>
+            {/* Son coupé / activé : haut-parleur barré ou haut-parleur qui sonne */}
+            <PillSwitch
+              variant="icons"
+              label={t("settings.sound")}
+              options={SOUND_OPTIONS.map(({ value, icon, labelKey }) => ({ value, content: icon, label: t(labelKey) }))}
+              value={sound}
+              onChange={onSoundChange}
+            />
             {/* Crédit des échantillons de piano (licence CC-BY) */}
             <PopupInfoButton title={t("settings.sound")}>
               {t("settings.soundHint")}{" "}
@@ -2594,14 +2602,34 @@ function SettingsDialog({
               </a>
             </PopupInfoButton>
           </span>
-          {/* Son coupé / activé : haut-parleur barré ou haut-parleur qui sonne */}
           <PillSwitch
             variant="icons"
-            labelledBy="settings-sound"
-            options={SOUND_OPTIONS.map(({ value, icon, labelKey }) => ({ value, content: icon, label: t(labelKey) }))}
-            value={sound}
-            onChange={onSoundChange}
+            label={t("settings.theme")}
+            options={THEME_OPTIONS.map(({ value, icon, labelKey }) => ({ value, content: icon, label: t(labelKey) }))}
+            value={theme}
+            onChange={onThemeChange}
           />
+        </div>
+
+        <div className="settings__row settings__row--inline">
+          <div className="settings__accent-side">
+            <span className="settings__label" id="settings-accent">{t("settings.accent")}</span>
+            {/* Retour au turquoise d'origine (couleur du logo) */}
+            <button
+              type="button"
+              className="settings__reset"
+              onClick={() => onAccentHueChange(DEFAULT_ACCENT_HUE)}
+              disabled={accentHue === DEFAULT_ACCENT_HUE}
+            >
+              <span
+                className="settings__reset-swatch"
+                style={{ background: accentColor(DEFAULT_ACCENT_HUE, "dark") }}
+                aria-hidden="true"
+              />
+              {t("settings.accentReset")}
+            </button>
+          </div>
+          <HueRing hue={accentHue} onChange={onAccentHueChange} label={t("settings.accent")} />
         </div>
 
         <div className="settings__row">
@@ -2659,38 +2687,6 @@ function SettingsDialog({
               labelledBy="settings-incomplete"
             />
           </div>
-        </div>
-
-        <div className="settings__row settings__row--inline">
-          <span className="settings__label" id="settings-theme">{t("settings.theme")}</span>
-          <PillSwitch
-            variant="icons"
-            labelledBy="settings-theme"
-            options={THEME_OPTIONS.map(({ value, icon, labelKey }) => ({ value, content: icon, label: t(labelKey) }))}
-            value={theme}
-            onChange={onThemeChange}
-          />
-        </div>
-
-        <div className="settings__row settings__row--inline">
-          <div className="settings__accent-side">
-            <span className="settings__label" id="settings-accent">{t("settings.accent")}</span>
-            {/* Retour au turquoise d'origine (couleur du logo) */}
-            <button
-              type="button"
-              className="settings__reset"
-              onClick={() => onAccentHueChange(DEFAULT_ACCENT_HUE)}
-              disabled={accentHue === DEFAULT_ACCENT_HUE}
-            >
-              <span
-                className="settings__reset-swatch"
-                style={{ background: accentColor(DEFAULT_ACCENT_HUE, "dark") }}
-                aria-hidden="true"
-              />
-              {t("settings.accentReset")}
-            </button>
-          </div>
-          <HueRing hue={accentHue} onChange={onAccentHueChange} label={t("settings.accent")} />
         </div>
 
         <footer className="settings__footer">
