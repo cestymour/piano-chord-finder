@@ -6,6 +6,8 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+## [1.6.0] — 2026-12-09
+
 ### Ajouté
 
 - **Gamme de la tonalité sur le clavier** : quand une tonalité est choisie, chaque touche de sa gamme porte une petite pastille numérotée par son degré (1 à 7), sur les touches blanches comme noires ; la tonique, « 1 », a une pastille pleine dans la couleur d’accent. En mineur, c’est la gamme mineure naturelle qui est marquée.
@@ -356,7 +358,8 @@ Première version numérotée. Elle regroupe tout ce qui a été développé dep
 - Application installable (PWA).
 - Déploiement automatique sur GitHub Pages à chaque mise à jour de la branche `main`.
 
-[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.1...HEAD
+[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.3.0...v1.4.0
