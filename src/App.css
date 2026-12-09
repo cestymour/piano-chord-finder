@@ -1996,17 +1996,21 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    align-content: safe center;
+    /* La hauteur libre en trois parts égales : au-dessus du titre, entre le titre
+       et les parties, sous les parties (comme en portrait) */
+    align-content: space-evenly;
     justify-content: safe center;
     gap: 12px 24px;
     padding-bottom: 0;
   }
 
-  /* Le titre seul sur sa ligne, au-dessus des trois parties */
+  /* Le titre seul sur sa ligne, au-dessus des trois parties ; sa marge négative
+     annule l'écart entre les lignes (gap), pour qu'il soit à mi-chemin du haut et
+     des parties */
   .app-title {
     flex-basis: 100%;
     font-size: 1.15rem;
-    margin-bottom: 4px;
+    margin-bottom: -12px;
   }
 
   .connect-section {
