@@ -1766,12 +1766,16 @@ function useKeyPicker({ midiArray, virtualNotes, pressedNotes, allowIncomplete, 
 
   // Notes jouées, fenêtre ouverte (ajusté pendant le rendu plutôt que dans un effet)
   const [seen, setSeen] = useState(EMPTY_SEEN);
+  // Fenêtre ouverte : quelque chose a été joué ou changé depuis l'ouverture
+  // (l'historique des accords n'a alors plus de sens)
+  const [touched, setTouched] = useState(false);
   const virtualKey = useMemo(() => notesKey(virtualNotes), [virtualNotes]);
   if (isOpen) {
     const next = seeNotes(seen, { pcs: pcsKey(midiArray), virtual: virtualKey });
     if (next.seen !== seen) {
       setSeen(next.seen);
       if (next.choose) {
+        setTouched(true);
         // Lecture sans tonalité : le choix ne dépend pas de la tonique déjà choisie
         const chord = identifyChords(midiArray, DEFAULT_ACCIDENTALS, { allowIncomplete })[0] ?? null;
         setPicker((p) => tonicFromPlayed(p, midiArray, chord));
@@ -1790,6 +1794,7 @@ function useKeyPicker({ midiArray, virtualNotes, pressedNotes, allowIncomplete, 
     beforeRef.current = keep ? picker : EMPTY_KEY_PICKER;
     if (!keep) setPicker(EMPTY_KEY_PICKER);
     setSeen({ pcs: pcsKey([...pressedNotes]), virtual: "" });
+    setTouched(false);
     popup.open(KEY_PICKER_ID);
   };
 
@@ -1823,8 +1828,14 @@ function useKeyPicker({ midiArray, virtualNotes, pressedNotes, allowIncomplete, 
     }
   }, [isOpen, clearVirtualNotes]);
 
+  /** Changement fait dans la fenêtre (tonique, mode, armure). */
+  const update = (change) => {
+    setTouched(true);
+    setPicker(change);
+  };
+
   // `attachSlot` : à poser en `ref` sur l'élément `.popup-zone` de la fenêtre
-  return { picker, update: setPicker, tonality, isOpen, openPicker, close, reset, cancel, popup, attachSlot: zone.slotRef };
+  return { picker, update, touched: isOpen && touched, tonality, isOpen, openPicker, close, reset, cancel, popup, attachSlot: zone.slotRef };
 }
 
 /**
@@ -3096,7 +3107,7 @@ export default function ChordIdentifier() {
   const {
     tonality, isOpen: keyPickerOpen, picker: keyPicker, update: updateKeyPicker, popup: keyPopup,
     attachSlot: keySlotRef, openPicker: openKeyPicker, close: closeKeyPicker, reset: resetKeyPicker,
-    cancel: cancelKeyPicker,
+    cancel: cancelKeyPicker, touched: keyPickerTouched,
   } = useKeyPicker({ midiArray, virtualNotes, pressedNotes, allowIncomplete, clearVirtualNotes });
 
   const changeMode = (target) => {
@@ -3188,6 +3199,11 @@ export default function ChordIdentifier() {
     played: { pcs: pcsKey(midiArray), virtual: notesKey(virtualNotes) },
     silent: shown.notes.length === 0,
   });
+
+  // Fenêtre de choix ouverte : l'historique reste affiché tant qu'on n'y touche
+  // à rien, mais une touche jouée ou un changement (tonique, mode, armure) l'efface,
+  // car il ne correspond plus à la tonalité (ajusté pendant le rendu)
+  if (keyPickerTouched && progression !== EMPTY_PROGRESSION) clearProgression();
 
   // Sans tonalité : degrés et historique effacés, fenêtre fermée
   const turnKeyOff = () => {

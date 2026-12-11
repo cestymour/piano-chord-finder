@@ -10,6 +10,7 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 - **Paramètres réorganisés** : sous les drapeaux, le son et le thème partagent une ligne, sans libellé (leurs icônes suffisent), puis vient la couleur d’accent, et enfin les réglages musicaux (altérations, notation des degrés, accords incomplets).
 - **Carte de l’accord en paysage** : sur un téléphone couché, le nom de l’accord s’affiche en grand à gauche de la carte, sur toute sa hauteur, avec les notes et le type à sa droite (comme les autres possibilités), au lieu d’un petit nom au-dessus du tableau.
+- **Historique et choix de la tonalité** : l’historique des degrés reste affiché à l’ouverture de la fenêtre de tonalité, mais s’efface dès qu’on y change quelque chose (tonique, mode, armure) ou qu’on joue une touche, puisqu’il ne correspond plus à la tonalité. Valider sans rien toucher le garde.
 
 ## [1.6.0] — 2026-12-09
 
