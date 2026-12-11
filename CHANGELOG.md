@@ -6,6 +6,8 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+## [1.6.1] — 2026-12-11
+
 ### Modifié
 
 - **Paramètres réorganisés** : sous les drapeaux, le son et le thème partagent une ligne, sans libellé (leurs icônes suffisent), puis vient la couleur d’accent, et enfin les réglages musicaux (altérations, notation des degrés, accords incomplets).
@@ -364,7 +366,8 @@ Première version numérotée. Elle regroupe tout ce qui a été développé dep
 - Application installable (PWA).
 - Déploiement automatique sur GitHub Pages à chaque mise à jour de la branche `main`.
 
-[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.6.0...HEAD
+[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.6.1...HEAD
+[1.6.1]: https://github.com/cestymour/piano-chord-finder/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.4.0...v1.5.0
