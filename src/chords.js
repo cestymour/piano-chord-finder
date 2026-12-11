@@ -552,6 +552,17 @@ const STEP_BY_INTERVAL = [0, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6];
 
 const inScale = (interval, key) => keyScale(key.mode).includes(interval);
 
+/**
+ * Degré (1 à 7) de chaque classe de hauteur de la gamme de la tonalité :
+ * Map pc → degré. En mineur, la mineure naturelle seule (sans la sensible, que
+ * le clavier montrerait comme un reste de la gamme majeure).
+ */
+export function scaleDegrees(key) {
+  return new Map(
+    keyScale(key.mode).slice(0, 7).map((interval, i) => [(key.tonicPc + interval) % 12, i + 1])
+  );
+}
+
 // Accords diminués et demi-diminués : hors de la gamme, ils mènent au degré du
 // dessus, dont ils sont la sensible. Ils s'écrivent donc avec un dièse sur le
 // degré du dessous : C♯°7 en Do est ♯i°7 (vers ii), pas D♭°7 ni ♭ii°7.

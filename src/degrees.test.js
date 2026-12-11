@@ -14,6 +14,7 @@ import {
   rankForKey,
   romanNumeral,
   romanText,
+  scaleDegrees,
   spellPc,
 } from "./chords.js";
 
@@ -44,6 +45,33 @@ describe("keyTonic : tonique d'une armure", () => {
     expect(makeKey(2, "major").tonicPc).toBe(2);
     expect(makeKey(-6, "minor").tonicPc).toBe(3);
     expect(makeKey(-7, "major").tonicPc).toBe(11);
+  });
+});
+
+describe("scaleDegrees : touches de la gamme sur le clavier", () => {
+  test("Do majeur : les 7 touches blanches, Do degré 1", () => {
+    expect([...scaleDegrees(makeKey(0, "major"))]).toEqual(
+      [[0, 1], [2, 2], [4, 3], [5, 4], [7, 5], [9, 6], [11, 7]]
+    );
+  });
+
+  test("mineur : la mineure naturelle seule, sans la sensible", () => {
+    const aMinor = scaleDegrees(makeKey(0, "minor"));
+    expect(aMinor.size).toBe(7);
+    expect(aMinor.get(9)).toBe(1);
+    expect(aMinor.get(7)).toBe(7); // Sol
+    expect(aMinor.has(8)).toBe(false); // Sol♯
+  });
+
+  test("chaque tonalité a 7 degrés, la tonique en 1", () => {
+    for (let s = -7; s <= 7; s++) {
+      for (const mode of ["major", "minor"]) {
+        const key = makeKey(s, mode);
+        const degrees = scaleDegrees(key);
+        expect(degrees.size).toBe(7);
+        expect(degrees.get(key.tonicPc)).toBe(1);
+      }
+    }
   });
 });
 

@@ -45,6 +45,9 @@ describe("tonalité", () => {
     expect(createI18n("fr", "auto").keyName(aMinor, true)).toBe("La m");
     expect(createI18n("en", "auto").keyName(aMinor)).toBe("A minor");
     expect(createI18n("en", "auto").keyName(aMinor, true)).toBe("Am");
+    expect(createI18n("fr", "auto").keyName(dMajor, true)).toBe("Ré M");
+    expect(createI18n("en", "auto").keyName(dMajor, true)).toBe("DM");
+    expect(createI18n("de", "auto").keyName(bFlatMinor, true)).toBe("Bm");
     expect(createI18n("de", "auto").keyName(bFlatMinor)).toBe("b-Moll");
     expect(createI18n("de", "auto").keyName(makeKey(5, "major"))).toBe("H-Dur");
   });

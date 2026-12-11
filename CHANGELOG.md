@@ -8,6 +8,18 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ### Modifié
 
+- **Paramètres réorganisés** : sous les drapeaux, le son et le thème partagent une ligne, sans libellé (leurs icônes suffisent), puis vient la couleur d’accent, et enfin les réglages musicaux (altérations, notation des degrés, accords incomplets).
+
+## [1.6.0] — 2026-12-09
+
+### Ajouté
+
+- **Gamme de la tonalité sur le clavier** : quand une tonalité est choisie, chaque touche de sa gamme porte une petite pastille numérotée par son degré (1 à 7), sur les touches blanches comme noires ; la tonique, « 1 », a une pastille pleine dans la couleur d’accent. En mineur, c’est la gamme mineure naturelle qui est marquée.
+
+### Modifié
+
+- **Changer de tonalité en un toucher** : une fois la tonalité choisie, le bouton « Tonalité » laisse la place à un bouton plus court en deux parties, « Do M | ✕ » (M pour majeur, m pour mineur : « Ré m »), ce qui laisse plus de place à l’historique des degrés. Un toucher sur « Do M » rouvre la fenêtre sur cette tonalité pour en changer, sans la désactiver ni effacer l’historique (avant, il fallait la désactiver puis la choisir à nouveau) ; un toucher sur ✕ désactive la tonalité. « Annuler » remet la tonalité d’avant l’ouverture.
+- **Nom de la cadence en étiquette** : il n’a plus l’air d’un bouton (texte en couleur d’accent, fin contour, sans fond) et prend la hauteur des boutons de la barre du clavier.
 - **Accueil plus accueillant** : le nom de l’application, « Piano Chord Finder », s’affiche en haut avec son logo (le même dessin que l’icône de l’application, dans la couleur d’accent choisie), « PIANO » en petit au-dessus de « Chord Finder ». Au lancement, l’écran se dévoile progressivement, dans l’ordre de lecture : les cinq touches du logo apparaissent blanches, puis Do, Mi et Sol s’enfoncent et s’allument l’un après l’autre comme un arpège, un trait partant de chaque touche au moment où elle s’allume, tous à la même vitesse : ceux du Do et du Mi se rejoignent au croisement au-dessus du Mi, puis celui du Sol les rejoint et monte jusqu’au point, qui apparaît à son arrivée ; chaque mot du nom apparaît avec sa touche (« Piano » avec le Do, « Chord » avec le Mi, « Finder » avec le Sol), puis chaque partie arrive d’un bloc, son titre avec ses boutons, à 0,7 seconde d’écart (connecter, écouter, puis le clavier à l’écran en dernier), pour qu’on lise les choix avant de toucher. Un toucher pendant l’animation affiche tout de suite l’écran entier. Elle ne se joue qu’une fois par lancement (pas au retour par le bouton retour), et pas du tout quand le système demande de réduire les animations.
 - **Carte de l’accord en paysage** : sur un téléphone couché, le nom de l’accord s’affiche en grand à gauche de la carte, sur toute sa hauteur, avec les notes et le type à sa droite (comme les autres possibilités), au lieu d’un petit nom au-dessus du tableau.
 
@@ -351,7 +363,8 @@ Première version numérotée. Elle regroupe tout ce qui a été développé dep
 - Application installable (PWA).
 - Déploiement automatique sur GitHub Pages à chaque mise à jour de la branche `main`.
 
-[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.1...HEAD
+[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.3.0...v1.4.0
