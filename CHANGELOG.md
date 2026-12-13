@@ -6,10 +6,11 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+## [1.7.0] — 2026-12-13
+
 ### Modifié
 
 - **Plus d’écran d’accueil à part** : l’accueil est désormais l’écran « Notes → Accord » lui-même, avant le choix d’une source. Il montre le logo et le nom de l’application, puis « Choisissez votre piano » et quatre ronds plus grands (Bluetooth, USB, Micro, et « Écran » pour jouer sur le clavier à l’écran ; sur deux lignes en portrait, sur une ligne en paysage) (« MIDI » en petit sous Bluetooth et USB, pour qu’on ne les confonde pas avec le Bluetooth audio ou un câble audio), sans les trois titres de partie : il tient sans défilement. Au lancement, le logo s’anime d’abord seul au milieu de l’écran, comme un écran de démarrage, puis glisse au milieu de la place au-dessus des ronds. Quand une source est choisie, on ne change pas de page : les gros ronds glissent en rapetissant jusqu’à leur place dans la ligne d’état, le titre s’efface vers le haut, le contour du rond « Écran » glisse vers le bas en s’élargissant jusqu’à devenir le cadre des touches, pendant que le clavier monte du bas et vient s’y loger ; le bouton retour fait l’inverse, les quatre ronds revenant ensemble. Le texte sous un rond (« Accès refusé »…) prend toute la largeur du rond, pour tenir sur une ligne.
-
 - **Problèmes des sources affichés d’une seule façon** : les quatre ronds de l’accueil restent toujours visibles, et un problème ne s’affiche plus qu’à deux endroits, la petite ligne sous le nom du rond et une fenêtre. La petite ligne dit le problème précis, en orange (« Non compatible », « Accès refusé », « Aucun micro », « Échec de connexion », « Liaison perdue »…). Une source qu’on ne peut pas utiliser depuis l’appli (navigateur non compatible, accès refusé, aucun micro, micro avec un câble USB branché) a un rond gris à l’icône éteinte ; un toucher explique pourquoi, avec « Réessayer » quand un nouvel essai peut marcher. Un échec qui vient d’arriver s’explique une fois tout seul dans la fenêtre, et un toucher sur le rond réessaie. Plus de rond orange sur l’accueil, ni de message sous les ronds ; sur l’écran Piano, l’orange reste pour un vrai problème en cours (liaison perdue, échec).
 - **« BÊTA » sous Micro** ; l’explication du mode (détection approximative, son de l’appli coupé, audio jamais envoyé) reste derrière le ⓘ du rond. Pendant son démarrage, le rond Micro palpite en couleur, comme le rond Bluetooth pendant la recherche, au lieu de passer au gris.
 - **Revenir aux grands ronds** : sur l’écran Piano, un bouton (quatre petits ronds) au bout de la ligne d’état ramène à l’accueil et à ses grands ronds, comme le bouton retour ; les sources restent connectées.
@@ -375,7 +376,8 @@ Première version numérotée. Elle regroupe tout ce qui a été développé dep
 - Application installable (PWA).
 - Déploiement automatique sur GitHub Pages à chaque mise à jour de la branche `main`.
 
-[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.6.1...HEAD
+[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/cestymour/piano-chord-finder/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/cestymour/piano-chord-finder/compare/v1.5.0...v1.5.1
