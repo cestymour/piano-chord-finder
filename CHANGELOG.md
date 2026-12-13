@@ -6,6 +6,8 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+## [1.8.0] — 2026-12-13
+
 ### Ajouté
 
 - **Soutenir le projet** : en bas des paramètres, un bouton « ♥ Soutenir le projet » ouvre une page de don PayPal. L’application reste gratuite.
@@ -392,7 +394,8 @@ Première version numérotée. Elle regroupe tout ce qui a été développé dep
 - Application installable (PWA).
 - Déploiement automatique sur GitHub Pages à chaque mise à jour de la branche `main`.
 
-[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.7.1...HEAD
+[Non publié]: https://github.com/cestymour/piano-chord-finder/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/cestymour/piano-chord-finder/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/cestymour/piano-chord-finder/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/cestymour/piano-chord-finder/compare/v1.6.0...v1.6.1
