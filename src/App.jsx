@@ -993,7 +993,7 @@ const APP_NAME = "Piano Chord Finder";
 // Police du titre (--font-display), attendue avant l'apparition de l'accueil
 const APP_TITLE_FONT = "Oswald";
 
-// Tracés de public/logo.svg (sans son fond carré ni son agrandissement de 1,15),
+// Tracés de public/logo.svg (sans son fond carré),
 // pour que le titre de l'accueil montre exactement le logo de l'appli.
 const LOGO_KEY = (x) => `M${x} 246h55.2v134q0 10 -10 10h-35.2q-10 0 -10 -10z`;
 const LOGO_BLACK_KEY = (x) => `M${x} 246h33v82q0 6 -6 6h-21q-6 0 -6 -6z`;
@@ -1002,27 +1002,27 @@ const LOGO_LIT_X = [108, 226.4, 344.8]; // Do, Mi, Sol
 const LOGO_BLACK_X = [148.7, 207.9, 326.3];
 // Animation du logo, en secondes. Do, Mi et Sol s'allument à LOGO_KEY_STEP d'écart ;
 // au même instant un trait part de la touche, et tous les traits vont à la même
-// vitesse. Le trait du Do (monte de 58, puis 120 vers la droite) et celui du Mi
-// (monte de 58) s'arrêtent au croisement au-dessus du Mi (256, 182) ; celui du Sol
-// (58 vers le haut, 120 vers la gauche) y continue et monte de 40 jusqu'au point,
-// qui apparaît à son arrivée. La vitesse est choisie pour que le Do et le Mi
-// arrivent ensemble au croisement : 178 / v = LOGO_KEY_STEP + 58 / v, d'où
-// v = 120 / LOGO_KEY_STEP (≈ 429 unités par seconde). Ils y arrivent à 1,48 pas,
-// avant que le Sol ne s'allume (2 pas) ; le Sol arrive au point à 3,82 pas.
-// Le pas est choisi pour que le logo s'anime en 0,65 s, de la première touche au point,
-// comme dans la première version de l'animation : 0,65 / 3,82 ≈ 0,17 s, soit
-// v ≈ 706 unités par seconde.
+// vitesse. Chaque trait part de sous le haut de sa touche (y = 252, la touche, dessinée
+// par-dessus, en cache le début), pour qu'aucun jour ne reste entre le trait et la touche.
+// Le trait du Do (monte de 70, puis 120 vers la droite) et celui du Mi (monte de 70)
+// s'arrêtent au croisement au-dessus du Mi (256, 182) ; celui du Sol (70 vers le haut,
+// 120 vers la gauche) y continue et monte de 40 jusqu'au point, qui apparaît à son
+// arrivée. La vitesse est choisie pour que le Do et le Mi arrivent ensemble au
+// croisement : 190 / v = LOGO_KEY_STEP + 70 / v, d'où v = 120 / LOGO_KEY_STEP
+// (≈ 706 unités par seconde). Ils y arrivent à 1,58 pas, avant que le Sol ne s'allume
+// (2 pas) ; le Sol arrive au point à 3,92 pas, soit environ 0,67 s de la première
+// touche au point.
 // Le Do s'allume dès que les touches blanches sont apparues (fondu de 0,2 s) : le
 // clavier éteint ne reste qu'un instant à l'écran.
 const LOGO_LIT_AT = 0.25;
 const LOGO_KEY_STEP = 0.17;
 const LOGO_SPEED = 120 / LOGO_KEY_STEP;
 const logoLitAt = (k) => LOGO_LIT_AT + k * LOGO_KEY_STEP;
-// La barre du logo (M136 240V182H376V240M256 240V142) en trois traits, un par touche
+// La barre du logo (M136 252V182H376V252M256 252V142) en trois traits, un par touche
 const LOGO_LINES = [
-  { d: "M136 240V182H256", length: 178, at: logoLitAt(0) },
-  { d: "M256 240V182", length: 58, at: logoLitAt(1) },
-  { d: "M376 240V182H256V142", length: 218, at: logoLitAt(2) },
+  { d: "M136 252V182H256", length: 190, at: logoLitAt(0) },
+  { d: "M256 252V182", length: 70, at: logoLitAt(1) },
+  { d: "M376 252V182H256V142", length: 230, at: logoLitAt(2) },
 ].map((line) => ({ ...line, duration: line.length / LOGO_SPEED }));
 const LOGO_DOT_AT = LOGO_LINES[2].at + LOGO_LINES[2].duration;
 
@@ -1053,13 +1053,7 @@ function AppTitle() {
             <path key={x} className="app-title__white" d={LOGO_KEY(x)} />
           ))}
         </g>
-        {/* Do, Mi, Sol : une touche blanche qui s'enfonce et s'allume */}
-        {LOGO_LIT_X.map((x, k) => (
-          <g key={x} className="app-title__press" style={{ "--at": logoLitAt(k) }}>
-            <path className="app-title__white" d={LOGO_KEY(x)} />
-            <path className="app-title__key" d={LOGO_KEY(x)} />
-          </g>
-        ))}
+        {/* Les traits et le point, sous les touches : chaque trait part de sous la sienne */}
         <g className="app-title__glow">
           {LOGO_LINES.map(({ d, at, duration }) => (
             <path key={d} className="app-title__bar" pathLength="1" d={d}
@@ -1067,6 +1061,13 @@ function AppTitle() {
           ))}
           <circle className="app-title__dot" cx="256" cy="120" r="26" style={{ "--at": LOGO_DOT_AT }} />
         </g>
+        {/* Do, Mi, Sol : une touche blanche qui s'enfonce et s'allume */}
+        {LOGO_LIT_X.map((x, k) => (
+          <g key={x} className="app-title__press" style={{ "--at": logoLitAt(k) }}>
+            <path className="app-title__white" d={LOGO_KEY(x)} />
+            <path className="app-title__key" d={LOGO_KEY(x)} />
+          </g>
+        ))}
         <g className="app-title__board">
           {LOGO_BLACK_X.map((x) => <path key={x} className="app-title__black" d={LOGO_BLACK_KEY(x)} />)}
         </g>

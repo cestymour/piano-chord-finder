@@ -13,10 +13,10 @@
     </filter>
   </defs>
   <rect width="512" height="512" fill="url(#bg)"/>
-  <g transform="translate(256 256) scale(1.15) translate(-256 -256)">
+  <g transform="translate(256 256) scale(1) translate(-256 -256)">
   
-  <path d="M136 240V182H376V240M256 240V142" fill="none" stroke="#3ef0e6" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" filter="url(#glow)" opacity="0.8" />
-  <path d="M136 240V182H376V240M256 240V142" fill="none" stroke="url(#lit)" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+  <path d="M136 252V182H376V252M256 252V142" fill="none" stroke="#3ef0e6" stroke-width="18" stroke-linejoin="round" stroke-linecap="round" filter="url(#glow)" opacity="0.8" />
+  <path d="M136 252V182H376V252M256 252V142" fill="none" stroke="url(#lit)" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="256" cy="120" r="30" fill="#3ef0e6" filter="url(#glow)" opacity="0.8"/>
   <circle cx="256" cy="120" r="26" fill="url(#lit)"/>
   
