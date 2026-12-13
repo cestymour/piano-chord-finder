@@ -2176,7 +2176,12 @@ function SelectionGrid({ className, selected, children, ...rest }) {
       const button = box.querySelector('[aria-pressed="true"]');
       // Contenu d'un <details> replié : les navigateurs récents le cachent sans
       // lui retirer sa taille, d'où checkVisibility (offsetWidth sinon)
-      const visible = button && (button.checkVisibility ? button.checkVisibility() : button.offsetWidth > 0);
+      // Pendant le pliage ou le dépliage en accordéon, le contenu est encore
+      // affiché mais rogné : caché dès le pliage, montré au bout du dépliage
+      const details = button?.closest("details");
+      const visible = button && (button.checkVisibility ? button.checkVisibility() : button.offsetWidth > 0)
+        && (!details || (details.open
+          && details.getBoundingClientRect().bottom >= button.getBoundingClientRect().bottom - 1));
       if (!visible) {
         thumb.classList.remove("selection-grid__thumb--on");
         shownRef.current = false;
@@ -2218,9 +2223,13 @@ function SelectionGrid({ className, selected, children, ...rest }) {
     // <details> ouvert ou fermé (toggle ne remonte pas : écouté en capture)
     const onToggle = () => place(false);
     box.addEventListener("toggle", onToggle, true);
+    // Fin du dépliage en accordéon (transition du ::details-content)
+    const onTransitionEnd = (e) => { if (e.target.tagName === "DETAILS") place(false); };
+    box.addEventListener("transitionend", onTransitionEnd);
     return () => {
       observer.disconnect();
       box.removeEventListener("toggle", onToggle, true);
+      box.removeEventListener("transitionend", onTransitionEnd);
     };
   }, [selected]);
 
@@ -2234,6 +2243,36 @@ function SelectionGrid({ className, selected, children, ...rest }) {
 
 const ALTERED_SUFFIXES = new Set(ALTERED_ROWS.flatMap((row) => row.cells).filter((cell) => cell !== null));
 
+// Fait défiler la zone des types juste assez pour montrer la grille des altérés
+// dépliée : son bas si elle tient entière, sinon son titre en haut de la zone.
+// La grille se déplie en accordéon (CSS) : la zone la suit image par image,
+// le bas de la grille restant collé au bas de l'écran pendant qu'elle grandit.
+const ALTERED_UNFOLD_MS = 450; // un peu plus que la transition CSS (0.3 s)
+
+function revealAltered(details) {
+  const box = details.closest(".explorer__scroll");
+  if (!box) return;
+  const margin = 8;
+  // Position dans le contenu de la zone, indépendante du défilement
+  const offset = (y) => y - box.getBoundingClientRect().top - box.clientTop + box.scrollTop;
+  // Bas final : le contenu replié garde sa taille, seul son conteneur est rogné
+  const last = details.lastElementChild;
+  const top = offset(details.getBoundingClientRect().top) - margin;
+  const bottom = offset((last ?? details).getBoundingClientRect().bottom) + margin;
+  const start = box.scrollTop;
+  const target = bottom - top <= box.clientHeight
+    ? Math.max(start, bottom - box.clientHeight)
+    : Math.max(start, top);
+  if (target - start < 1) return;
+  const startedAt = performance.now();
+  const step = (now) => {
+    // Le navigateur borne scrollTop à la hauteur déjà dépliée
+    box.scrollTop = target;
+    if (box.scrollTop < target - 1 && now - startedAt < ALTERED_UNFOLD_MS) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 function ChordExplorer({ rootPc, template, onRootChange, onSuffixChange }) {
   const { t, rootName, chordTypeName, pcNote } = useI18n();
   const suffix = template.suffix;
@@ -2241,6 +2280,8 @@ function ChordExplorer({ rootPc, template, onRootChange, onSuffixChange }) {
   const [alteredOpen, setAlteredOpen] = useState(() => ALTERED_SUFFIXES.has(suffix));
   // Sur ordinateur, la grille des altérés est toujours dépliée, à droite de l'autre
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  // Dépliage venu d'un clic sur le titre (pas de l'ouverture d'emblée)
+  const alteredClickedRef = useRef(false);
 
   const typeButton = (tplSuffix) => (
     <button
@@ -2309,9 +2350,22 @@ function ChordExplorer({ rootPc, template, onRootChange, onSuffixChange }) {
         <details
           className="explorer-altered"
           open={isDesktop || alteredOpen}
-          onToggle={(e) => { if (!isDesktop) setAlteredOpen(e.currentTarget.open); }}
+          onToggle={(e) => {
+            if (isDesktop) return;
+            const details = e.currentTarget;
+            setAlteredOpen(details.open);
+            // Dépliée par l'utilisateur : la faire défiler en vue, sinon elle
+            // apparaît sous le bord de l'écran sans qu'on s'en rende compte
+            if (details.open && alteredClickedRef.current) revealAltered(details);
+            alteredClickedRef.current = false;
+          }}
         >
-          <summary className="explorer-altered__summary">{t("explorer.altered")}</summary>
+          <summary
+            className="explorer-altered__summary"
+            onClick={() => { alteredClickedRef.current = true; }}
+          >
+            {t("explorer.altered")}
+          </summary>
           <div className="explorer-grid-title" aria-hidden="true">{t("explorer.altered")}</div>
           {matrix(ALTERED_COLUMNS, ALTERED_ROWS, t("explorer.altered"))}
         </details>

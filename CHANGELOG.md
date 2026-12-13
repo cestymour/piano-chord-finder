@@ -6,6 +6,10 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+### Modifié
+
+- **Dictionnaire** : le bouton « Altérés », qui déplie les accords altérés, a maintenant un cadre, pour qu’on voie que c’est un bouton. Quand on le touche, la grille se déplie en accordéon (et se replie de même), et la liste la suit en défilant pour la montrer en entier.
+
 ## [1.7.1] — 2026-12-13
 
 ### Modifié

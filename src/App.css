@@ -2776,6 +2776,25 @@
 .explorer-altered {
   padding-top: 6px;
   border-top: 1px solid var(--border-subtle);
+  /* dépliage en accordéon : la hauteur glisse de 0 à auto (navigateurs
+     récents ; ailleurs elle s'ouvre d'un coup) */
+  interpolate-size: allow-keywords;
+}
+
+.explorer-altered::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition: block-size 0.3s ease, content-visibility 0.3s allow-discrete;
+}
+
+.explorer-altered[open]::details-content {
+  block-size: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explorer-altered::details-content {
+    transition: none;
+  }
 }
 
 .explorer-altered__summary {
@@ -2788,10 +2807,21 @@
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--txt-dim);
-  padding: 4px 2px;
+  color: var(--txt-secondary);
+  /* cadre pour qu'on comprenne que c'est un bouton */
+  width: fit-content;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius-sm);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.explorer-altered__summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .explorer-altered__summary::-webkit-details-marker {
@@ -2811,10 +2841,12 @@
 @media (hover: hover) {
   .explorer-altered__summary:hover {
     color: var(--txt-primary);
+    border-color: var(--accent);
   }
 }
 
-.explorer-altered[open] .explorer-matrix {
+/* sans [open] : la marge ne doit pas sauter au début du repliage */
+.explorer-altered .explorer-matrix {
   margin-top: 4px;
 }
 
