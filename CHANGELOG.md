@@ -6,8 +6,13 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+### Ajouté
+
+- **Soutenir le projet** : en bas des paramètres, un bouton « ♥ Soutenir le projet » ouvre une page de don PayPal. L’application reste gratuite.
+
 ### Modifié
 
+- **Paramètres plus compacts** : les réglages sont un peu plus resserrés, l’anneau de couleur est plus petit et le titre « Langue » disparaît (les drapeaux suffisent). Sur un téléphone couché, la fenêtre s’élargit et se partage en deux colonnes séparées par un trait (langue, son, thème et couleur à gauche ; réglages musicaux et bas de page à droite), si bien qu’elle tient presque toujours sans défiler. Quand la couleur par défaut est choisie, « Par défaut » s’encadre de couleur au lieu d’être tout grisé.
 - **Dictionnaire** : le bouton « Altérés », qui déplie les accords altérés, a maintenant un cadre, pour qu’on voie que c’est un bouton. Quand on le touche, la grille se déplie en accordéon (et se replie de même), et la liste la suit en défilant pour la montrer en entier.
 
 ## [1.7.1] — 2026-12-13

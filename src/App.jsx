@@ -2626,6 +2626,16 @@ const APP_AUTHOR = "cestymour";
 const APP_REPOSITORY = "https://github.com/cestymour/piano-chord-finder";
 // Échantillons du son de piano (public/piano/), cités dans l'ⓘ du réglage « Son »
 const PIANO_SAMPLES_URL = "https://archive.org/details/SalamanderGrandPianoV3";
+// Lien de don PayPal (pied des paramètres)
+const DONATE_URL = "https://www.paypal.com/donate/?hosted_button_id=R48PFXAXXDVAJ";
+
+function HeartIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4.5 6 4.1c2.1-.2 3.9.9 6 3.1 2.1-2.2 3.9-3.3 6-3.1 3.7.4 5.6 4.3 4 7.6C19.5 16.4 12 21 12 21z" />
+    </svg>
+  );
+}
 
 function GitHubIcon() {
   return (
@@ -2847,148 +2857,165 @@ function SettingsDialog({
           <button className="settings__close" onClick={onClose} aria-label={t("settings.close")}>✕</button>
         </div>
 
-        <div className="settings__row">
-          <span className="settings__label" id="settings-language">{t("settings.language")}</span>
-          <PillSwitch
-            variant="flags"
-            columns={4}
-            labelledBy="settings-language"
-            options={LANGUAGES.map((lang) => ({
-              value: lang.code,
-              lang: lang.code,
-              label: lang.name,
-              content: <span className="settings__flag" aria-hidden="true">{FLAGS[lang.code]}</span>,
-            }))}
-            value={language}
-            onChange={onLanguageChange}
-          />
-        </div>
+        {/* Deux groupes : l’un sous l’autre, côte à côte sur un téléphone couché */}
+        <div className="settings__group settings__group--general">
+          <div className="settings__row">
+            {/* Pas de libellé visible : les drapeaux suffisent (nom lu par les lecteurs d'écran) */}
+            <PillSwitch
+              variant="flags"
+              columns={4}
+              label={t("settings.language")}
+              options={LANGUAGES.map((lang) => ({
+                value: lang.code,
+                lang: lang.code,
+                label: lang.name,
+                content: <span className="settings__flag" aria-hidden="true">{FLAGS[lang.code]}</span>,
+              }))}
+              value={language}
+              onChange={onLanguageChange}
+            />
+          </div>
 
-        {/* Son et thème sur une ligne, sans libellé : leurs icônes suffisent */}
-        <div className="settings__row settings__row--inline">
-          <span className="settings__label-group">
-            {/* Son coupé / activé : haut-parleur barré ou haut-parleur qui sonne */}
+          {/* Son et thème sur une ligne, sans libellé : leurs icônes suffisent */}
+          <div className="settings__row settings__row--inline">
+            <span className="settings__label-group">
+              {/* Son coupé / activé : haut-parleur barré ou haut-parleur qui sonne */}
+              <PillSwitch
+                variant="icons"
+                label={t("settings.sound")}
+                options={SOUND_OPTIONS.map(({ value, icon, labelKey }) => ({ value, content: icon, label: t(labelKey) }))}
+                value={sound}
+                onChange={onSoundChange}
+              />
+              {/* Crédit des échantillons de piano (licence CC-BY) */}
+              <PopupInfoButton title={t("settings.sound")}>
+                {t("settings.soundHint")}{" "}
+                <a href={PIANO_SAMPLES_URL} target="_blank" rel="noopener noreferrer">
+                  Salamander Grand Piano V3
+                </a>
+              </PopupInfoButton>
+            </span>
             <PillSwitch
               variant="icons"
-              label={t("settings.sound")}
-              options={SOUND_OPTIONS.map(({ value, icon, labelKey }) => ({ value, content: icon, label: t(labelKey) }))}
-              value={sound}
-              onChange={onSoundChange}
+              label={t("settings.theme")}
+              options={THEME_OPTIONS.map(({ value, icon, labelKey }) => ({ value, content: icon, label: t(labelKey) }))}
+              value={theme}
+              onChange={onThemeChange}
             />
-            {/* Crédit des échantillons de piano (licence CC-BY) */}
-            <PopupInfoButton title={t("settings.sound")}>
-              {t("settings.soundHint")}{" "}
-              <a href={PIANO_SAMPLES_URL} target="_blank" rel="noopener noreferrer">
-                Salamander Grand Piano V3
-              </a>
-            </PopupInfoButton>
-          </span>
-          <PillSwitch
-            variant="icons"
-            label={t("settings.theme")}
-            options={THEME_OPTIONS.map(({ value, icon, labelKey }) => ({ value, content: icon, label: t(labelKey) }))}
-            value={theme}
-            onChange={onThemeChange}
-          />
+          </div>
+
+          <div className="settings__row settings__row--inline">
+            <div className="settings__accent-side">
+              <span className="settings__label" id="settings-accent">{t("settings.accent")}</span>
+              {/* Retour au turquoise d'origine (couleur du logo) */}
+              <button
+                type="button"
+                className="settings__reset"
+                onClick={() => onAccentHueChange(DEFAULT_ACCENT_HUE)}
+                disabled={accentHue === DEFAULT_ACCENT_HUE}
+              >
+                <span
+                  className="settings__reset-swatch"
+                  style={{ background: accentColor(DEFAULT_ACCENT_HUE, "dark") }}
+                  aria-hidden="true"
+                />
+                {t("settings.accentReset")}
+              </button>
+            </div>
+            <HueRing hue={accentHue} onChange={onAccentHueChange} label={t("settings.accent")} />
+          </div>
         </div>
 
-        <div className="settings__row settings__row--inline">
-          <div className="settings__accent-side">
-            <span className="settings__label" id="settings-accent">{t("settings.accent")}</span>
-            {/* Retour au turquoise d'origine (couleur du logo) */}
-            <button
-              type="button"
-              className="settings__reset"
-              onClick={() => onAccentHueChange(DEFAULT_ACCENT_HUE)}
-              disabled={accentHue === DEFAULT_ACCENT_HUE}
-            >
-              <span
-                className="settings__reset-swatch"
-                style={{ background: accentColor(DEFAULT_ACCENT_HUE, "dark") }}
-                aria-hidden="true"
+        <div className="settings__group settings__group--music">
+          <div className="settings__row">
+            <div className="settings__row--inline">
+              <span className="settings__label-group">
+                <span className="settings__label" id="settings-accidentals">{t("settings.accidentals")}</span>
+                {/* ♭/♯ : noms fixes et notes simplifiées ; ♯ / ♭ : orthographe théorique */}
+                <PopupInfoButton title={t("settings.accidentals")}>{t("settings.accidentalsHint")}</PopupInfoButton>
+              </span>
+              <PillSwitch
+                variant="symbols"
+                labelledBy="settings-accidentals"
+                options={ACCIDENTAL_OPTIONS.map((opt) => ({
+                  value: opt.value,
+                  label: t(opt.labelKey),
+                  content: (
+                    <span className={`settings__symbol${opt.wide ? " settings__symbol--small" : ""}`} aria-hidden="true">
+                      {/* Le ♭ de la police de secours est dessiné plus petit que le ♯ : agrandi */}
+                      {opt.symbol.split(/(♭)/).map((part, i) =>
+                        part === "♭" ? <span key={i} className="settings__flat">♭</span> : part
+                      )}
+                    </span>
+                  ),
+                }))}
+                value={accidentals}
+                onChange={onAccidentalsChange}
               />
-              {t("settings.accentReset")}
-            </button>
+            </div>
           </div>
-          <HueRing hue={accentHue} onChange={onAccentHueChange} label={t("settings.accent")} />
-        </div>
 
-        <div className="settings__row">
-          <div className="settings__row--inline">
-            <span className="settings__label-group">
-              <span className="settings__label" id="settings-accidentals">{t("settings.accidentals")}</span>
-              {/* ♭/♯ : noms fixes et notes simplifiées ; ♯ / ♭ : orthographe théorique */}
-              <PopupInfoButton title={t("settings.accidentals")}>{t("settings.accidentalsHint")}</PopupInfoButton>
-            </span>
-            <PillSwitch
-              variant="symbols"
-              labelledBy="settings-accidentals"
-              options={ACCIDENTAL_OPTIONS.map((opt) => ({
-                value: opt.value,
-                label: t(opt.labelKey),
-                content: (
-                  <span className={`settings__symbol${opt.wide ? " settings__symbol--small" : ""}`} aria-hidden="true">
-                    {/* Le ♭ de la police de secours est dessiné plus petit que le ♯ : agrandi */}
-                    {opt.symbol.split(/(♭)/).map((part, i) =>
-                      part === "♭" ? <span key={i} className="settings__flat">♭</span> : part
-                    )}
-                  </span>
-                ),
-              }))}
-              value={accidentals}
-              onChange={onAccidentalsChange}
-            />
+          <div className="settings__row">
+            <div className="settings__row--inline">
+              <span className="settings__label-group">
+                <span className="settings__label" id="settings-roman">{t("settings.romanNotation")}</span>
+                <PopupInfoButton title={t("settings.romanNotation")}>{t("settings.romanNotationHint")}</PopupInfoButton>
+              </span>
+              <PillSwitch
+                labelledBy="settings-roman"
+                options={ROMAN_NOTATION_OPTIONS.map(({ value, labelKey }) => ({ value, content: t(labelKey) }))}
+                value={romanNotation}
+                onChange={onRomanNotationChange}
+              />
+            </div>
           </div>
-        </div>
 
-        <div className="settings__row">
-          <div className="settings__row--inline">
-            <span className="settings__label-group">
-              <span className="settings__label" id="settings-roman">{t("settings.romanNotation")}</span>
-              <PopupInfoButton title={t("settings.romanNotation")}>{t("settings.romanNotationHint")}</PopupInfoButton>
-            </span>
-            <PillSwitch
-              labelledBy="settings-roman"
-              options={ROMAN_NOTATION_OPTIONS.map(({ value, labelKey }) => ({ value, content: t(labelKey) }))}
-              value={romanNotation}
-              onChange={onRomanNotationChange}
-            />
-          </div>
-        </div>
-
-        <div className="settings__row">
-          <div className="settings__row--inline">
-            <span className="settings__label-group">
-              <span className="settings__label" id="settings-incomplete">{t("settings.incomplete")}</span>
-              <PopupInfoButton title={t("settings.incomplete")}>{t("settings.incompleteHint")}</PopupInfoButton>
-            </span>
-            <Switch
-              checked={incomplete === "on"}
-              onChange={(on) => onIncompleteChange(on ? "on" : "off")}
-              labelledBy="settings-incomplete"
-            />
+          <div className="settings__row">
+            <div className="settings__row--inline">
+              <span className="settings__label-group">
+                <span className="settings__label" id="settings-incomplete">{t("settings.incomplete")}</span>
+                <PopupInfoButton title={t("settings.incomplete")}>{t("settings.incompleteHint")}</PopupInfoButton>
+              </span>
+              <Switch
+                checked={incomplete === "on"}
+                onChange={(on) => onIncompleteChange(on ? "on" : "off")}
+                labelledBy="settings-incomplete"
+              />
+            </div>
           </div>
         </div>
 
         <footer className="settings__footer">
-          <div className="settings__app">
-            Piano Chord Finder <span className="settings__version">{t("settings.version")} {APP_VERSION}</span>
-          </div>
-          <div className="settings__credits">
-            <a
-              className="settings__author"
-              href={APP_REPOSITORY}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={t("settings.source")}
-            >
-              <GitHubIcon />
-              {APP_AUTHOR}
-            </a>
-            <span aria-hidden="true">·</span>
-            <a href={`${APP_REPOSITORY}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">
-              {t("settings.license")}
-            </a>
+          <a
+            className="settings__donate"
+            href={DONATE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={t("settings.donateHint")}
+          >
+            <HeartIcon />
+            {t("settings.donate")}
+          </a>
+          <div className="settings__about">
+            <div className="settings__app">
+              Piano Chord Finder <span className="settings__version">{t("settings.version")} {APP_VERSION}</span>
+            </div>
+            <div className="settings__credits">
+              <a
+                className="settings__author"
+                href={APP_REPOSITORY}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={t("settings.source")}
+              >
+                <GitHubIcon />
+                {APP_AUTHOR}
+              </a>
+              <span aria-hidden="true">·</span>
+              <a href={`${APP_REPOSITORY}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">
+                {t("settings.license")}
+              </a>
+            </div>
           </div>
         </footer>
       </div>

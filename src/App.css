@@ -2110,8 +2110,16 @@
 .settings__content {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 18px;
   padding: 20px;
+}
+
+/* Réglages généraux (langue, son, thème, couleur) puis musicaux : l'un sous l'autre,
+   côte à côte sur un téléphone couché (voir plus bas) */
+.settings__group {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .settings__header {
@@ -2386,8 +2394,10 @@
   border-radius: 50%;
 }
 
+/* Couleur par défaut déjà choisie : cadre en couleur (choisi), texte grisé (rien à cliquer) */
 .settings__reset:disabled {
-  opacity: 0.45;
+  color: var(--txt-dim);
+  border-color: var(--sel-border);
   cursor: default;
 }
 
@@ -2404,8 +2414,8 @@
    --hue-x / --hue-y (posés par HueRing) placent le point sur l'anneau.
    ───────────────────────────────────────────── */
 .hue-ring {
-  --ring-size: 104px;
-  --ring-width: 16px;
+  --ring-size: 80px;
+  --ring-width: 14px;
   position: relative;
   flex-shrink: 0;
   width: var(--ring-size);
@@ -2433,7 +2443,7 @@
 /* Au centre, la couleur choisie */
 .hue-ring__preview {
   position: absolute;
-  inset: calc(var(--ring-width) + 12px);
+  inset: calc(var(--ring-width) + 9px);
   border-radius: 50%;
   background: var(--accent-bright);
   box-shadow: var(--accent-glow);
@@ -2453,19 +2463,56 @@
   pointer-events: none;
 }
 
-/* Pied : séparé par un trait, version puis auteur et licence */
+/* Pied : séparé par un trait, centré : bouton de don, puis version, auteur et licence */
 .settings__footer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding-top: 16px;
+  gap: 10px;
+  padding-top: 14px;
   border-top: 1px solid var(--border-mid);
   font-family: var(--font-mono);
   font-size: 0.62rem;
   letter-spacing: 0.06em;
   color: var(--txt-dim);
   text-align: center;
+}
+
+.settings__about {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Lien de don : bouton discret au contour d'accent, comme les ronds de l'accueil */
+.settings__donate {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  letter-spacing: normal;
+  color: var(--txt-primary);
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.settings__donate svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+}
+
+@media (hover: hover) {
+  .settings__donate:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 }
 
 .settings__app {
@@ -2506,6 +2553,57 @@
 @media (hover: hover) {
   .settings__credits a:hover {
     color: var(--accent);
+  }
+}
+
+/* Téléphone couché : fenêtre plus large, deux colonnes (réglages généraux à gauche,
+   réglages musicaux puis pied à droite), pour tenir presque sans défilement */
+@media (orientation: landscape) and (max-height: 560px) {
+  .settings {
+    width: min(700px, calc(100vw - 32px));
+  }
+
+  .settings__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 28px;
+    row-gap: 12px;
+    padding: 14px 20px 16px;
+  }
+
+  .settings__header {
+    grid-column: 1 / -1;
+  }
+
+  /* Trait vertical entre les deux colonnes, au milieu de l'écart */
+  .settings__content::before {
+    content: "";
+    grid-column: 2;
+    grid-row: 2 / 4;
+    justify-self: start;
+    margin-left: -14px; /* moitié de column-gap */
+    border-left: 1px solid var(--border-mid);
+  }
+
+  .settings__group {
+    gap: 12px;
+  }
+
+  .settings__group--general {
+    grid-column: 1;
+    grid-row: 2 / 4;
+  }
+
+  .settings__group--music {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .settings__footer {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: end;
   }
 }
 

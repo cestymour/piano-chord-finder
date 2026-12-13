@@ -212,6 +212,8 @@ export const MESSAGES = {
     "settings.license": "Licence MIT",
     "settings.soundHint": "Le son est celui d'un vrai piano à queue enregistré par Alexander Holm, sous licence CC-BY 3.0 :",
     "settings.source": "Code source sur GitHub",
+    "settings.donate": "Soutenir le projet",
+    "settings.donateHint": "Faire un don sur PayPal",
   },
 
   en: {
@@ -369,6 +371,8 @@ export const MESSAGES = {
     "settings.license": "MIT License",
     "settings.soundHint": "The sound is a real grand piano recorded by Alexander Holm, licensed CC-BY 3.0:",
     "settings.source": "Source code on GitHub",
+    "settings.donate": "Support the project",
+    "settings.donateHint": "Donate with PayPal",
   },
 
   de: {
@@ -526,6 +530,8 @@ export const MESSAGES = {
     "settings.license": "MIT-Lizenz",
     "settings.soundHint": "Der Klang stammt von einem echten Flügel, aufgenommen von Alexander Holm, Lizenz CC-BY 3.0:",
     "settings.source": "Quellcode auf GitHub",
+    "settings.donate": "Projekt unterstützen",
+    "settings.donateHint": "Mit PayPal spenden",
   },
 
   es: {
@@ -683,6 +689,8 @@ export const MESSAGES = {
     "settings.license": "Licencia MIT",
     "settings.soundHint": "El sonido es el de un piano de cola real grabado por Alexander Holm, con licencia CC-BY 3.0:",
     "settings.source": "Código fuente en GitHub",
+    "settings.donate": "Apoyar el proyecto",
+    "settings.donateHint": "Donar con PayPal",
   },
 
   pt: {
@@ -840,6 +848,8 @@ export const MESSAGES = {
     "settings.license": "Licença MIT",
     "settings.soundHint": "O som é o de um piano de cauda real gravado por Alexander Holm, com licença CC-BY 3.0:",
     "settings.source": "Código-fonte no GitHub",
+    "settings.donate": "Apoiar o projeto",
+    "settings.donateHint": "Doar com PayPal",
   },
 
   zh: {
@@ -997,6 +1007,8 @@ export const MESSAGES = {
     "settings.license": "MIT 许可证",
     "settings.soundHint": "声音来自 Alexander Holm 录制的真实三角钢琴，采用 CC-BY 3.0 许可：",
     "settings.source": "GitHub 上的源代码",
+    "settings.donate": "支持本项目",
+    "settings.donateHint": "通过 PayPal 捐赠",
   },
 
   ja: {
@@ -1154,6 +1166,8 @@ export const MESSAGES = {
     "settings.license": "MIT ライセンス",
     "settings.soundHint": "サウンドは Alexander Holm が録音した本物のグランドピアノで、CC-BY 3.0 ライセンスです：",
     "settings.source": "GitHub のソースコード",
+    "settings.donate": "プロジェクトを支援",
+    "settings.donateHint": "PayPal で寄付する",
   },
 
   ko: {
@@ -1311,6 +1325,8 @@ export const MESSAGES = {
     "settings.license": "MIT 라이선스",
     "settings.soundHint": "소리는 Alexander Holm이 녹음한 실제 그랜드 피아노이며, CC-BY 3.0 라이선스입니다:",
     "settings.source": "GitHub 소스 코드",
+    "settings.donate": "프로젝트 후원하기",
+    "settings.donateHint": "PayPal로 후원하기",
   },
 };
 
