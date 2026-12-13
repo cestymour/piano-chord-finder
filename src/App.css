@@ -111,6 +111,7 @@
      --mini-white:       #c9ced8;
      --mini-white-hover: #e8eaf0;
      --mini-black:       var(--bg-deep);
+     --mini-white-edge:  transparent;
 
      /* Typography */
      --font-display:   'Oswald', sans-serif;
@@ -212,6 +213,8 @@
      --mini-white:       #ffffff;
      --mini-white-hover: #ffffff;
      --mini-black:       #1d222a;
+     /* Contour des petites touches blanches : sinon blanc sur le rond blanc */
+     --mini-white-edge:  var(--vk-white-border);
    }
 
    /* ─────────────────────────────────────────────
@@ -1805,6 +1808,10 @@
   flex-direction: column;
   align-items: center;
   gap: 14px;
+  /* Sur un calque, toujours : leur apparition (intro-pop) les y met, et un calque
+     n'arrondit pas les positions au pixel comme le dessin normal. Sans calque fixe,
+     la fin de l'animation décalait les ronds de 1 px */
+  will-change: opacity, scale;
 }
 
 .welcome .bt-connect-row {
@@ -1888,6 +1895,14 @@
 .app-title__line { font-size: 1.3em; letter-spacing: 0.02em; }
 .app-title__finder { font-weight: 600; }
 
+/* Même raison que .welcome__choices : les mots restent sur le calque de leur
+   apparition (intro-rise), rien ne bouge de 1 px à sa fin */
+.app-title__piano,
+.app-title__chord,
+.app-title__finder {
+  will-change: opacity, translate;
+}
+
 .app-title__logo {
   height: 2.5em;
   flex-shrink: 0;
@@ -1934,18 +1949,18 @@
 
 .welcome--intro .app-title__board,
 .welcome--intro .app-title__press .app-title__white {
-  animation: fade-in 0.2s ease both;
+  animation: fade-in 0.2s ease backwards;
 }
 
 /* La touche s'enfonce (translate, en unités du dessin) puis remonte, allumée : elle
    s'allume à --at (logoLitAt, App.jsx), au fond de sa course */
 .welcome--intro .app-title__press {
-  animation: intro-press 0.3s ease-in-out both;
+  animation: intro-press 0.3s ease-in-out backwards;
   animation-delay: calc(var(--at) * 1s - 0.05s);
 }
 
 .welcome--intro .app-title__key {
-  animation: intro-key 0.18s ease-out both;
+  animation: intro-key 0.18s ease-out backwards;
   animation-delay: calc(var(--at) * 1s);
 }
 
@@ -1953,7 +1968,7 @@
    d'où le tracé linéaire */
 .welcome--intro .app-title__bar {
   stroke-dasharray: 1;
-  animation: intro-draw linear both;
+  animation: intro-draw linear backwards;
   animation-duration: calc(var(--duration) * 1s);
   animation-delay: calc(var(--at) * 1s);
 }
@@ -1962,7 +1977,7 @@
 .welcome--intro .app-title__dot {
   transform-box: fill-box;
   transform-origin: 50% 50%;
-  animation: intro-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: intro-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
   animation-delay: calc(var(--at) * 1s);
 }
 
@@ -1971,13 +1986,13 @@
 .welcome--intro .app-title__piano,
 .welcome--intro .app-title__chord,
 .welcome--intro .app-title__finder {
-  animation: intro-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: intro-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   animation-delay: calc(var(--at) * 1s);
 }
 
 /* Les choix arrivent d'un bloc, consigne et ronds ensemble */
 .welcome--intro .welcome__choices {
-  animation: intro-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: intro-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
   animation-delay: calc(var(--intro-start) + var(--block) * var(--intro-block));
 }
 
@@ -3808,7 +3823,13 @@
   overflow: hidden;
 }
 
-.mini-keys__white { fill: var(--mini-white); transition: fill 0.2s; }
+.mini-keys__white {
+  fill: var(--mini-white);
+  stroke: var(--mini-white-edge);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  transition: fill 0.2s;
+}
 .mini-keys__black { fill: var(--mini-black); }
 /* Do, Mi, Sol allumés : même couleur que les touches enfoncées du clavier virtuel */
 .mini-keys__white--lit { fill: var(--accent-bright); }
