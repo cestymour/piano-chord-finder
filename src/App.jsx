@@ -3,6 +3,7 @@ import { createPortal, flushSync } from "react-dom";
 import './App.css';
 import useBluetoothMIDI from "./useBluetoothMIDI";
 import useMicrophone, { MIC_DEFAULT_ENGINE } from "./useMicrophone";
+import useWakeLock from "./useWakeLock";
 import { DEV_TOOLS } from "./devTools.js";
 import { createSimRecording, saveSimFile, simFileBase } from "./simRecorder";
 import { dispatchMidiMessage } from "./midiMessages";
@@ -3039,6 +3040,9 @@ export default function ChordIdentifier() {
   //   (elles sonnent encore, donc elles comptent pour l'accord)
   // Chaque source a sa pédale, et une source coupée ne relâche que ses propres notes.
   const [pianoSources, setPianoSources] = useState(() => new Map());
+
+  // Écran toujours allumé tant que l'appli est affichée.
+  useWakeLock();
 
   const updateSource = useCallback((source, update) => {
     setPianoSources(prev => {

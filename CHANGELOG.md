@@ -9,6 +9,7 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 ### Ajouté
 
 - **Soutenir le projet** : en bas des paramètres, un bouton « ♥ Soutenir le projet » ouvre une page de don PayPal. L’application reste gratuite.
+- **Écran toujours allumé** : tant que l’application est affichée, le téléphone ne se met plus en veille (on joue sans toucher l’écran). Dès qu’on passe à une autre application ou qu’on verrouille le téléphone, la mise en veille habituelle reprend.
 
 ### Modifié
 
