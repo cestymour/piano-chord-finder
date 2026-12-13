@@ -1086,19 +1086,46 @@ function AppTitle() {
 // (point apparu, LOGO_DOT_AT, puis son rebond de 0,4 s)
 const SPLASH_END_MS = Math.round((LOGO_DOT_AT + 0.4) * 1000);
 
+let viewTransitionCount = 0;
+
+/**
+ * Rayon du rond « Écran », point de départ (ou d'arrivée) de son contour quand il
+ * devient le cadre du clavier (keyframes vt-morph-radius). Posé en variable CSS sur
+ * <html>, dont héritent les pseudo-éléments de la transition. Rien si le rond n'est
+ * pas affiché.
+ */
+function measureScreenRound(root) {
+  const width = document.querySelector(".screen-btn")?.getBoundingClientRect().width;
+  if (width) root.style.setProperty("--vt-round-r", `${width / 2}px`);
+}
+
 /**
  * Applique `update` (des changements d'état React) dans une transition de vue du
  * navigateur : les éléments qui portent le même view-transition-name avant et après
  * (les ronds des sources, le clavier, le titre) glissent d'une place à l'autre au lieu
  * de sauter. Sans l'API, ou avec « animations réduites », le changement est immédiat.
+ * `kind` est posé sur <html data-vt> le temps de la transition, pour les règles CSS
+ * propres à ces transitions (le rond « Écran » qui devient le cadre du clavier).
  */
-function withViewTransition(update) {
+function withViewTransition(update, kind) {
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   if (!document.startViewTransition || reduce) {
     update();
     return;
   }
-  document.startViewTransition(() => flushSync(update));
+  const root = document.documentElement;
+  const id = ++viewTransitionCount;
+  if (kind) root.dataset.vt = kind;
+  else delete root.dataset.vt;
+  // Le rond « Écran » est mesuré avant (il part) ou après (il revient) le changement
+  measureScreenRound(root);
+  const transition = document.startViewTransition(() => {
+    flushSync(update);
+    measureScreenRound(root);
+  });
+  transition.finished.finally(() => {
+    if (id === viewTransitionCount) delete root.dataset.vt;
+  });
 }
 
 /**
@@ -1602,35 +1629,39 @@ function VirtualKeyboard({ activeNotes, onKeyClick, scrollToNotes, noteLabels, t
   return (
     <div className={`virtual-kb${className ? ` ${className}` : ""}`}>
       <div className="virtual-kb__toolbar">{toolbar}</div>
-      {/* data-popup-keep : jouer la tonique ne referme pas le choix de la tonalité */}
-      <div className="virtual-kb__scroller" ref={scrollerRef} data-popup-keep="">
-        <div
-          className="virtual-kb__keys"
-          aria-hidden={interactive ? undefined : true}
-          style={{ "--vk-white-keys": VK_WHITE_NOTES.length }}
-        >
-          {VK_WHITE_NOTES.map((n) => {
-            const { isDown, props } = keyProps(n, "white");
-            return (
-              <KeyTag key={n} {...props} style={{ width: `${VK_WHITE_WIDTH}%` }}>
-                {(n % 12 === 0 || isDown) && (
-                  <span className="vk-key__label">
-                    {whiteKeyLabel(n, isDown)}
-                  </span>
-                )}
-              </KeyTag>
-            );
-          })}
-          {VK_BLACK_NOTES.map((n) => {
-            const { props } = keyProps(n, "black");
-            return (
-              <KeyTag
-                key={n}
-                {...props}
-                style={{ left: `${VK_KEY_SPANS.get(n).left}%`, width: `${VK_BLACK_WIDTH}%` }}
-              />
-            );
-          })}
+      <div className="virtual-kb__keys-zone">
+        {/* Cible du rond « Écran » dans les transitions de vue (vide, invisible) */}
+        <span className="vk-morph" aria-hidden="true" />
+        {/* data-popup-keep : jouer la tonique ne referme pas le choix de la tonalité */}
+        <div className="virtual-kb__scroller" ref={scrollerRef} data-popup-keep="">
+          <div
+            className="virtual-kb__keys"
+            aria-hidden={interactive ? undefined : true}
+            style={{ "--vk-white-keys": VK_WHITE_NOTES.length }}
+          >
+            {VK_WHITE_NOTES.map((n) => {
+              const { isDown, props } = keyProps(n, "white");
+              return (
+                <KeyTag key={n} {...props} style={{ width: `${VK_WHITE_WIDTH}%` }}>
+                  {(n % 12 === 0 || isDown) && (
+                    <span className="vk-key__label">
+                      {whiteKeyLabel(n, isDown)}
+                    </span>
+                  )}
+                </KeyTag>
+              );
+            })}
+            {VK_BLACK_NOTES.map((n) => {
+              const { props } = keyProps(n, "black");
+              return (
+                <KeyTag
+                  key={n}
+                  {...props}
+                  style={{ left: `${VK_KEY_SPANS.get(n).left}%`, width: `${VK_BLACK_WIDTH}%` }}
+                />
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
@@ -3171,7 +3202,7 @@ export default function ChordIdentifier() {
     withViewTransition(() => {
       transitionRef.current = null;
       setPianoShown(keyboardChosen);
-    });
+    }, keyboardChosen ? "to-piano" : "to-welcome");
   }, [keyboardChosen, pianoShown]);
 
   const welcome = mode === "midi" && !pianoShown;
