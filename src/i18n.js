@@ -127,7 +127,6 @@ export const MESSAGES = {
 
     "fallback.keyboard": "Piano virtuel",
     "welcome.choose": "Choisissez votre piano",
-    "welcome.orScreen": "ou jouez sur l'écran",
     "welcome.screen": "Écran",
 
     "idle.play": "Jouez un accord…",
@@ -273,7 +272,6 @@ export const MESSAGES = {
 
     "fallback.keyboard": "Virtual piano",
     "welcome.choose": "Choose your piano",
-    "welcome.orScreen": "or play on screen",
     "welcome.screen": "Screen",
 
     "idle.play": "Play a chord…",
@@ -419,7 +417,6 @@ export const MESSAGES = {
 
     "fallback.keyboard": "Virtuelles Klavier",
     "welcome.choose": "Wähl dein Klavier",
-    "welcome.orScreen": "oder spiel auf dem Bildschirm",
     "welcome.screen": "Bildschirm",
 
     "idle.play": "Spiel einen Akkord…",
@@ -565,7 +562,6 @@ export const MESSAGES = {
 
     "fallback.keyboard": "Piano virtual",
     "welcome.choose": "Elige tu piano",
-    "welcome.orScreen": "o toca en la pantalla",
     "welcome.screen": "Pantalla",
 
     "idle.play": "Toca un acorde…",
@@ -711,7 +707,6 @@ export const MESSAGES = {
 
     "fallback.keyboard": "Piano virtual",
     "welcome.choose": "Escolha o seu piano",
-    "welcome.orScreen": "ou toque na tela",
     "welcome.screen": "Tela",
 
     "idle.play": "Toque um acorde…",
@@ -857,7 +852,6 @@ export const MESSAGES = {
 
     "fallback.keyboard": "虚拟钢琴",
     "welcome.choose": "选择你的钢琴",
-    "welcome.orScreen": "或在屏幕上弹奏",
     "welcome.screen": "屏幕",
 
     "idle.play": "弹一个和弦…",
@@ -1003,7 +997,6 @@ export const MESSAGES = {
 
     "fallback.keyboard": "バーチャルピアノ",
     "welcome.choose": "ピアノを選びましょう",
-    "welcome.orScreen": "または画面で弾きましょう",
     "welcome.screen": "画面",
 
     "idle.play": "コードを弾いてください…",
@@ -1149,7 +1142,6 @@ export const MESSAGES = {
 
     "fallback.keyboard": "가상 피아노",
     "welcome.choose": "피아노를 선택하세요",
-    "welcome.orScreen": "또는 화면에서 연주하세요",
     "welcome.screen": "화면",
 
     "idle.play": "코드를 연주하세요…",

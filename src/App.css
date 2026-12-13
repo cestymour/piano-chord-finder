@@ -1753,12 +1753,12 @@
    ───────────────────────────────────────────── */
 .welcome {
   --connect-gap: clamp(10px, 3vw, 20px);
-  /* Disposition des ronds (colonnes × lignes) et hauteur prise par le reste
-     (titre, consigne, écarts, « ou jouez sur l'écran »), pour leur diamètre */
-  --cols: 3;
-  --rows: 1;
-  --fixed: 146px;
-  --round-max: 150px;
+  /* Disposition des quatre ronds (colonnes × lignes : deux lignes de deux) et
+     hauteur prise par le reste (titre, consigne, écarts), pour leur diamètre */
+  --cols: 2;
+  --rows: 2;
+  --fixed: 150px;
+  --round-max: 160px;
   flex: 1;
   min-height: 0;
   position: relative;
@@ -1771,15 +1771,6 @@
      le titre et les choix (.welcome__spacer), sous les choix (::after). Les deux
      premières sont égales : le titre est au milieu de la place au-dessus des choix */
   justify-content: flex-start;
-  padding-bottom: 8px;
-}
-
-/* Clavier caché : quatre ronds (avec « Écran »), sur deux lignes de deux */
-.welcome--four {
-  --cols: 2;
-  --rows: 2;
-  --fixed: 150px;
-  --round-max: 160px;
   padding-bottom: 8px;
 }
 
@@ -1820,7 +1811,7 @@
   gap: 14px;
 }
 
-.welcome--four .bt-connect-row {
+.welcome .bt-connect-row {
   flex-wrap: wrap;
   width: calc(2 * var(--connect-round) + var(--connect-gap));
   row-gap: var(--connect-gap);
@@ -1846,35 +1837,9 @@
   margin-block: auto;
 }
 
-/* Pendant l'écran de démarrage, le clavier (pas encore monté) sort du flux : le
-   titre se centre sur toute la hauteur sous les onglets */
-.app--splash .virtual-kb--welcome {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-}
-
 .welcome--splash .welcome__choices,
-.welcome--splash .welcome__spacer,
-.welcome--splash .welcome__variant {
+.welcome--splash .welcome__spacer {
   display: none;
-}
-
-/* TEMPORAIRE : choix entre les deux variantes de l'accueil */
-.welcome__variant {
-  position: absolute;
-  right: 0;
-  top: -12px;
-  z-index: 3;
-  font-family: var(--font-ui);
-  font-size: 0.7rem;
-  color: var(--txt-dim);
-  background: transparent;
-  border: 1px dashed var(--border-mid);
-  border-radius: var(--radius-sm);
-  padding: 3px 8px;
-  cursor: pointer;
 }
 
 /* Titre de l'accueil : le logo sur la hauteur de deux lignes, « PIANO » petit et
@@ -1956,11 +1921,9 @@
   stroke-linejoin: round;
 }
 
-/* Premier accueil du lancement : tout se dévoile dans l'ordre de lecture, pour
-   qu'on lise les choix avant de toucher au clavier (qui arrive en dernier).
+/* Premier accueil du lancement : tout se dévoile dans l'ordre de lecture.
    Le logo d'abord, joué comme un arpège (Do, Mi, Sol s'allument, puis la barre et
-   le point), puis les choix d'un bloc (--block), puis « ou jouez sur l'écran » et
-   le clavier qui monte du bas. */
+   le point), puis les choix d'un bloc (--block). */
 .app--intro {
   --intro-start: 1.3s;   /* les choix, après le logo */
   --intro-block: 0.5s;   /* écart entre deux blocs */
@@ -2017,29 +1980,13 @@
 }
 
 /* Les choix arrivent d'un bloc, consigne et ronds ensemble */
-.welcome--intro .welcome__choices,
-.welcome--intro .welcome__variant {
+.welcome--intro .welcome__choices {
   animation: intro-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   animation-delay: calc(var(--intro-start) + var(--block) * var(--intro-block));
 }
 
-/* Le clavier monte du bas en dernier, avec « ou jouez sur l'écran » */
-/* fade-in (l'animation de .virtual-kb) reste dans la liste : à la fin de
-   l'apparition, quand intro-kb part, une animation du même nom continue au lieu
-   de redémarrer, sinon le clavier clignoterait au premier toucher */
-.app--intro .virtual-kb--welcome {
-  animation: fade-in 0.3s ease, intro-kb 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: 0s, calc(var(--intro-start) + var(--intro-block));
-}
-
-@keyframes intro-kb {
-  from { translate: 0 100%; }
-  to   { translate: 0 0; }
-}
-
 /* En attendant la police du titre : tout reste à sa première image */
-.app--intro-waiting .welcome *,
-.app--intro-waiting .virtual-kb--welcome {
+.app--intro-waiting .welcome * {
   animation-play-state: paused !important;
 }
 
@@ -2072,8 +2019,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   /* !important : les règles de l'apparition sont plus précises que celle-ci */
-  .welcome--intro *,
-  .app--intro .virtual-kb--welcome { animation: fade-in 0s !important; }
+  .welcome--intro * { animation: fade-in 0s !important; }
 }
 
 /* « Autoriser le câble USB » : ouvre la demande d'accès MIDI du navigateur */
@@ -2094,20 +2040,14 @@
   /* Peu de hauteur : le titre en haut, plus petit, puis tous les ronds sur une
      ligne, sur toute la largeur */
   .welcome {
-    --cols: 3;
+    --cols: 4;
     --rows: 1;
-    --fixed: 116px;
+    --fixed: 132px;
     --round-max: 170px;
     padding-bottom: 4px;
   }
 
-  .welcome--four {
-    --cols: 4;
-    --fixed: 132px;
-    padding-bottom: 4px;
-  }
-
-  .welcome--four .bt-connect-row {
+  .welcome .bt-connect-row {
     flex-wrap: nowrap;
     width: auto;
   }
@@ -2127,24 +2067,6 @@
 
   .welcome__prompt {
     font-size: 1rem;
-  }
-
-  /* Clavier visible : peu de hauteur au-dessus de lui ; sans la consigne (les mots
-     des ronds suffisent), les ronds sont plus grands */
-  .welcome:not(.welcome--four) {
-    --fixed: 54px;
-  }
-
-  .welcome:not(.welcome--four) .welcome__prompt {
-    display: none;
-  }
-
-  .welcome:not(.welcome--four) .app-title {
-    font-size: 1.05rem;
-  }
-
-  .welcome__variant {
-    top: -4px;
   }
 
   .app--welcome .display-area {
@@ -3849,28 +3771,6 @@
 /* Do, Mi, Sol allumés : même couleur que les touches enfoncées du clavier virtuel */
 .mini-keys__white--lit { fill: var(--accent-bright); }
 
-/* Le clavier de l'écran Piano, sur l'accueil : entier, sa barre d'outils occupée
-   par « ou jouez sur l'écran ↓ » (même hauteur que les boutons, pour que le clavier
-   ne change pas de taille quand on le choisit) ; toucher une touche le choisit */
-.virtual-kb__welcome-hint {
-  flex: 1;
-  height: var(--vk-bar-btn);
-  margin: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-family: var(--font-ui);
-  font-size: 0.9rem;
-  color: var(--txt-secondary);
-}
-
-.virtual-kb__welcome-hint svg {
-  width: 16px;
-  height: 16px;
-  color: var(--accent);
-}
-
 /* ─────────────────────────────────────────────
    FENÊTRES D'INFORMATION (écran de connexion, paramètres)
    Elles flottent en haut de l'écran ou des paramètres, hors du flux :
@@ -3962,7 +3862,7 @@
    TRANSITIONS DE VUE (withViewTransition, App.jsx) : de l'accueil à l'écran Piano
    et retour, et fin de l'écran de démarrage en paysage. Les éléments du même nom
    avant et après glissent d'une place à l'autre : les gros ronds des sources se
-   rangent en rapetissant dans la ligne d'état (vt-src-*), le clavier grandit
+   rangent en rapetissant dans la ligne d'état (vt-src-*), le clavier monte du bas
    (vt-keyboard), le titre s'efface vers le haut (vt-title).
    ───────────────────────────────────────────── */
 .virtual-kb--piano {
@@ -3993,7 +3893,7 @@
   animation: vt-title-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Clavier caché sur l'accueil : il monte du bas, et redescend au retour */
+/* Le clavier, absent de l'accueil : il monte du bas, et redescend au retour */
 ::view-transition-new(vt-keyboard):only-child {
   animation: vt-slide-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

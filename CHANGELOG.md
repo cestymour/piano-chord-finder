@@ -6,11 +6,14 @@ Le format s’inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/
 
 ## [Non publié]
 
+### Modifié
+
+- **Plus d’écran d’accueil à part** : l’accueil est désormais l’écran « Notes → Accord » lui-même, avant le choix d’une source. Il montre le logo et le nom de l’application, puis « Choisissez votre piano » et quatre ronds plus grands (Bluetooth, USB, Micro, et « Écran » pour jouer sur le clavier à l’écran ; sur deux lignes en portrait, sur une ligne en paysage) (« MIDI » en petit sous Bluetooth et USB, pour qu’on ne les confonde pas avec le Bluetooth audio ou un câble audio), sans les trois titres de partie : il tient sans défilement. Au lancement, le logo s’anime d’abord seul au milieu de l’écran, comme un écran de démarrage, puis glisse au milieu de la place au-dessus des ronds. Quand une source est choisie, on ne change pas de page : les gros ronds glissent en rapetissant jusqu’à leur place dans la ligne d’état, le titre s’efface vers le haut et le clavier monte du bas ; le bouton retour fait le chemin inverse.
+
 ## [1.6.1] — 2026-12-11
 
 ### Modifié
 
-- **Plus d’écran d’accueil à part** : l’accueil est désormais l’écran « Notes → Accord » lui-même, avant le choix d’une source. Il montre le logo et le nom de l’application, puis « Choisissez votre piano » et les ronds (Bluetooth, USB, Micro), plus grands (« MIDI » en petit sous Bluetooth et USB, pour qu’on ne les confonde pas avec le Bluetooth audio ou un câble audio), sans les trois titres de partie : il tient sans défilement. Au lancement, le logo s’anime d’abord seul au milieu de l’écran, comme un écran de démarrage, puis glisse au milieu de la place au-dessus des ronds. Quand une source est choisie, on ne change pas de page : les gros ronds glissent en rapetissant jusqu’à leur place dans la ligne d’état, le titre s’efface vers le haut et le clavier prend sa place ; le bouton retour fait le chemin inverse. À l’essai, deux variantes, au choix par un bouton provisoire « Essai : clavier… » : le clavier est déjà affiché en bas de l’accueil (toucher une de ses touches le choisit et joue la note), ou il est caché et un quatrième rond « Écran » le fait monter (les quatre ronds sur deux lignes en portrait, sur une ligne en paysage).
 - **Paramètres réorganisés** : sous les drapeaux, le son et le thème partagent une ligne, sans libellé (leurs icônes suffisent), puis vient la couleur d’accent, et enfin les réglages musicaux (altérations, notation des degrés, accords incomplets).
 - **Carte de l’accord en paysage** : sur un téléphone couché, le nom de l’accord s’affiche en grand à gauche de la carte, sur toute sa hauteur, avec les notes et le type à sa droite (comme les autres possibilités), au lieu d’un petit nom au-dessus du tableau.
 - **Historique et choix de la tonalité** : l’historique des degrés reste affiché à l’ouverture de la fenêtre de tonalité, mais s’efface dès qu’on y change quelque chose (tonique, mode, armure) ou qu’on joue une touche, puisqu’il ne correspond plus à la tonalité. Valider sans rien toucher le garde.

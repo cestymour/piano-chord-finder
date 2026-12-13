@@ -751,7 +751,7 @@ function MiniKeysIcon({ className }) {
 }
 
 /**
- * Rond « Écran » de l'accueil (variante « clavier caché ») : un petit clavier dans le
+ * Rond « Écran » de l'accueil : un petit clavier dans le
  * rond, qui fait monter le clavier à l'écran.
  */
 function ScreenRoundButton({ onClick }) {
@@ -1051,21 +1051,18 @@ function useWelcomeIntro() {
 /**
  * Accueil de l'onglet « Notes → Accord » : pas un écran à part, mais l'écran Piano
  * avant le choix d'une source. Le logo et le nom de l'appli, puis « Choisissez votre
- * piano » et une rangée de ronds (Bluetooth, USB, Micro ; « Écran » en plus quand le
- * clavier est caché). Dans la variante « clavier visible », le clavier dépasse déjà en
- * bas de l'écran : en toucher une touche, c'est le choisir. Quand une source est
+ * piano » et quatre ronds (Bluetooth, USB, Micro, Écran). Quand une source est
  * choisie, les ronds se rangent dans la ligne d'état (même view-transition-name que les
  * petits ronds), le titre s'efface et le clavier monte.
  * Chaque rond porte un seul mot, remplacé par l'état pendant une action (recherche,
  * démarrage) ; un appareil connu ajoute son nom dessous. Les explications (ⓘ, USB)
  * s'ouvrent dans une zone fixe en haut de l'accueil, par-dessus, sans rien décaler.
  */
-function Welcome({ btProps, midi, mic, onStartMic, onUseKeyboard, intro, variant, onVariantChange }) {
+function Welcome({ btProps, midi, mic, onStartMic, onUseKeyboard, intro }) {
   const { t } = useI18n();
   const { popup, slotRef } = usePopupZone();
   const usbId = useId();
   const usbOpen = popup.openId === usbId;
-  const keyboardHidden = variant === "hidden";
 
   // Écran de démarrage : le titre au milieu de la hauteur totale de l'appli (onglets
   // compris), pas seulement de la place de l'accueil. Décalé par translate, que la
@@ -1101,7 +1098,7 @@ function Welcome({ btProps, midi, mic, onStartMic, onUseKeyboard, intro, variant
     <PopupContext.Provider value={popup}>
       <div
         ref={rootRef}
-        className={`welcome${keyboardHidden ? " welcome--four" : ""}${intro.intro ? " welcome--intro" : ""}${intro.waiting ? " welcome--waiting" : ""}${intro.splash ? " welcome--splash" : ""}`}
+        className={`welcome${intro.intro ? " welcome--intro" : ""}${intro.waiting ? " welcome--waiting" : ""}${intro.splash ? " welcome--splash" : ""}`}
       >
         <div className="popup-zone" ref={slotRef} />
 
@@ -1124,7 +1121,7 @@ function Welcome({ btProps, midi, mic, onStartMic, onUseKeyboard, intro, variant
                   onUsePiano={onUseKeyboard}
                 />
                 <MicButton mic={mic} onStart={onStartMic} onUsePiano={onUseKeyboard} />
-                {keyboardHidden && <ScreenRoundButton onClick={onUseKeyboard} />}
+                <ScreenRoundButton onClick={onUseKeyboard} />
               </>
             }
           />
@@ -1133,16 +1130,6 @@ function Welcome({ btProps, midi, mic, onStartMic, onUseKeyboard, intro, variant
             <InfoTip key={micNotice} tone="warn" label={t(micNotice)}>{t(`${micNotice}.help`)}</InfoTip>
           )}
         </section>
-
-        {/* TEMPORAIRE : choix entre les deux variantes de l'accueil, à retirer une fois tranché */}
-        <button
-          type="button"
-          className="welcome__variant"
-          style={{ "--block": 1 }}
-          onClick={() => onVariantChange(keyboardHidden ? "visible" : "hidden")}
-        >
-          Essai : clavier {keyboardHidden ? "caché" : "visible"} ⇄
-        </button>
       </div>
     </PopupContext.Provider>
   );
@@ -2259,8 +2246,6 @@ const LANGUAGE_STORAGE_KEY = "pianochordfinder.language";
 const SOUND_STORAGE_KEY = "pianochordfinder.sound";
 const INCOMPLETE_STORAGE_KEY = "pianochordfinder.incomplete";
 const ROMAN_NOTATION_STORAGE_KEY = "pianochordfinder.romanNotation";
-// TEMPORAIRE : variante de l'accueil à l'essai (clavier qui dépasse en bas, ou caché)
-const WELCOME_VARIANT_STORAGE_KEY = "pianochordfinder.welcomeVariant";
 
 const ROMAN_NOTATION_OPTIONS = [
   { value: "classical", labelKey: "settings.romanClassical" },
@@ -3086,26 +3071,17 @@ export default function ChordIdentifier() {
     });
   }, [keyboardChosen, pianoShown]);
 
-  // TEMPORAIRE : variante de l'accueil (« visible » : le clavier est déjà là et
-  // toucher une touche le choisit ; « hidden » : clavier caché, un 4e rond « Écran »)
-  const [welcomeVariant, setWelcomeVariant] = usePersistentSetting(
-    WELCOME_VARIANT_STORAGE_KEY, ["visible", "hidden"], "visible"
-  );
   const welcome = mode === "midi" && !pianoShown;
   const showKeyboard = mode === "midi" && pianoShown;
-  // Clavier de l'écran Piano à l'écran : choisi, ou déjà là sur l'accueil
-  const keyboardVisible = showKeyboard || (welcome && welcomeVariant === "visible");
 
   // Apparition de l'accueil au lancement ; quitté, il ne se rejoue plus
   const welcomeIntro = useWelcomeIntro();
   const { intro: introPlaying, skip: skipIntro } = welcomeIntro;
   if (introPlaying && keyboardChosen) skipIntro();
 
-  // Clavier masqué (dictionnaire, ou accueil sans clavier) ou retour à l'accueil : ses
-  // touches cliquées ne doivent ni rester sonores ni compter pour l'accord. (Pas
-  // pianoShown : la touche qui choisit le clavier sur l'accueil doit rester enfoncée
-  // pendant sa transition.)
-  const keepVirtualNotes = keyboardVisible && keyboardChosen;
+  // Clavier masqué (dictionnaire) ou retour à l'accueil : ses touches cliquées ne
+  // doivent ni rester sonores ni compter pour l'accord
+  const keepVirtualNotes = showKeyboard && keyboardChosen;
   useEffect(() => {
     if (!keepVirtualNotes && virtualNotesRef.current.size > 0) clearVirtualNotes();
   }, [keepVirtualNotes, clearVirtualNotes]);
@@ -3128,13 +3104,6 @@ export default function ChordIdentifier() {
     virtualNotesRef.current = next;
     setVirtualNotes(next);
   }, [suppressMic]);
-
-  // Accueil : toucher une touche du clavier, c'est le choisir
-  // (la note sonne tout de suite, le clavier monte)
-  const playFromWelcome = useCallback((note) => {
-    toggleVirtualNote(note);
-    setKeyboardChosen(true);
-  }, [toggleVirtualNote]);
 
   // Ronds de la ligne d'état (chacun allume ou éteint sa source)
   const sourceActions = {
@@ -3383,7 +3352,7 @@ export default function ChordIdentifier() {
       {/* En premier : son effet pose le thème avant ceux des composants qui le lisent */}
       <Appearance theme={resolvedTheme} accentHue={accentHue} />
       <div
-        className={`app${keyboardVisible || exploreMode ? " app--keyboard" : ""}${welcome ? " app--welcome" : ""}${introPlaying ? " app--intro" : ""}${welcome && welcomeIntro.splash ? " app--splash" : ""}${welcomeIntro.waiting ? " app--intro-waiting" : ""}`}
+        className={`app${showKeyboard || exploreMode ? " app--keyboard" : ""}${welcome ? " app--welcome" : ""}${introPlaying ? " app--intro" : ""}${welcome && welcomeIntro.splash ? " app--splash" : ""}${welcomeIntro.waiting ? " app--intro-waiting" : ""}`}
         // Un toucher pendant l'apparition montre tout de suite l'écran entier (pour qui
         // connaît déjà l'appli), sans empêcher ce toucher d'agir.
         onPointerDownCapture={introPlaying ? skipIntro : undefined}
@@ -3461,8 +3430,6 @@ export default function ChordIdentifier() {
               }}
               onUseKeyboard={() => setKeyboardChosen(true)}
               intro={welcomeIntro}
-              variant={welcomeVariant}
-              onVariantChange={setWelcomeVariant}
             />
           )}
 
@@ -3524,28 +3491,15 @@ export default function ChordIdentifier() {
           )}
         </div>
 
-        {/* Le même clavier sur l'accueil (sans sa barre d'outils) et sur l'écran Piano :
-            il garde sa place et son défilement */}
-        {keyboardVisible && (
+        {showKeyboard && (
           <VirtualKeyboard
-            className={`virtual-kb--piano${welcome ? " virtual-kb--welcome" : ""}`}
+            className="virtual-kb--piano"
             activeNotes={playedNotes}
-            onKeyClick={welcome ? playFromWelcome : toggleVirtualNote}
+            onKeyClick={toggleVirtualNote}
             scrollToNotes={[...pressedNotes]}
             noteLabels={virtualNoteLabels}
             scaleKey={tonality}
-            // Sur l'accueil, la barre garde sa place, avec « ou jouez sur l'écran ↓ » :
-            // le clavier ne change pas de taille quand on le choisit (sa transition
-            // n'est qu'un fondu de la barre)
-            toolbar={welcome ? (
-              <p className="virtual-kb__welcome-hint">
-                {t("welcome.orScreen")}
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M12 5v14M6 13l6 6 6-6" />
-                </svg>
-              </p>
-            ) : (
+            toolbar={
               <>
                 {/* Sans tonalité, le bouton « Tonalité » ; avec, « Do M | ✕ » */}
                 {tonality ? (
@@ -3570,7 +3524,7 @@ export default function ChordIdentifier() {
                   <span className="virtual-kb__clear-label">{t("keyboard.clear")}</span>
                 </button>
               </>
-            )}
+            }
           />
         )}
 
