@@ -401,10 +401,28 @@
      border-color: var(--warn);
    }
 
-   /* Indisponible pour l'instant (micro avec un câble USB branché) : grisé, mais un
-      toucher explique pourquoi */
-   .source-btn--blocked {
-     opacity: 0.4;
+   /* Indisponible (navigateur pas compatible, accès refusé, micro avec un câble USB
+      branché) : trait plein, icône éteinte, et un toucher explique pourquoi */
+   .source-btn--unavailable {
+     color: var(--txt-dim);
+     border-color: var(--border-mid);
+   }
+   /* Les autres ronds de la ligne ont déjà un contour gris : seule l'icône, éteinte,
+      marque celui-ci */
+   .source-btn--unavailable svg { opacity: 0.45; }
+
+   /* Retour aux grands ronds de l'accueil : séparé des sources par un trait */
+   .source-btn--welcome {
+     position: relative;
+     margin-left: 7px;
+   }
+   .source-btn--welcome::before {
+     content: '';
+     position: absolute;
+     left: -7px;
+     top: 15%;
+     bottom: 15%;
+     border-left: 1px solid var(--border-mid);
    }
 
    @keyframes source-pulse {
@@ -413,7 +431,7 @@
    }
 
    @media (hover: hover) {
-     .source-btn:not(.source-btn--active):not(.source-btn--blocked):hover {
+     .source-btn:not(.source-btn--active):not(.source-btn--unavailable):hover {
        color: var(--accent);
        border-color: var(--accent-line);
      }
@@ -1391,28 +1409,6 @@
   from { opacity: 0; transform: translateY(-4px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-
-/* Message court + ⓘ, centré (écran de connexion) */
-.info-tip {
-  max-width: min(100%, 340px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  animation: fade-in 0.4s ease;
-}
-
-.info-tip__label {
-  font-family: var(--font-ui);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--txt-secondary);
-}
-
-.info-tip--error .info-tip__label { color: var(--err); }
-.info-tip--warn .info-tip__label { color: var(--warn); }
-.info-tip--error .info-btn--open { color: var(--err); background: var(--err-dim); }
-.info-tip--warn .info-btn--open { color: var(--warn); background: var(--amber-dim); }
 
 /* ─────────────────────────────────────────────
    INTERRUPTEUR (paramètres)
@@ -3584,6 +3580,16 @@
   line-height: 1.4;
 }
 
+/* Le problème d'une source, à la place de « MIDI » : texte d'interface, en orange
+   (couleur des avertissements), sans gras */
+.round-sub--state {
+  font-family: var(--font-ui);
+  font-size: 0.75em;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--warn);
+}
+
 .usb-btn--ready .round-sub,
 .bt-connect-btn--ready .round-sub {
   color: inherit;
@@ -3609,12 +3615,6 @@
 }
 
 /* Accès MIDI refusé ou non pris en charge */
-.usb-btn--warn {
-  color: var(--warn);
-  border-color: var(--amber-line);
-}
-.usb-btn--warn .usb-btn__icon { color: var(--warn); }
-
 /* Câble détecté : style « sélectionné », comme l'onglet actif et le rond d'une source
    active sur l'écran Piano (survol compris) */
 .usb-btn--ready,
@@ -3624,8 +3624,6 @@
   border-color: var(--sel-border);
 }
 .usb-btn--ready .usb-btn__icon { color: inherit; }
-.usb-btn--warn.usb-btn--open { border-color: var(--warn); }
-.usb-btn--warn.usb-btn--open { box-shadow: var(--amber-glow); }
 
 @media (hover: hover) {
   .usb-btn:hover {
@@ -3633,7 +3631,6 @@
     background: var(--bg-card-hover);
     box-shadow: var(--accent-glow);
   }
-  .usb-btn--warn:hover { border-color: var(--warn); box-shadow: var(--amber-glow); }
 }
 
 .usb-btn:active:not(:disabled) { transform: scale(0.96); }
@@ -3642,13 +3639,44 @@
   cursor: not-allowed;
 }
 
-/* Micro en cours de démarrage (demande d'autorisation) */
-.mic-btn--starting {
+/* Source indisponible (navigateur pas compatible, accès refusé, aucun micro…) : le rond
+   reste à sa place, pour qu'on sache que la fonction existe, avec un trait plein gris
+   et l'icône éteinte ; le problème est écrit dessous (.round-sub--state). Un toucher
+   explique pourquoi : il réagit à l'appui comme les autres, mais sans la couleur
+   d'accent ni la lueur, qui veulent dire « prêt ». */
+.round--unavailable.round--unavailable {
   color: var(--txt-secondary);
-  border-color: var(--txt-secondary);
-  animation: bt-pulse 1.5s ease-in-out infinite;
+  background: var(--bg-card);
+  border-color: var(--border-mid);
+  box-shadow: none;
 }
-.mic-btn--starting .usb-btn__icon { color: inherit; }
+.round--unavailable.round--unavailable:hover:not(:disabled) {
+  border-color: var(--txt-dim);
+  background: var(--bg-card-hover);
+  box-shadow: none;
+}
+.round--unavailable.round--unavailable[aria-expanded="true"] { border-color: var(--txt-dim); }
+.round--unavailable::before { display: none; }
+.round--unavailable .usb-btn__icon,
+.round--unavailable .bt-connect-icon {
+  color: var(--txt-dim);
+}
+
+/* Micro en cours de démarrage (demande d'autorisation) */
+/* Micro en cours de démarrage : en couleur et qui palpite, comme le rond Bluetooth
+   pendant la recherche, jusqu'à ce qu'il se range dans la ligne d'état */
+.mic-btn--starting,
+.mic-btn--starting:disabled {
+  color: var(--accent);
+  border-color: var(--accent);
+  cursor: progress;
+  animation: bt-pulse 1.4s ease-in-out infinite;
+}
+.mic-btn--starting .usb-btn__icon { animation: bt-beat 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .mic-btn--starting,
+  .mic-btn--starting .usb-btn__icon { animation: none; }
+}
 
 /* Essais : simulation (micro + piano MIDI) et enregistrement */
 .sim-controls {
@@ -3721,7 +3749,7 @@
   outline-offset: 3px;
 }
 
-/* Rond Bluetooth et son ⓘ discret (« votre piano n'apparaît pas ? ») */
+/* Rond d'une source (porte son view-transition-name) et son ⓘ (micro) */
 .bt-connect-btn-wrap {
   position: relative;
   display: flex;
@@ -3735,7 +3763,6 @@
   display: flex;
   border-radius: 50%;
   background: var(--bg-deep);
-  animation: fade-in 0.4s ease;
 }
 
 .bt-connect-hint .info-btn {
@@ -3794,6 +3821,7 @@
 }
 
 .popup {
+  position: relative;
   pointer-events: auto;
   width: min(100%, 340px);
   display: flex;
@@ -3808,6 +3836,33 @@
   box-shadow: var(--shadow-popup);
   animation: info-in 0.2s ease;
 }
+
+/* Croix en haut à droite (un toucher hors de la fenêtre la ferme aussi) */
+.popup__close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--txt-dim);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.popup__close svg { width: 100%; height: 100%; }
+@media (hover: hover) {
+  .popup__close:hover { color: var(--txt-primary); background: var(--bg-card-hover); }
+}
+/* Le titre (centré) et le texte ne passent pas sous la croix */
+.popup__title { padding-inline: 26px; }
+.popup__close + .popup__text,
+.popup__close + .help-text { padding-right: 26px; }
 
 .popup--warn  { border-top-color: var(--warn); }
 .popup--error { border-top-color: var(--err); }

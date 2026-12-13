@@ -246,13 +246,107 @@ function BluetoothIcon({ className }) {
 }
 
 /**
- * « MIDI » en petit sous le libellé des ronds Bluetooth et USB : ce n'est pas le
- * Bluetooth audio (jumeler le piano comme une enceinte ne marche pas), il faut un
- * piano avec une sortie MIDI. Hors du flux, sous le libellé : les libellés de
- * tous les ronds restent à la même hauteur. Le même mot dans toutes les langues.
+ * Petite ligne sous le libellé d'un rond : « MIDI » sous Bluetooth et USB (ce n'est pas
+ * le Bluetooth audio : jumeler le piano comme une enceinte ne marche pas, il faut un
+ * piano avec une sortie MIDI), « BÊTA » sous Micro, ou le problème de la source
+ * (`state`, texte de l'interface : autre police). Hors du flux, sous le libellé : les
+ * libellés de tous les ronds restent à la même hauteur.
  */
-function RoundSub() {
-  return <span className="round-sub">MIDI</span>;
+function RoundSub({ children = "MIDI", state = false }) {
+  return <span className={`round-sub${state ? " round-sub--state" : ""}`}>{children}</span>;
+}
+
+// ─────────────────────────────────────────────
+// ÉTAT DES SOURCES (ronds de l'accueil et de la ligne d'état)
+// Deux aspects seulement : utilisable, même après un échec (un toucher réessaie), ou
+// indisponible (gris : impossible sans changer de navigateur ou de réglage ; un toucher
+// explique). La petite ligne sous le nom dit le problème précis. Résultat :
+// { unavailable: clé du message, sub: clé de la petite ligne, retry: "bt" | "mic" }.
+// ─────────────────────────────────────────────
+
+function bluetoothState(btStatus, btError) {
+  if (btStatus === "unsupported") return { unavailable: "bt.unsupported", sub: "sub.unsupported" };
+  if (btStatus === "lost") return { sub: "sub.lost" };
+  if (btStatus !== "error") return {};
+  if (btError === "denied") return { unavailable: "bt.error.denied", sub: "sub.denied", retry: "bt" };
+  if (btError === "failed") return { sub: "sub.failed" };
+  if (btError === "adapterOff") return { sub: "sub.adapterOff" };
+  return {}; // sélecteur fermé sans choix : un simple conseil
+}
+
+function microphoneState(mic, usbConnected) {
+  const on = mic.micStatus === "listening" || mic.micStatus === "starting";
+  if (mic.micStatus === "unsupported") return { unavailable: "mic.unsupported", sub: "sub.unsupported" };
+  if (MIC_EXCLUSIVE && usbConnected && !on) return { unavailable: "mic.usbBlocked", sub: "mic.usbBlocked" };
+  if (mic.micStatus !== "error") return {};
+  if (mic.micError === "denied") return { unavailable: "mic.error.denied", sub: "sub.denied", retry: "mic" };
+  if (mic.micError === "noDevice") return { unavailable: "mic.error.noDevice", sub: "sub.noMic", retry: "mic" };
+  return { sub: "sub.micFailed" };
+}
+
+// USB : son rond ouvre toujours son explication (UsbPopup), indisponible ou non
+function usbState(midi) {
+  if (midi.status === "unsupported") return { unavailable: "usb", sub: "sub.unsupported" };
+  if (midi.status === "denied") return { unavailable: "usb", sub: "sub.denied" };
+  return {};
+}
+
+/** Message d'un échec Bluetooth ou micro qui vient d'arriver (clé), ou null. */
+function freshNoticeKeys(btStatus, btError, mic) {
+  return {
+    bt: btStatus === "lost" ? "bt.lost" : btStatus === "error" && btError ? `bt.error.${btError}` : null,
+    mic: mic.micStatus === "error" && mic.micError ? `mic.error.${mic.micError}` : null,
+  };
+}
+
+/**
+ * Fenêtre des messages des sources, une par écran (accueil, ligne d'état) : explication
+ * d'une source indisponible, ouverte au toucher de son rond (`explain`), ou d'un échec
+ * qui vient d'arriver, ouverte d'elle-même une fois. Avec « Réessayer » quand un nouvel
+ * essai peut marcher (accès refusé puis autorisé, micro branché). Renvoie
+ * { noticeId, explain, node } ; node va dans le rendu.
+ */
+function useSourceNotice(popup, { btStatus, btError, mic, onRetryBt, onRetryMic }) {
+  const { t } = useI18n();
+  const noticeId = useId();
+  const [notice, setNotice] = useState(null);
+
+  const show = useCallback((next) => {
+    setNotice(next);
+    popup.open(noticeId);
+  }, [popup, noticeId]);
+
+  // Nouvel échec : affiché une fois, à son apparition (ajusté pendant le rendu)
+  const keys = freshNoticeKeys(btStatus, btError, mic);
+  const [seen, setSeen] = useState(keys);
+  if (seen.bt !== keys.bt || seen.mic !== keys.mic) {
+    setSeen(keys);
+    if (keys.bt && keys.bt !== seen.bt) {
+      // Sélecteur fermé sans choix : pas une erreur, le conseil « Votre piano n'apparaît pas ? »
+      const hint = btStatus === "error" && btError === "cancelled";
+      show({ key: keys.bt, tone: hint ? undefined : "warn", retry: bluetoothState(btStatus, btError).retry });
+    } else if (keys.mic && keys.mic !== seen.mic) {
+      show({ key: keys.mic, tone: "warn", retry: microphoneState(mic, false).retry });
+    }
+  }
+
+  // Toucher un rond indisponible : ouvre son explication, ou la referme
+  const explain = (key, retry) => {
+    if (popup.openId === noticeId && notice?.key === key) popup.close();
+    else show({ key, tone: "warn", retry });
+  };
+
+  const retry = () => {
+    popup.close();
+    (notice.retry === "bt" ? onRetryBt : onRetryMic)();
+  };
+  const node = popup.openId === noticeId && notice && popup.render(
+    <Popup id={noticeId} tone={notice.tone} title={t(notice.key)}>
+      <p className="popup__text">{t(`${notice.key}.help`)}</p>
+      {notice.retry && <button type="button" className="usb-allow" onClick={retry}>{t("source.retry")}</button>}
+    </Popup>
+  );
+  return { noticeId, explain, node };
 }
 
 const BT_LOADING_LABELS = {
@@ -264,35 +358,31 @@ const BT_LOADING_LABELS = {
 /**
  * Gros bouton rond de connexion Bluetooth. Quand un piano est déjà connu (choisi avant
  * une coupure, une déconnexion, ou retrouvé à l'ouverture), il propose de s'y reconnecter
- * sans sélecteur, avec un lien pour choisir un autre piano.
+ * sans sélecteur, avec un lien pour choisir un autre piano. Indisponible (navigateur sans
+ * Web Bluetooth, accès refusé) : grisé, un toucher explique pourquoi (`onExplain`).
  */
-function BluetoothMIDIButton({ btStatus, btError, knownDevice, onConnect, onReconnect, onUsePiano, aside }) {
+function BluetoothMIDIButton({
+  btStatus, btError, knownDevice, onConnect, onReconnect, onUsePiano, onExplain, noticeId, aside,
+}) {
   const { t } = useI18n();
   const loadingLabel = BT_LOADING_LABELS[btStatus];
   const isLoading = Boolean(loadingLabel);
   // Déjà connecté (retour à l'accueil) : rond allumé, qui ramène à l'écran Piano
   const connected = btStatus === "connected";
-  const offerReconnect = knownDevice && !isLoading && !connected;
+  const state = bluetoothState(btStatus, btError);
+  const offerReconnect = knownDevice && !isLoading && !connected && !state.unavailable;
 
-  // Sélecteur fermé sans choix : simple conseil, pas une erreur
-  let notice = null;
-  if (btStatus === "lost") notice = { key: "bt.lost", tone: "error" };
-  else if (btStatus === "error" && btError) {
-    notice = { key: `bt.error.${btError}`, tone: btError === "cancelled" ? "hint" : "error" };
-  }
-  // Simple conseil : un discret ⓘ posé sur le rond plutôt qu'un message
-  const hintBadge = notice?.tone === "hint" ? notice : null;
-  if (hintBadge) notice = null;
-
-  // Navigateur sans Web Bluetooth (iPhone, Firefox…) : pas de gros bouton inutile,
-  // seulement le message ; les solutions de secours passent au premier plan.
-  if (btStatus === "unsupported") {
-    return (
-      <div className="bt-connect-container">
-        {aside && <div className="bt-connect-row">{aside}</div>}
-        <InfoTip tone="warn" label={t("bt.unsupported")}>{t("bt.unsupported.help")}</InfoTip>
-      </div>
-    );
+  let onClick = connected ? onUsePiano : offerReconnect ? onReconnect : onConnect;
+  let ariaLabel = connected
+    ? [t("bt.connect"), knownDevice?.name, t("connect.resume")].filter(Boolean).join(" : ")
+    : offerReconnect
+      ? [t("bt.reconnect"), knownDevice.name, state.sub && t(state.sub)].filter(Boolean).join(" ")
+      : t("bt.connectAria");
+  if (state.unavailable) {
+    onClick = () => onExplain(state.unavailable, state.retry);
+    ariaLabel = `${t("bt.connect")} : ${t(state.sub)}`;
+  } else if (!offerReconnect && state.sub) {
+    ariaLabel = `${ariaLabel} : ${t(state.sub)}`;
   }
 
   return (
@@ -300,50 +390,34 @@ function BluetoothMIDIButton({ btStatus, btError, knownDevice, onConnect, onReco
       <div className="bt-connect-row">
       <div className="bt-connect-btn-wrap" style={{ viewTransitionName: "vt-src-bt" }}>
       <button
-        className={`bt-connect-btn${isLoading ? " bt-connect-btn--loading" : ""}${connected ? " bt-connect-btn--ready" : ""}`}
-        onClick={connected ? onUsePiano : offerReconnect ? onReconnect : onConnect}
+        className={`bt-connect-btn${isLoading ? " bt-connect-btn--loading" : ""}${connected ? " bt-connect-btn--ready" : ""}${state.unavailable ? " round--unavailable" : ""}`}
+        onClick={onClick}
         disabled={isLoading}
-        aria-label={isLoading ? undefined : connected
-          ? [t("bt.connect"), knownDevice?.name, t("connect.resume")].filter(Boolean).join(" : ")
-          : offerReconnect
-            ? [t("bt.reconnect"), knownDevice.name].filter(Boolean).join(" ")
-            : t("bt.connectAria")}
+        aria-label={isLoading ? undefined : ariaLabel}
+        aria-disabled={state.unavailable ? true : undefined}
+        aria-controls={state.unavailable ? noticeId : undefined}
       >
         <BluetoothIcon className="bt-connect-icon" />
 
-        {/* Même libellé court que les autres ronds ; un piano connu ajoute son nom dessous */}
+        {/* Même libellé court que les autres ronds ; dessous, le problème, sinon le nom
+            du piano connu, sinon « MIDI » */}
         <span className="bt-connect-label">
           {isLoading ? (
             t(loadingLabel)
-          ) : offerReconnect || (connected && knownDevice) ? (
-            <>
-              {t("bt.connect")}
-              {knownDevice.name && <span className="bt-connect-device">{knownDevice.name}</span>}
-            </>
           ) : (
             <>
               {t("bt.connect")}
-              <RoundSub />
+              {state.sub ? <RoundSub state>{t(state.sub)}</RoundSub>
+                : (offerReconnect || connected) && knownDevice?.name
+                  ? <span className="bt-connect-device">{knownDevice.name}</span>
+                  : <RoundSub />}
             </>
           )}
         </span>
       </button>
-      {hintBadge && (
-        <span className="bt-connect-hint" key={hintBadge.key}>
-          <PopupInfoButton title={t(hintBadge.key)}>{t(`${hintBadge.key}.help`)}</PopupInfoButton>
-        </span>
-      )}
       </div>
       {aside}
       </div>
-
-      {/* Message court ; l'explication s'ouvre avec le bouton ⓘ.
-          (key : un nouveau message repart fermé) */}
-      {notice && (
-        <InfoTip key={notice.key} tone={notice.tone} label={t(notice.key)}>
-          {t(`${notice.key}.help`)}
-        </InfoTip>
-      )}
 
       {offerReconnect && (
         <button className="bt-connect-other" onClick={onConnect}>
@@ -477,9 +551,23 @@ function usePopupZone(keepOpen = null) {
   return { popup, slotRef: setSlot };
 }
 
+/** Croix en haut à droite d'une petite fenêtre (un toucher dehors la ferme aussi). */
+function PopupClose({ onClose }) {
+  const { t } = useI18n();
+  return (
+    <button type="button" className="popup__close" onClick={onClose} aria-label={t("popup.close")} title={t("popup.close")}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" />
+      </svg>
+    </button>
+  );
+}
+
 function Popup({ id, tone, title, children }) {
+  const popup = useContext(PopupContext);
   return (
     <div id={id} className={`popup${tone ? ` popup--${tone}` : ""}`}>
+      {popup && <PopupClose onClose={popup.close} />}
       {title && <p className="popup__title">{title}</p>}
       {children}
     </div>
@@ -540,16 +628,6 @@ function HelpText({ text }) {
           </ul>
         )
         : <p key={i} className="popup__text">{block}</p>))}
-    </div>
-  );
-}
-
-/** Libellé court suivi d'un bouton ⓘ ; l'explication (children) s'ouvre en fenêtre. */
-function InfoTip({ label, children, tone }) {
-  return (
-    <div className={`info-tip${tone ? ` info-tip--${tone}` : ""}`}>
-      <span className="info-tip__label">{label}</span>
-      <PopupInfoButton tone={tone}>{children}</PopupInfoButton>
     </div>
   );
 }
@@ -778,33 +856,39 @@ function MicIcon({ className }) {
 }
 
 /**
- * Rond « Micro » de l'écran d'accueil. Il démarre l'écoute avec le moteur par défaut
- * (la demande d'autorisation du navigateur arrive sur ce geste) ; un ⓘ explique les
- * limites du mode.
+ * Rond « Micro » de l'écran d'accueil (« BÊTA » dessous). Il démarre l'écoute avec le
+ * moteur par défaut (la demande d'autorisation du navigateur arrive sur ce geste) ; un ⓘ
+ * explique les limites du mode. Indisponible : grisé, un toucher explique pourquoi
+ * (`onExplain`).
  */
-function MicButton({ mic, onStart, onUsePiano }) {
+function MicButton({ mic, state, onStart, onUsePiano, onExplain, noticeId }) {
   const { t } = useI18n();
   const label = t("mic.title");
   const starting = mic.micStatus === "starting";
   // Déjà à l'écoute (retour à l'accueil) : rond allumé, qui ramène à l'écran Piano
   const listening = mic.micStatus === "listening";
-  const warn = mic.micStatus === "unsupported" || mic.micStatus === "error";
+  const onClick = state.unavailable ? () => onExplain(state.unavailable, state.retry)
+    : listening ? onUsePiano : onStart;
   return (
     <div className="bt-connect-btn-wrap" style={{ viewTransitionName: "vt-src-mic" }}>
       <button
         type="button"
-        className={`usb-btn mic-btn${warn ? " usb-btn--warn" : ""}${starting ? " mic-btn--starting" : ""}${listening ? " usb-btn--ready" : ""}`}
-        onClick={listening ? onUsePiano : onStart}
-        disabled={starting || mic.micStatus === "unsupported"}
-        aria-label={starting ? undefined : `${label} : ${t(listening ? "connect.resume" : "mic.aria")}`}
+        className={`usb-btn mic-btn${starting ? " mic-btn--starting" : ""}${listening ? " usb-btn--ready" : ""}${state.unavailable ? " round--unavailable" : ""}`}
+        onClick={onClick}
+        disabled={starting}
+        aria-label={starting ? undefined
+          : `${label} : ${state.sub ? t(state.sub) : t(listening ? "connect.resume" : "mic.aria")}`}
+        aria-disabled={state.unavailable ? true : undefined}
+        aria-controls={state.unavailable ? noticeId : undefined}
       >
         <MicIcon className="usb-btn__icon" />
-        <span className="usb-btn__label">{starting ? t("mic.starting") : label}</span>
+        <span className="usb-btn__label">
+          {starting ? t("mic.starting") : label}
+          {!starting && (state.sub ? <RoundSub state>{t(state.sub)}</RoundSub> : <RoundSub>{t("mic.beta.sub")}</RoundSub>)}
+        </span>
       </button>
       <span className="bt-connect-hint">
-        <PopupInfoButton title={label}>
-          {t("mic.help")}
-        </PopupInfoButton>
+        <PopupInfoButton title={t("mic.beta")}>{t("mic.beta.help")}</PopupInfoButton>
       </span>
     </div>
   );
@@ -841,7 +925,9 @@ function MicLevel({ subscribe }) {
  */
 function UsbButton({ midi, open, onToggle, detailsId, onUsePiano }) {
   const { t } = useI18n();
-  const warn = midi.status === "denied" || midi.status === "unsupported";
+  // Navigateur sans Web MIDI (iPhone, Firefox…) ou accès refusé : grisé, l'explication
+  // dit pourquoi
+  const state = usbState(midi);
   // Câble déjà détecté (au lancement) : rond allumé (son nom est déjà dans la ligne
   // d'état), qui mène à l'écran Piano
   if (midi.status === "connected") {
@@ -857,15 +943,19 @@ function UsbButton({ midi, open, onToggle, detailsId, onUsePiano }) {
   return (
     <button
       type="button"
-      className={`usb-btn${open ? " usb-btn--open" : ""}${warn ? " usb-btn--warn" : ""}`}
+      className={`usb-btn${open ? " usb-btn--open" : ""}${state.unavailable ? " round--unavailable" : ""}`}
       style={{ viewTransitionName: "vt-src-usb" }}
       aria-expanded={open}
       aria-controls={detailsId}
-      aria-label={t("usb.title")}
+      aria-disabled={state.unavailable ? true : undefined}
+      aria-label={state.sub ? `${t("usb.title")} : ${t(state.sub)}` : t("usb.title")}
       onClick={onToggle}
     >
       <UsbIcon className="usb-btn__icon" />
-      <span className="usb-btn__label">{t("usb.label")}<RoundSub /></span>
+      <span className="usb-btn__label">
+        {t("usb.label")}
+        {state.sub ? <RoundSub state>{t(state.sub)}</RoundSub> : <RoundSub />}
+      </span>
     </button>
   );
 }
@@ -1089,10 +1179,12 @@ function Welcome({ btProps, midi, mic, onStartMic, onUseKeyboard, intro }) {
     return () => window.removeEventListener("resize", place);
   }, [splash, waiting]);
 
-  // Micro refusé, absent ou indisponible : message court, détail derrière ⓘ
-  const micNotice = mic.micStatus === "unsupported"
-    ? "mic.unsupported"
-    : mic.micStatus === "error" && mic.micError ? `mic.error.${mic.micError}` : null;
+  // Problèmes des sources : dans la petite ligne de leur rond, et dans une fenêtre
+  // (au toucher d'un rond indisponible, ou d'elle-même pour un échec qui vient d'arriver)
+  const notice = useSourceNotice(popup, {
+    btStatus: btProps.btStatus, btError: btProps.btError, mic,
+    onRetryBt: btProps.onConnect, onRetryMic: onStartMic,
+  });
 
   return (
     <PopupContext.Provider value={popup}>
@@ -1111,6 +1203,8 @@ function Welcome({ btProps, midi, mic, onStartMic, onUseKeyboard, intro }) {
           <BluetoothMIDIButton
             {...btProps}
             onUsePiano={onUseKeyboard}
+            onExplain={notice.explain}
+            noticeId={notice.noticeId}
             aside={
               <>
                 <UsbButton
@@ -1120,15 +1214,20 @@ function Welcome({ btProps, midi, mic, onStartMic, onUseKeyboard, intro }) {
                   detailsId={usbId}
                   onUsePiano={onUseKeyboard}
                 />
-                <MicButton mic={mic} onStart={onStartMic} onUsePiano={onUseKeyboard} />
+                <MicButton
+                  mic={mic}
+                  state={microphoneState(mic, midi.status === "connected")}
+                  onStart={onStartMic}
+                  onUsePiano={onUseKeyboard}
+                  onExplain={notice.explain}
+                  noticeId={notice.noticeId}
+                />
                 <ScreenRoundButton onClick={onUseKeyboard} />
               </>
             }
           />
           {usbOpen && popup.render(<UsbPopup id={usbId} midi={midi} />)}
-          {micNotice && (
-            <InfoTip key={micNotice} tone="warn" label={t(micNotice)}>{t(`${micNotice}.help`)}</InfoTip>
-          )}
+          {notice.node}
         </section>
       </div>
     </PopupContext.Provider>
@@ -1164,15 +1263,15 @@ function KeysTabIcon({ className }) {
 }
 
 /** Rond d'une source dans la ligne d'état : allumé quand elle est active. */
-function SourceButton({ icon, label, active, pending, warn, blocked, onClick, popupId, vtName }) {
+function SourceButton({ icon, label, active, pending, warn, unavailable, onClick, popupId, vtName }) {
   return (
     <button
       type="button"
       // Même nom de transition que le gros rond de l'accueil : il s'y range en rapetissant
       style={{ viewTransitionName: vtName }}
-      className={`source-btn${active ? " source-btn--active" : ""}${pending ? " source-btn--pending" : ""}${warn ? " source-btn--warn" : ""}${blocked ? " source-btn--blocked" : ""}`}
+      className={`source-btn${active ? " source-btn--active" : ""}${pending ? " source-btn--pending" : ""}${warn ? " source-btn--warn" : ""}${unavailable ? " source-btn--unavailable" : ""}`}
       aria-pressed={active}
-      aria-disabled={blocked || undefined}
+      aria-disabled={unavailable || undefined}
       aria-label={label}
       aria-controls={popupId}
       title={label}
@@ -1180,6 +1279,18 @@ function SourceButton({ icon, label, active, pending, warn, blocked, onClick, po
     >
       {icon}
     </button>
+  );
+}
+
+/** Quatre petits ronds en carré : les ronds de l'accueil, en grand. */
+function WelcomeRoundsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <circle cx="7" cy="7" r="4" />
+      <circle cx="17" cy="7" r="4" />
+      <circle cx="7" cy="17" r="4" />
+      <circle cx="17" cy="17" r="4" />
+    </svg>
   );
 }
 
@@ -1197,40 +1308,29 @@ const MIC_EXCLUSIVE = !DEV_TOOLS;
  * déconnecter) : son rond ouvre l'explication. Une erreur Bluetooth ou micro s'ouvre
  * d'elle-même en fenêtre, sous la ligne.
  */
-function SourceButtons({ btStatus, btError, btKnownDevice, midi, mic, onConnect, onReconnect, onDisconnect }) {
+function SourceButtons({
+  btStatus, btError, btKnownDevice, midi, mic, onConnect, onReconnect, onDisconnect, onShowWelcome,
+}) {
   const { t } = useI18n();
   const { popup, slotRef } = usePopupZone();
   const usbId = useId();
-  const noticeId = useId();
-  const [notice, setNotice] = useState(null);
 
-  // Message : affiché une fois, à son apparition. Sélecteur Bluetooth fermé sans choix :
-  // pas une erreur, mais le conseil « Votre piano n'apparaît pas ? », en fenêtre neutre.
-  const btNotice = btStatus === "lost" ? "bt.lost"
-    : btStatus === "error" && btError ? `bt.error.${btError}` : null;
-  const btHint = btStatus === "error" && btError === "cancelled";
-  const micNotice = mic.micStatus === "error" && mic.micError ? `mic.error.${mic.micError}` : null;
-  // (ajusté pendant le rendu, à chaque nouveau message, plutôt que dans un effet)
-  const [seen, setSeen] = useState({ bt: btNotice, mic: micNotice });
-  if (seen.bt !== btNotice || seen.mic !== micNotice) {
-    const fresh = btNotice && btNotice !== seen.bt ? { key: btNotice, tone: btHint ? undefined : "error" }
-      : micNotice && micNotice !== seen.mic ? { key: micNotice, tone: "warn" } : null;
-    setSeen({ bt: btNotice, mic: micNotice });
-    if (fresh) {
-      setNotice(fresh);
-      popup.open(noticeId);
-    }
-  }
+  const startMic = () => {
+    if (MIC_EXCLUSIVE && BT_BUSY.includes(btStatus)) onDisconnect();
+    mic.startMic(MIC_DEFAULT_ENGINE);
+  };
+  // Problème d'une source : rond grisé (indisponible) ou orange (échec, liaison perdue),
+  // et sa fenêtre, ouverte au toucher ou d'elle-même à l'apparition d'un échec
+  const notice = useSourceNotice(popup, { btStatus, btError, mic, onRetryBt: onConnect, onRetryMic: startMic });
+
+  const bt = bluetoothState(btStatus, btError);
+  const usb = usbState(midi);
+  const micState = microphoneState(mic, midi.status === "connected");
+  const withSub = (label, state) => (state.sub ? `${label} : ${t(state.sub)}` : label);
 
   const btActive = btStatus === "connected";
-  // Indisponible (sans Web Bluetooth, ou micro pas géré) : le rond reste, en orange,
-  // et explique pourquoi, comme celui de l'USB
-  const explain = (key) => {
-    setNotice({ key, tone: "warn" });
-    popup.toggle(noticeId);
-  };
   const onBluetooth = () => {
-    if (btStatus === "unsupported") explain("bt.unsupported");
+    if (bt.unavailable) notice.explain(bt.unavailable, bt.retry);
     else if (BT_BUSY.includes(btStatus)) onDisconnect();
     // Liaison perdue : on retente le même piano, sans sélecteur
     else if (btStatus === "lost" && btKnownDevice) onReconnect();
@@ -1238,16 +1338,10 @@ function SourceButtons({ btStatus, btError, btKnownDevice, midi, mic, onConnect,
   };
 
   const micOn = mic.micStatus === "listening" || mic.micStatus === "starting";
-  // Câble USB branché : rond grisé, mais un toucher explique qu'il faut le débrancher
-  const micBlocked = MIC_EXCLUSIVE && midi.status === "connected" && !micOn;
   const onMic = () => {
-    if (mic.micStatus === "unsupported") explain("mic.unsupported");
-    else if (micBlocked) explain("mic.usbBlocked");
+    if (micState.unavailable) notice.explain(micState.unavailable, micState.retry);
     else if (micOn) mic.stopMic();
-    else {
-      if (MIC_EXCLUSIVE && BT_BUSY.includes(btStatus)) onDisconnect();
-      mic.startMic(MIC_DEFAULT_ENGINE);
-    }
+    else startMic();
   };
 
   return (
@@ -1255,42 +1349,50 @@ function SourceButtons({ btStatus, btError, btKnownDevice, midi, mic, onConnect,
       <span className="source-btns">
         <SourceButton
           icon={<BluetoothIcon />}
-          label={t("bt.connect")}
+          label={withSub(t("bt.connect"), bt)}
           active={btActive}
           pending={BT_BUSY.includes(btStatus) && !btActive}
-          warn={(Boolean(btNotice) && !btHint) || btStatus === "unsupported"}
+          warn={Boolean(bt.sub) && !bt.unavailable}
+          unavailable={Boolean(bt.unavailable)}
           onClick={onBluetooth}
-          popupId={noticeId}
+          popupId={notice.noticeId}
           vtName="vt-src-bt"
         />
         <SourceButton
           icon={<UsbIcon />}
-          label={t("usb.title")}
+          label={withSub(t("usb.title"), usb)}
           active={midi.status === "connected"}
-          warn={midi.status === "denied" || midi.status === "unsupported"}
+          unavailable={Boolean(usb.unavailable)}
           onClick={() => popup.toggle(usbId)}
           popupId={usbId}
           vtName="vt-src-usb"
         />
         <SourceButton
           icon={<MicIcon />}
-          label={t("mic.title")}
+          label={withSub(t("mic.title"), micState)}
           active={mic.micStatus === "listening"}
           pending={mic.micStatus === "starting"}
-          warn={Boolean(micNotice) || mic.micStatus === "unsupported"}
-          blocked={micBlocked}
+          warn={Boolean(micState.sub) && !micState.unavailable}
+          unavailable={Boolean(micState.unavailable)}
           onClick={onMic}
-          popupId={noticeId}
+          popupId={notice.noticeId}
           vtName="vt-src-mic"
         />
+        {/* Revenir aux grands ronds de l'accueil (comme le bouton retour) ; les sources
+            restent connectées */}
+        <button
+          type="button"
+          className="source-btn source-btn--welcome"
+          onClick={onShowWelcome}
+          aria-label={t("sources.showWelcome")}
+          title={t("sources.showWelcome")}
+        >
+          <WelcomeRoundsIcon />
+        </button>
       </span>
       <div className="popup-zone popup-zone--status" ref={slotRef} />
       {popup.openId === usbId && popup.render(<UsbPopup id={usbId} midi={midi} />)}
-      {popup.openId === noticeId && notice && popup.render(
-        <Popup id={noticeId} tone={notice.tone} title={t(notice.key)}>
-          <p className="popup__text">{t(`${notice.key}.help`)}</p>
-        </Popup>
-      )}
+      {notice.node}
     </PopupContext.Provider>
   );
 }
@@ -1632,6 +1734,7 @@ function KeyPicker({ picker, onTonic, onMode, onSignature, onValidate, onCancel 
       </div>
       {helpOpen && (
         <div id={helpId} className="key-picker__help">
+          <PopupClose onClose={() => setHelpOpen(false)} />
           <HelpText text={t("key.help")} />
         </div>
       )}
@@ -3111,6 +3214,7 @@ export default function ChordIdentifier() {
     onConnect: requestBluetoothMIDI,
     onReconnect: reconnectBluetooth,
     onDisconnect: disconnectBluetooth,
+    onShowWelcome: () => setKeyboardChosen(false),
   };
 
   // Paramètres (mémorisés pour les ouvertures suivantes)
